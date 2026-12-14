@@ -106,6 +106,8 @@ export/carina-tour/
   f02.png
   …
   wallpapper.json
+  CREDITS.txt
+  export.json
 ```
 
 `wallpapper.json` uses wallpapper's time format, in tour order:
@@ -118,6 +120,8 @@ export/carina-tour/
 ```
 
 Then the user runs wallpapper on their Mac: `wallpapper -i wallpapper.json -o carina-tour.heic`. Image paths resolve relative to the JSON file. `-q` sets HEIC quality (default 1.0). wallpapper holds every frame in memory while building, about 180 MB per 5K frame. See [docs/research/wallpapper.md](research/wallpapper.md).
+
+The export job crops each frame from the original source, never from the tiles, resizes it to the output size and writes it as `exports/<tour>/<id>.png`. Each PNG carries the source credit in its metadata (XMP `dc:rights` and EXIF Copyright). The folder is written to a temporary name and renamed into place, so an export folder is always complete. libvips decodes a striped TIFF from the top for every crop, so a crop near the bottom of a tall source reads nearly the whole file (28 s at row 50,000 of the Orion TIFF). Crops therefore run four at a time, deepest first: the eight-frame Orion export takes 40 s instead of about 130 s.
 
 ### Time assignment
 
@@ -223,6 +227,7 @@ How a tile build runs: libvips reads the source in horizontal strips rather than
 - **One command, two ways to run it:** `npm run tile -- <source>` natively, or `docker compose run --rm app tile <source>`. Both run the same code. In the app, the job runner starts the same code as a child process whenever a source has no cache, both natively and in Docker. The command is for building caches ahead of time or in a script.
 - **Keyed by source, cheaply:** each cache lives at `tiles/<source name>-<width>x<height>/` and holds `image.dzi`, the `image_files/` tile folders and a `manifest.json`. The manifest records the source's path, file size, modification time and pixel size, plus the tile settings, the sharp and libvips versions, and the build's time, size, file count and peak memory. In normal use nothing is hashed: the app compares pixel size and file size, which is instant, to confirm a tour and its cache still match the source, and warns if they don't. The exporter reads frame positions from `tour.json` and crops the original, never the tiles.
 - **Hashes are opt-in:** the export dialog has a "Record fingerprints" checkbox, off by default and always on for example tours. When it's checked, the exporter hashes the source and each frame (SHA-256) and writes the hashes to tour.json, to an export.json manifest in the export folder, and to each PNG's metadata. Anyone can then confirm a tour's input and outputs, for example a user or CI checking an example. Whether the hashes can also go inside the finished HEIC is a research question, since wallpapper writes that file's metadata. `tile --verify` computes the hash on request.
+  - A frame's hash covers its pixels, not its PNG file: SHA-256 of the image as 8-bit RGB, row by row, with no header (decided 2026-12-14). A file can't contain its own file hash, but it can contain its pixel hash, and PNG encoder differences don't change it. export.json also lists each PNG file's hash. export.json is written on every export, with the hashes only when fingerprints are on.
 - **Docker is one container.** The app, its job runner and the child jobs all run in one container, with the tiles folder mounted read-write. Jobs exit when they finish, so the container's memory limit only has to cover the peak of a tile build. Between jobs the app is a light file server.
 - **Cache management:** the cache panel and a `tile --list` / `tile --prune` command read the manifests to show each cache's size and to clear caches that no tour uses.
 

@@ -5,6 +5,8 @@
     "tour.issue.enlarged",
     "tour.issue.aspect",
     "tour.issue.sameHour",
-    "tour.issue.manyFrames"
+    "tour.issue.manyFrames",
+    "export.credits.credit",
+    "export.credits.noCredit"
   ]
 }

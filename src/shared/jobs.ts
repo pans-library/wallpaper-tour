@@ -3,15 +3,23 @@
  * See docs/design.md, "Job runner and the user workflow".
  */
 
-export type JobKind = 'tile';
+export type JobKind = 'tile' | 'export';
 
 export interface TileJobParams {
   /** Workspace-relative source path. */
   source: string;
 }
 
+export interface ExportJobParams {
+  /** The tour's folder under `tours/`. */
+  tour: string;
+  /** Hash the source and every frame, and record the hashes. */
+  fingerprints: boolean;
+}
+
 export interface JobParams {
   tile: TileJobParams;
+  export: ExportJobParams;
 }
 
 export type JobState = 'running' | 'done' | 'failed' | 'cancelled';
@@ -24,9 +32,11 @@ export interface JobProgress {
 }
 
 export interface JobError {
-  /** Stable code, e.g. `not-found`, `unreadable`, `crashed`. */
+  /** Stable code, e.g. `not-found`, `unreadable`, `blocked`, `crashed`. */
   code: string;
   message: string;
+  /** For an export blocked by the tour's own errors: those errors. */
+  issues?: { severity: 'error' | 'warning'; code: string; frameIds?: string[] }[];
 }
 
 /** A job as the API and the progress stream report it. */

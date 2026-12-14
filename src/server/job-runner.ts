@@ -200,9 +200,11 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
     this.emit('update', info);
   }
 
-  /** Only ever a `.tmp-*` folder directly inside the workspace's `tiles/`. */
+  /** Only ever a `.tmp-*` folder directly inside the workspace's `tiles/` or `exports/`. */
   async #removeTemp(dir: string) {
-    if (dirname(dir) !== this.#workspace.tiles || !basename(dir).startsWith('.tmp-')) return;
+    const parent = dirname(dir);
+    const inJobFolder = parent === this.#workspace.tiles || parent === this.#workspace.exports;
+    if (!inJobFolder || !basename(dir).startsWith('.tmp-')) return;
     await rm(dir, { recursive: true, force: true }).catch(() => {});
   }
 

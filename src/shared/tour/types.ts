@@ -30,6 +30,8 @@ export interface Frame {
   /** HH:MM:00. Unset frames get an even spread on export. */
   time?: string;
   isPrimary?: boolean;
+  /** Pixel fingerprint from the last export that recorded fingerprints; see the schema. */
+  sha256?: string;
 }
 
 export interface Tour {

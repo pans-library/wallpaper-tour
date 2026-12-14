@@ -9,6 +9,7 @@
 import { basename } from 'node:path';
 import type { JobKind, JobParams, WorkerMessage } from '../shared/jobs.ts';
 import { resolveWorkspace } from '../shared/workspace.ts';
+import { exportTour, ExportJobError } from './export.ts';
 import { buildTileCache, TileJobError } from './tile.ts';
 
 function send(message: WorkerMessage): Promise<void> {
@@ -35,6 +36,17 @@ async function run(kind: JobKind, params: unknown): Promise<unknown> {
       });
       return { cache: basename(dir), manifest };
     }
+    case 'export': {
+      const { tour, fingerprints } = params as JobParams['export'];
+      const { dir, manifest, tourUpdated } = await exportTour({
+        workspace,
+        slug: tour,
+        fingerprints,
+        onTempDir: (dir) => void send({ type: 'temp', dir }),
+        onProgress: ({ done, total }) => void send({ type: 'progress', done, total }),
+      });
+      return { folder: basename(dir), manifest, tourUpdated };
+    }
     default:
       throw new Error(`unknown job kind: ${String(kind)}`);
   }
@@ -46,9 +58,14 @@ try {
   await send({ type: 'done', result });
 } catch (err) {
   const e = err as Error;
+  const known = err instanceof TileJobError || err instanceof ExportJobError;
   await send({
     type: 'error',
-    error: { code: err instanceof TileJobError ? err.code : 'failed', message: e.message },
+    error: {
+      code: known ? err.code : 'failed',
+      message: e.message,
+      ...(err instanceof ExportJobError && err.issues.length > 0 ? { issues: err.issues } : {}),
+    },
   });
   process.exitCode = 1;
 }

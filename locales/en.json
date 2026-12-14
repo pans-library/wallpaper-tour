@@ -63,5 +63,14 @@
         "noSource": "Give a source to tile, or --list, --prune or --verify."
       }
     }
+  },
+  "export": {
+    "credits": {
+      "intro": "These frames were cropped from one source image with wallpaper-tour.",
+      "credit": "Credit: {credit}",
+      "noCredit": "Credit: none recorded in tour.json. Check the source's page for how to credit it.",
+      "url": "Source: {url}",
+      "file": "Source file: {path} ({width} × {height} px)"
+    }
   }
 }
