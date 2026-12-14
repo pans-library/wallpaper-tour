@@ -2,6 +2,8 @@
 
 Each folder holds a `tour.json` for a public source image. The images are not in this repository: NASA images are linked, never rehosted. Download the source and put it where `source.path` says, relative to your workspace folder.
 
+Until the workspace folder exists (M1), keep downloaded sources in the example's own folder, next to its `tour.json`. Git ignores image files and `source.txt` under `examples/`, so they can't be committed by accident.
+
 ## Orion Nebula (`orion-nebula/`)
 
 Eight 5K frames (5120 × 2880) across the Nancy Grace Roman Space Telescope's Orion Nebula mosaic, from the dust north of the nebula, through the Trapezium cluster (the primary frame), to the southern edge. Every frame is at scale 1.1 or above, so nothing is enlarged.
