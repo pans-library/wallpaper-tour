@@ -91,7 +91,9 @@ Rules:
 - The order of `frames` is the tour order. Frame ids never change once created, so reordering doesn't change file names.
 - Exactly one frame has `isPrimary: true`. It's the still macOS shows before the schedule takes over.
 - Scale = `rect.w / output.width` source pixels per output pixel. Below 1.0, the crop is being enlarged, so the UI warns.
-- `source.sha256` is optional. Example tours include it so users can verify they have the exact source. Other tours match their source by pixel size and file size.
+- `source.sha256` is optional. Example tours include it so users can verify they have the exact source. Other tours match their source by pixel size and file size (`source.fileSize`, in bytes).
+- A frame's `rect` lies inside the source image. Frame ids are file-name safe (letters, digits, `-` and `_`), since each frame exports as `<id>.png`.
+- [`schema/tour.schema.json`](../schema/tour.schema.json) is the contract. The rules above that a schema can't express live in `src/shared/tour/rules.ts`; the UI and the server use the same validator.
 
 ### Export: `wallpapper.json` + frames
 

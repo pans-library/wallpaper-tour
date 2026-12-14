@@ -9,3 +9,9 @@ playwright-report/
 workspace/
 tiles/
 exports/
+# source images kept next to example tours for local testing; NASA images are linked, never committed
+examples/**/*.tif
+examples/**/*.tiff
+examples/**/*.jpg
+examples/**/*.jpeg
+examples/**/*.png
