@@ -72,11 +72,11 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
-| `export.credits.credit` | export ⚑ | Draft |  |  |  | d69a38a9 |
-| `export.credits.file` | export | Draft |  |  |  | 3e13b953 |
-| `export.credits.intro` | export | Draft |  |  |  | 48869641 |
-| `export.credits.noCredit` | export ⚑ | Draft |  |  |  | 2a1fb4c8 |
-| `export.credits.url` | export | Draft |  |  |  | 4466ea27 |
+| `export.credits.credit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | d69a38a9 |
+| `export.credits.file` | export | Reviewed | blackpan2 | #106 | d06b07a | 3e13b953 |
+| `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
+| `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
+| `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
 | `tour.issue.enlarged` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 1064e6af |
