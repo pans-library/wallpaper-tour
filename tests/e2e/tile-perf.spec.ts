@@ -13,13 +13,18 @@
  */
 import { expect, test } from '@playwright/test';
 import { TILE_SETTINGS } from '../../src/shared/tiles/manifest.ts';
-import { OLD_SETTINGS, session, twoCaches, type Session } from './tiles-harness.ts';
+import { OLD_SETTINGS, twoCaches, type Session } from './tiles-harness.ts';
 
 const W = 12_000;
 const H = 9_000;
 const RUNS = 2;
 
-const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)]!;
+/** The middle value; with an even count, the mean of the middle two. */
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = s.length / 2;
+  return s.length % 2 === 1 ? s[Math.floor(mid)]! : (s[mid - 1]! + s[mid]!) / 2;
+};
 
 test('512 px tiles load a screen with far fewer requests and faster than 256 px', async ({
   page,
@@ -38,7 +43,7 @@ test('512 px tiles load a screen with far fewer requests and faster than 256 px'
         ? (['old', 'current'] as const)
         : (['current', 'old'] as const)) {
         runs[which].push(
-          await page.evaluate(session, {
+          await caches.run({
             dzi: caches[which].dzi,
             startZoom: 1 / 16,
             jumpScreens: 2,
@@ -71,6 +76,12 @@ test('512 px tiles load a screen with far fewer requests and faster than 256 px'
     });
     console.log(JSON.stringify({ old: result.old, current: result.current }));
 
+    // Every run must have counted its requests: zero means the measurement failed (for example
+    // tiles drawn from a cache the resource timing doesn't see), not that tiles were free.
+    for (const run of [...runs.old, ...runs.current]) {
+      expect(run.requestsPerScreen).toBeGreaterThan(0);
+      expect(run.zoomRequests).toBeGreaterThan(0);
+    }
     // Both render completely: a stale cache is still usable.
     expect(result.old.failed).toBe(0);
     expect(result.current.failed).toBe(0);

@@ -9,7 +9,7 @@
  * Timing is left to tile-perf.spec.ts, which runs only when tile settings or the viewer change.
  */
 import { expect, test } from '@playwright/test';
-import { session, twoCaches } from './tiles-harness.ts';
+import { twoCaches } from './tiles-harness.ts';
 
 // A few screens wide at 1:1, small enough to tile in a second or two.
 const W = 6_000;
@@ -25,7 +25,7 @@ test('caches built with old and current tile settings both render, current with 
     expect(caches.current).toMatchObject({ status: 'ready', reasons: [] });
 
     const run = (dzi: string) =>
-      page.evaluate(session, {
+      caches.run({
         dzi,
         startZoom: 1,
         jumpScreens: 1,

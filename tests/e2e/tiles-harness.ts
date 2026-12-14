@@ -66,11 +66,20 @@ export async function twoCaches(page: Page, width: number, height: number) {
     };
     const cache = (path: string) => library.sources.find((s) => s.path === path)!.cache;
 
-    // Same origin as the tiles, so the WebGL drawer may use them.
-    await page.goto(`${origin}/api/health`);
-    await page.setContent('<div id="v" style="position:fixed;inset:0;background:#000"></div>');
-    await page.addScriptTag({ path: OSD_SCRIPT });
-    return { old: cache('sources/old.tif'), current: cache('sources/noise.tif'), close };
+    /**
+     * Runs one viewer session on a freshly loaded page. A new document starts with an empty
+     * in-memory image cache: tiles drawn from that cache leave no entry in the page's resource
+     * timing, so a second session in the same document would count too few requests. (The HTTP
+     * cache may still answer with a 304, which is counted.)
+     */
+    const run = async (options: SessionOptions) => {
+      // Same origin as the tiles, so the WebGL drawer may use them.
+      await page.goto(`${origin}/api/health`);
+      await page.setContent('<div id="v" style="position:fixed;inset:0;background:#000"></div>');
+      await page.addScriptTag({ path: OSD_SCRIPT });
+      return page.evaluate(session, options);
+    };
+    return { old: cache('sources/old.tif'), current: cache('sources/noise.tif'), run, close };
   } catch (err) {
     await close();
     throw err;
