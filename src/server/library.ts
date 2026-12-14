@@ -6,11 +6,30 @@ import type { Dirent } from 'node:fs';
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import sharp from 'sharp';
-import { cacheDir, cacheName, cacheStatus, type CacheStatus } from '../shared/tiles/cache.ts';
+import { cacheDir, cacheName, DZI_FILE } from '../shared/tiles/cache.ts';
+import { checkCache, type CacheCheckReason, type CacheCheckStatus } from '../shared/tiles/check.ts';
+import { readManifest } from '../shared/tiles/inventory.ts';
 import { toWorkspacePath, type Workspace } from '../shared/workspace.ts';
 
 /** File types sharp's prebuilt libvips reads that a NASA-style source comes in. */
 export const SOURCE_EXTENSIONS = new Set(['.tif', '.tiff', '.jpg', '.jpeg', '.png', '.webp']);
+
+export interface LibraryCache {
+  name: string;
+  /**
+   * `none`: no finished cache, so opening the source starts a tile job. `ready` and `stale`
+   * can be viewed (`stale` offers a rebuild); `source-changed` needs a rebuild first.
+   */
+  status: 'none' | CacheCheckStatus;
+  reasons: CacheCheckReason[];
+  /** Where OpenSeadragon loads the pyramid from; null without a finished cache. */
+  dzi: string | null;
+}
+
+/** URL path of a cache's `.dzi`, as the server serves it. */
+export function dziUrl(name: string): string {
+  return `/tiles/${encodeURIComponent(name)}/${DZI_FILE}`;
+}
 
 export interface LibrarySource {
   /** Workspace-relative, `/`-separated: the form `tour.json`'s `source.path` uses. */
@@ -23,7 +42,7 @@ export interface LibrarySource {
   height: number | null;
   format: string | null;
   /** Null when the pixel size is unknown. */
-  cache: { name: string; status: CacheStatus } | null;
+  cache: LibraryCache | null;
 }
 
 /** Lists every source image under `sources/`, sorted by path. Reads headers only. */
@@ -76,13 +95,7 @@ async function describe(ws: Workspace, file: string): Promise<LibrarySource> {
   } catch {
     // Not an image sharp can read: listed, with no pixel size and no cache.
   }
-  const cache =
-    width && height
-      ? {
-          name: cacheName(path, width, height),
-          status: await cacheStatus(cacheDir(ws, path, width, height)),
-        }
-      : null;
+  const cache = width && height ? await describeCache(ws, path, width, height, info.size) : null;
   return {
     path,
     fileSize: info.size,
@@ -92,4 +105,18 @@ async function describe(ws: Workspace, file: string): Promise<LibrarySource> {
     format,
     cache,
   };
+}
+
+async function describeCache(
+  ws: Workspace,
+  path: string,
+  width: number,
+  height: number,
+  fileSize: number,
+): Promise<LibraryCache> {
+  const name = cacheName(path, width, height);
+  const manifest = await readManifest(cacheDir(ws, path, width, height));
+  if (!manifest) return { name, status: 'none', reasons: [], dzi: null };
+  const { status, reasons } = checkCache(manifest, { width, height, fileSize });
+  return { name, status, reasons, dzi: dziUrl(name) };
 }

@@ -7,17 +7,20 @@ import { createReadStream } from 'node:fs';
 import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MANIFEST_FILE, cacheName } from './cache.ts';
+import { checkCache, readPixelSize, type CacheCheckReason } from './check.ts';
 import type { TileManifest } from './manifest.ts';
 import { resolveInWorkspace, toWorkspacePath, type Workspace } from '../workspace.ts';
 
 /**
- * - `ready`: finished, and the source is still there with the same file size.
+ * - `ready`: finished, the source matches, and it was built with today's settings and versions.
+ * - `stale`: the source matches, but the tile settings or sharp/libvips versions have changed
+ *   since. Still usable; a rebuild is offered.
+ * - `source-changed`: the source's pixel size or file size differs from the manifest.
+ * - `source-missing`: the source file is gone.
  * - `half-written`: a temporary folder from a build that didn't finish, or a folder with no
  *   manifest. Never served; safe to remove.
- * - `source-missing`: the source file is gone.
- * - `source-changed`: the source's file size differs from the manifest.
  */
-export type CacheState = 'ready' | 'half-written' | 'source-missing' | 'source-changed';
+export type CacheState = 'ready' | 'stale' | 'source-changed' | 'source-missing' | 'half-written';
 
 export interface CacheEntry {
   name: string;
@@ -25,6 +28,8 @@ export interface CacheEntry {
   state: CacheState;
   /** Null when half-written. */
   manifest: TileManifest | null;
+  /** What differs, when `stale` or `source-changed`. */
+  reasons: CacheCheckReason[];
   /** On-disk size: the manifest's figure, or measured for half-written folders. */
   bytes: number;
 }
@@ -43,6 +48,7 @@ export async function listCaches(ws: Workspace): Promise<CacheEntry[]> {
         dir,
         state: 'half-written',
         manifest: null,
+        reasons: [],
         bytes: await folderBytes(dir),
       });
       continue;
@@ -50,7 +56,7 @@ export async function listCaches(ws: Workspace): Promise<CacheEntry[]> {
     caches.push({
       name: entry.name,
       dir,
-      state: await sourceState(ws, manifest),
+      ...(await sourceState(ws, manifest)),
       manifest,
       bytes: manifest.build.bytes,
     });
@@ -67,11 +73,20 @@ export async function readManifest(dir: string): Promise<TileManifest | null> {
   }
 }
 
-async function sourceState(ws: Workspace, manifest: TileManifest): Promise<CacheState> {
+async function sourceState(
+  ws: Workspace,
+  manifest: TileManifest,
+): Promise<{ state: CacheState; reasons: CacheCheckReason[] }> {
   const file = resolveInWorkspace(ws, manifest.source.path);
   const info = file ? await stat(file).catch(() => null) : null;
-  if (!info?.isFile()) return 'source-missing';
-  return info.size === manifest.source.fileSize ? 'ready' : 'source-changed';
+  if (!file || !info?.isFile()) return { state: 'source-missing', reasons: [] };
+  const pixels = await readPixelSize(file);
+  // Unreadable now: it can't be the image the tiles were cut from.
+  const check = checkCache(manifest, {
+    ...(pixels ?? { width: 0, height: 0 }),
+    fileSize: info.size,
+  });
+  return { state: check.status, reasons: check.reasons };
 }
 
 async function folderBytes(dir: string): Promise<number> {
