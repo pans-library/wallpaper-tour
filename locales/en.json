@@ -62,6 +62,57 @@
         "unreadable": "{path} can't be read as an image: {detail}",
         "noSource": "Give a source to tile, or --list, --prune or --verify."
       }
+    },
+    "doctor": {
+      "title": "wallpaper-tour doctor · workspace {workspace}",
+      "node": {
+        "ok": "Node {version}",
+        "fail": "Node {version} is too old: wallpaper-tour needs Node {required} or later (see .nvmrc). With Homebrew: brew upgrade node"
+      },
+      "sharp": {
+        "ok": "sharp {sharp} with libvips {vips}",
+        "fail": "sharp can't load, so images can't be read: {detail}. Run npm ci to reinstall it."
+      },
+      "workspace": {
+        "ok": "Workspace folder is writable",
+        "fail": "Can't write to the workspace folder {path}: {detail}"
+      },
+      "disk": {
+        "ok": "{free} free on the workspace's disk",
+        "warn": "{free} free, but tiling the {count, plural, one {# source} other {# sources}} without a tile cache needs about {needed}."
+      },
+      "usage": "Tile caches use {tiles}; exports use {exports}.",
+      "caches": {
+        "ok": "{count, plural, =0 {No tile caches yet.} one {# tile cache, up to date.} other {# tile caches, all up to date.}}",
+        "stale": "{count, plural, one {# tile cache was} other {# tile caches were}} built with other tile settings or sharp/libvips versions. They still work; rebuild with npm run tile -- <source>.",
+        "sourceChanged": "{count, plural, one {# tile cache no longer matches its source} other {# tile caches no longer match their sources}}. Rebuild before use with npm run tile -- <source>.",
+        "sourceMissing": "{count, plural, one {# tile cache's source is} other {# tile caches' sources are}} gone. npm run tile -- --prune removes caches no tour uses.",
+        "noManifest": "{count, plural, one {# folder in tiles/ has} other {# folders in tiles/ have}} no manifest, so {count, plural, one {it isn't} other {they aren't}} used. npm run tile -- --prune removes them."
+      },
+      "halfWritten": "{count, plural, one {# half-written folder} other {# half-written folders}} ({size}) from tile or export jobs that didn't finish. npm run doctor -- --fix removes them.",
+      "tours": {
+        "ok": "{count, plural, =0 {No tours yet.} one {# tour, valid.} other {# tours, all valid.}}",
+        "invalid": "{count, plural, one {# tour doesn't} other {# tours don't}} match the schema and can't be opened: {names}."
+      },
+      "wallpapper": {
+        "ok": "wallpapper found at {path}",
+        "missing": "wallpapper isn't installed. It's only needed to turn an export into a HEIC, on a Mac: brew tap mczachurski/wallpapper && brew install wallpapper"
+      },
+      "summary": {
+        "ok": "Everything looks fine.",
+        "warn": "{count, plural, one {# warning} other {# warnings}}, nothing blocking.",
+        "fail": "{count, plural, one {# problem needs} other {# problems need}} fixing before the app will work."
+      },
+      "fixed": "Removed {name} ({size})."
+    },
+    "setup": {
+      "checking": "Checking your setup…",
+      "noSources": "No source images yet. Download one (examples/README.md links the Orion Nebula image), put it in {folder}, and run scripts/setup again.",
+      "choose": "Several sources have no tile cache yet. Run scripts/setup again with the one to tile first:\n{list}",
+      "allTiled": "Every source in the workspace already has a tile cache.",
+      "tiling": "Tiling {path} ({width} × {height} px). It needs about {needed} of disk; {free} is free.",
+      "notEnoughDisk": "Not enough free disk space to tile {path}: it needs about {needed}, and {free} is free.",
+      "next": "Ready. Start the app with npm run build && npm start, then open http://127.0.0.1:4317"
     }
   },
   "export": {

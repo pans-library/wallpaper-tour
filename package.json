@@ -22,7 +22,9 @@
     "notices": "node scripts/notices.ts",
     "notices:check": "node scripts/notices.ts --check",
     "licenses": "node scripts/licenses.ts",
-    "tile": "node src/jobs/tile-cli.ts"
+    "tile": "node src/jobs/tile-cli.ts",
+    "doctor": "node src/jobs/doctor-cli.ts",
+    "setup": "scripts/setup"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

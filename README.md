@@ -8,15 +8,22 @@ Designed around the NASA Roman Space Telescope first images, but any large image
 
 ## Quickstart
 
-_Coming in M4._ Development for now:
+_The full walkthrough comes in M4._ For now:
 
-```bash
-npm ci
-npm run build
-npm start   # http://127.0.0.1:4317
-```
+1. Put a source image under `workspace/sources/`, for example the Orion Nebula TIFF from [examples/](examples/README.md) at `workspace/sources/orion-nebula/Full-Res-For-Print.tif`. The workspace is `workspace/` in the checkout; set `WORKSPACE=/some/folder` to use another.
+2. Run the setup script. It checks Node, installs dependencies, checks the workspace and free disk space, and builds the source's tile cache with progress shown:
 
-The server works in `workspace/` in the checkout; set `WORKSPACE=/some/folder` to use another. Put source images under its `sources/` folder.
+   ```bash
+   scripts/setup
+   ```
+
+3. Start the app:
+
+   ```bash
+   npm run build && npm start   # http://127.0.0.1:4317
+   ```
+
+`npm run doctor` re-checks everything at any time: versions, free disk space, tile caches that are out of date or half-written, and tours that don't open. `npm run doctor -- --fix` removes folders left half-written by jobs that didn't finish. `npm run tile -- --list` shows each tile cache.
 
 Requires Node 26 (see `.nvmrc`). Building the HEIC needs macOS and wallpapper.
 

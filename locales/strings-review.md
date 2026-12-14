@@ -11,6 +11,37 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | --- | --- | --- | --- | --- | --- | --- |
 | `app.tagline` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 14df5194 |
 | `app.title` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 8c2a65e0 |
+| `cli.doctor.caches.noManifest` | cli | Draft |  |  |  | f447cc32 |
+| `cli.doctor.caches.ok` | cli | Draft |  |  |  | ca6cfd68 |
+| `cli.doctor.caches.sourceChanged` | cli | Draft |  |  |  | b13eacb4 |
+| `cli.doctor.caches.sourceMissing` | cli | Draft |  |  |  | f220208d |
+| `cli.doctor.caches.stale` | cli | Draft |  |  |  | c12e74c4 |
+| `cli.doctor.disk.ok` | cli | Draft |  |  |  | 1fa163aa |
+| `cli.doctor.disk.warn` | cli | Draft |  |  |  | 08c58de6 |
+| `cli.doctor.fixed` | cli | Draft |  |  |  | 5a862470 |
+| `cli.doctor.halfWritten` | cli | Draft |  |  |  | 485b7f6b |
+| `cli.doctor.node.fail` | cli | Draft |  |  |  | 1e51c2e9 |
+| `cli.doctor.node.ok` | cli | Draft |  |  |  | 81432b9d |
+| `cli.doctor.sharp.fail` | cli | Draft |  |  |  | 59e2a4ee |
+| `cli.doctor.sharp.ok` | cli | Draft |  |  |  | fbd29f7c |
+| `cli.doctor.summary.fail` | cli | Draft |  |  |  | 78e80745 |
+| `cli.doctor.summary.ok` | cli | Draft |  |  |  | f760fb62 |
+| `cli.doctor.summary.warn` | cli | Draft |  |  |  | bc393abd |
+| `cli.doctor.title` | cli | Draft |  |  |  | a8876c06 |
+| `cli.doctor.tours.invalid` | cli | Draft |  |  |  | b07b7d61 |
+| `cli.doctor.tours.ok` | cli | Draft |  |  |  | b54d712e |
+| `cli.doctor.usage` | cli | Draft |  |  |  | 4de9abe7 |
+| `cli.doctor.wallpapper.missing` | cli | Draft |  |  |  | 54413a70 |
+| `cli.doctor.wallpapper.ok` | cli | Draft |  |  |  | 109580ef |
+| `cli.doctor.workspace.fail` | cli | Draft |  |  |  | dc7eff6f |
+| `cli.doctor.workspace.ok` | cli | Draft |  |  |  | bd4c573d |
+| `cli.setup.allTiled` | cli | Draft |  |  |  | 57c92632 |
+| `cli.setup.checking` | cli | Draft |  |  |  | 8ce41c15 |
+| `cli.setup.choose` | cli | Draft |  |  |  | 4eac8e70 |
+| `cli.setup.next` | cli | Draft |  |  |  | 019dd207 |
+| `cli.setup.noSources` | cli | Draft |  |  |  | 4fd4e706 |
+| `cli.setup.notEnoughDisk` | cli | Draft |  |  |  | 4c0d9050 |
+| `cli.setup.tiling` | cli | Draft |  |  |  | f13317b2 |
 | `cli.tile.built` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 82653d9f |
 | `cli.tile.error.noSource` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 627030dc |
 | `cli.tile.error.not-found` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 296e59e8 |
