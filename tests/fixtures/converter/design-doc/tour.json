@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "Orion tour",
+  "source": {
+    "path": "sources/orion-nebula.tif",
+    "width": 40000,
+    "height": 25000,
+    "credit": "NASA, STScI, Caltech/IPAC",
+    "url": "https://science.nasa.gov/asset/roman/orion-nebula/"
+  },
+  "output": { "width": 5120, "height": 2880, "format": "png" },
+  "mode": "time",
+  "frames": [
+    {
+      "id": "f01",
+      "label": "frame_1",
+      "rect": { "x": 12000, "y": 8000, "w": 6400, "h": 3600 },
+      "time": "06:00:00",
+      "isPrimary": true
+    }
+  ]
+}

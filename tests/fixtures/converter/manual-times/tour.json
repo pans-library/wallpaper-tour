@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "Reordered, hand-set minutes, one backfilled",
+  "source": { "path": "sources/test.tif", "width": 20000, "height": 12000 },
+  "output": { "width": 5120, "height": 2880, "format": "png" },
+  "mode": "time",
+  "frames": [
+    { "id": "f03", "rect": { "x": 0, "y": 0, "w": 6400, "h": 3600 }, "time": "21:45:00" },
+    {
+      "id": "f01",
+      "label": "frame_2",
+      "rect": { "x": 6400, "y": 0, "w": 6400, "h": 3601 },
+      "isPrimary": true
+    },
+    { "id": "f02", "rect": { "x": 0, "y": 3600, "w": 4000, "h": 2250 }, "time": "08:30:00" }
+  ]
+}

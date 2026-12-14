@@ -73,7 +73,7 @@ There are two files. The project file (`tour.json`) is ours and is the source of
   "frames": [
     {
       "id": "f01",
-      "label": "Trapezium cluster",
+      "label": "frame_1",
       "rect": { "x": 12000, "y": 8000, "w": 6400, "h": 3600 },
       "time": "06:00:00",
       "isPrimary": true
@@ -82,7 +82,7 @@ There are two files. The project file (`tour.json`) is ours and is the source of
 }
 ```
 
-(The `width` and `height` above are placeholders. The real Orion file's size isn't known yet.)
+(The `width` and `height` above are placeholders; the real Orion source is 55320 × 57844, see `examples/orion-nebula/`. Frame labels in examples and fixtures are always placeholders like `frame_1`: names only matter in the tour interface, and a made-up name could be mistaken for a real feature name.)
 
 Rules:
 

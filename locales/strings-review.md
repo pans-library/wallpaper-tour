@@ -15,8 +15,8 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
 | `tour.issue.enlarged` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 1064e6af |
-| `tour.issue.manyFrames` | tour ⚑ | Awaiting merge | blackpan2 | #88 |  | 8f6067a4 |
+| `tour.issue.manyFrames` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 8f6067a4 |
 | `tour.issue.outsideSource` | tour | Reviewed | blackpan2 | #87 | 208d529 | cd4a558a |
 | `tour.issue.primaryCount` | tour | Reviewed | blackpan2 | #87 | 208d529 | bf7b069a |
-| `tour.issue.sameHour` | tour ⚑ | Awaiting merge | blackpan2 | #88 |  | 28c725ae |
+| `tour.issue.sameHour` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 28c725ae |
 | `tour.issue.schema` | tour | Reviewed | blackpan2 | #87 | 208d529 | 59602284 |
