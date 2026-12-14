@@ -130,7 +130,7 @@ The tool tells the user how much disk space each step will take before it runs, 
 | --- | --- |
 | Tile cache | Source pixels × 4/3 (the pyramid's extra levels) × an average bytes-per-pixel for compressed tiles. Updated from the real cache size after the first build. |
 | Exported frames | Output pixels × frame count × a bytes-per-pixel figure for the chosen format. After the first frame is written, the tool uses its real size to re-estimate the rest. |
-| Finished HEIC | Frame count × an average size per frame, starting from the Mojave reference (16 frames, 114 MB) until real builds give better numbers. |
+| Finished HEIC | Frame count × an average size per frame, starting from our measured build: 12.9 MB per 5K frame at wallpapper's default quality (see [docs/research/wallpapper.md](research/wallpapper.md)). Apple's Mojave HEIC (16 frames, 114 MB, about 7 MB per frame) is the comparison point. Replaced by real builds as they happen. |
 
 The bytes-per-pixel starting figures come from the research questions below and get replaced with measured values as the tool is used.
 

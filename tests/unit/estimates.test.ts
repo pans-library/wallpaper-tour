@@ -50,13 +50,14 @@ describe('export estimate', () => {
 });
 
 describe('HEIC estimate', () => {
-  it('starts from the Mojave reference: 16 frames, 114 MB', () => {
-    expect(estimateHeic(16)).toBe(114_000_000);
-    expect(DEFAULT_FIGURES.heicBytesPerFrame).toBe(7_125_000);
+  it('starts from the measured Orion build: 3 frames at 5K, 38,696,424 bytes', () => {
+    expect(estimateHeic(3)).toBe(38_696_424);
+    expect(DEFAULT_FIGURES.heicBytesPerFrame / 1e6).toBeCloseTo(12.9, 1);
   });
 
   it('can be replaced by a real build', () => {
-    const heicBytesPerFrame = measuredHeicBytesPerFrame(38_696_424, 3);
-    expect(estimateHeic(24, { heicBytesPerFrame })).toBe(Math.round((38_696_424 / 3) * 24));
+    // The Mojave reference: 16 frames, 114 MB.
+    const heicBytesPerFrame = measuredHeicBytesPerFrame(114_000_000, 16);
+    expect(estimateHeic(16, { heicBytesPerFrame })).toBe(114_000_000);
   });
 });

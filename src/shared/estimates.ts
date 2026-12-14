@@ -17,13 +17,15 @@ export interface SizeFigures {
  * - Tiles: 0.14, from sharp's DeepZoom JPEG tiles of the Orion 1913 × 2000 preview (0.137).
  *   Provisional until the tiling benchmark on the full sources.
  * - Frames: 1.6, the mean of three 5120 × 2880 PNG crops of the Orion source (0.94–1.90).
- * - HEIC: the Mojave reference, 114 MB for 16 frames.
+ * - HEIC: 12.9 MB per frame, measured: three 5120 × 2880 Orion crops built by wallpapper 1.9.0
+ *   at its default quality (-q 1.0) came to 38,696,424 bytes. At -q 0.9 the same build was
+ *   2.9 MB per frame.
  * See docs/research/wallpapper.md.
  */
 export const DEFAULT_FIGURES: SizeFigures = {
   tileBytesPerPixel: 0.14,
   frameBytesPerPixel: 1.6,
-  heicBytesPerFrame: 114_000_000 / 16,
+  heicBytesPerFrame: 38_696_424 / 3,
 };
 
 /** A deep-zoom pyramid adds a third on top of the full-size level (1 + 1/4 + 1/16 + …). */
