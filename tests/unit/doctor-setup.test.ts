@@ -144,7 +144,7 @@ describe('doctor and setup', () => {
     expect(out.join('\n')).toMatch(
       /Tiling sources\/source\.png \(300 × 200 px\)\. It needs about .+ of disk; .+ is free\.\n/,
     );
-    expect(out.join('\n')).toMatch(/Built sources\/source\.png: 13 files/);
+    expect(out.join('\n')).toMatch(/Built sources\/source\.png: 12 files/);
     expect(out.at(-1)).toBe(
       'Ready. Start the app with npm run build && npm start, then open http://127.0.0.1:4317',
     );

@@ -25,12 +25,20 @@ export interface AppOptions {
   port?: number;
   /** Also accept changes from the Vite dev server's origin. */
   dev?: boolean;
+  /** Request logging; on unless NODE_ENV is `test`. */
+  logger?: boolean;
   /** Job runner settings; tests shorten the progress intervals. */
   jobs?: Omit<JobRunnerOptions, 'workspace'>;
 }
 
-export function buildApp({ workspace, port = DEFAULT_PORT, dev = false, jobs }: AppOptions) {
-  const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
+export function buildApp({
+  workspace,
+  port = DEFAULT_PORT,
+  dev = false,
+  jobs,
+  logger = process.env.NODE_ENV !== 'test',
+}: AppOptions) {
+  const app = Fastify({ logger });
   registerRequestGuard(app, { port, extraOriginPorts: dev ? [DEV_PORT] : [] });
   const runner = new JobRunner({ workspace, ...jobs });
   app.addHook('onClose', () => runner.close());

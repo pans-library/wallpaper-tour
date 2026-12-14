@@ -14,8 +14,9 @@ export interface SizeFigures {
 
 /**
  * Starting figures, until real files give better ones.
- * - Tiles: 0.14, from sharp's DeepZoom JPEG tiles of the Orion 1913 × 2000 preview (0.137).
- *   Provisional until the tiling benchmark on the full sources.
+ * - Tiles: 0.14, from sharp's DeepZoom JPEG tiles of the Orion 1913 × 2000 preview: 0.137 with
+ *   256 px tiles, 0.133 with today's 512 px tiles. The full Orion source comes to 0.064 at 512 px
+ *   (274 MB), so the figure errs high. Provisional until the tiling benchmark on the full sources.
  * - Frames: 1.6, the mean of three 5120 × 2880 PNG crops of the Orion source (0.94–1.90).
  * - HEIC: 12.9 MB per frame, measured: three 5120 × 2880 Orion crops built by wallpapper 1.9.0
  *   at its default quality (-q 1.0) came to 38,696,424 bytes. At -q 0.9 the same build was

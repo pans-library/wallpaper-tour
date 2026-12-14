@@ -13,14 +13,21 @@ export interface TileSettings {
 }
 
 /**
- * Current tile settings: 256 px JPEG tiles at quality 80 with no overlap, sharp's defaults.
- * The size estimate's 0.14 bytes per pixel was measured with these (src/shared/estimates.ts).
- * Changing them makes existing caches stale.
+ * Current tile settings: 512 px JPEG tiles at quality 80 with no overlap. Changing them makes
+ * existing caches stale (still usable; a rebuild is offered).
+ *
+ * Why 512 and not sharp's default 256: a 512 px tile carries four times the pixels, so a screen
+ * needs about a quarter of the requests. Measured on the Orion source in OpenSeadragon at
+ * 2560 × 1267: 66 tile requests per screen instead of 231, each zoom step loaded in about 1.4 s
+ * instead of 5.5 s, smoother panning, a quarter of the files on disk (16,562 instead of 65,603)
+ * and a 25% faster build, at the same disk size. tests/e2e/tile-perf.spec.ts keeps checking that
+ * 512 px loads with far fewer requests and faster than 256 px. Quality 90 and an overlap of 1
+ * doubled the disk size with no visible speed difference, so they stay at 80 and 0.
  */
 export const TILE_SETTINGS: TileSettings = {
   format: 'jpeg',
   quality: 80,
-  size: 256,
+  size: 512,
   overlap: 0,
   layout: 'dz',
 };

@@ -44,15 +44,15 @@ describe('tile serving', () => {
     expect(dzi.body).toContain('Width="600"');
     expect(dzi.headers.etag).toBeDefined();
 
-    // Full-size level 10, tile column 1 row 1: source pixels from (256, 256).
-    const tile = await get('/tiles/source-600x400/image_files/10/1_1.jpeg');
+    // Full-size level 10, tile column 1 row 0: source pixels from (512, 0), 88 px wide.
+    const tile = await get('/tiles/source-600x400/image_files/10/1_0.jpeg');
     expect(tile.statusCode).toBe(200);
     expect(tile.headers['content-type']).toBe('image/jpeg');
     const { data } = await sharp(tile.rawPayload)
-      .extract({ left: 128, top: 64, width: 1, height: 1 })
+      .extract({ left: 44, top: 200, width: 1, height: 1 })
       .raw()
       .toBuffer({ resolveWithObject: true });
-    expect(closeTo([...data], expectedColour(384, 320, W, H))).toBe(true);
+    expect(closeTo([...data], expectedColour(556, 200, W, H))).toBe(true);
   });
 
   it('serves nothing from half-written or unknown folders, or outside tiles/', async () => {
