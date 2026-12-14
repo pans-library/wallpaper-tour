@@ -7,9 +7,23 @@ export function isSlug(value: string): boolean {
   return SLUG.test(value);
 }
 
-/** A folder name from a tour name: "Orion Nebula tour" → "orion-nebula-tour". */
+/**
+ * How much of a name is read. A slug keeps at most 64 characters, so the rest of a long name
+ * can't add to it; cutting the input first keeps the work small whatever is passed in (the
+ * schema caps names at 200 characters, but this runs on any string).
+ */
+const MAX_INPUT = 256;
+
+/**
+ * A folder name from a tour name: "Orion Nebula tour" → "orion-nebula-tour".
+ *
+ * Different names can give the same slug: names that only differ past the 64th character, in
+ * accents, case or punctuation. Slugs are made unique where folders are created (`createTour`
+ * in store.ts adds `-2`, `-3`… when the folder exists), not here.
+ */
 export function slugify(name: string): string {
   const slug = name
+    .slice(0, MAX_INPUT)
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
