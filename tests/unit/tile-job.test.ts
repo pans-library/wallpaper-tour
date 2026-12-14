@@ -9,23 +9,27 @@ import { TILE_SETTINGS, type TileManifest } from '../../src/shared/tiles/manifes
 import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
 import { closeTo, expectedColour, makeSourceImage, pixelAt } from '../helpers/source-image.ts';
 
-const W = 600;
-const H = 400;
+// 3 × 2 tiles of 512 px at full size, so placement is checked across rows and columns.
+const W = 1200;
+const H = 800;
 
 describe('pyramid', () => {
   it('halves down to 1 × 1', () => {
     const levels = pyramidLevels(W, H);
-    expect(levels).toHaveLength(11);
+    expect(levels).toHaveLength(12);
     expect(levels[0]).toEqual({ width: 1, height: 1 });
-    expect(levels[9]).toEqual({ width: 300, height: 200 });
     expect(levels[10]).toEqual({ width: 600, height: 400 });
+    expect(levels[11]).toEqual({ width: 1200, height: 800 });
   });
 
   it('counts tiles', () => {
-    // 3 × 2 at full size, 2 × 1 at 300 × 200, then one per level for the other 9.
-    expect(tileCount(W, H)).toBe(6 + 2 + 9);
-    // Orion: 216 × 226 tiles at full size
-    expect(tileCount(55320, 57844)).toBeGreaterThan(216 * 226);
+    // 512 px: 3 × 2 at full size, 2 × 1 at 600 × 400, then one per level for the other 10.
+    expect(tileCount(W, H)).toBe(6 + 2 + 10);
+    // 256 px: 5 × 4, 3 × 2, 2 × 1, then one per level for the other 9.
+    expect(tileCount(W, H, 256)).toBe(20 + 6 + 2 + 9);
+    // Orion at 512 px: 109 × 113 tiles at full size; 65,601 in all at 256 px.
+    expect(tileCount(55320, 57844)).toBeGreaterThan(109 * 113);
+    expect(tileCount(55320, 57844, 256)).toBe(65_601);
   });
 });
 
@@ -49,18 +53,18 @@ describe('tile job', () => {
       onProgress: (p) => progress.push(p.done / p.total),
       progressIntervalMs: 5,
     });
-    expect(cache).toBe(join(ws.tiles, 'source-600x400'));
+    expect(cache).toBe(join(ws.tiles, 'source-1200x800'));
     expect(await cacheStatus(cache)).toBe('ready');
     expect((await readdir(ws.tiles)).filter((n) => n.startsWith('.'))).toEqual([]);
     expect(progress[0]).toBe(0);
     expect(progress.at(-1)).toBe(1);
 
     const dzi = await readFile(join(cache, 'image.dzi'), 'utf8');
-    expect(dzi).toContain('TileSize="256"');
+    expect(dzi).toContain(`TileSize="${TILE_SETTINGS.size}"`);
     expect(dzi).toContain('Overlap="0"');
-    expect(dzi).toMatch(/Width="600"/);
+    expect(dzi).toMatch(/Width="1200"/);
 
-    const top = join(cache, 'image_files', '10');
+    const top = join(cache, 'image_files', '11');
     expect((await readdir(top)).sort()).toEqual([
       '0_0.jpeg',
       '0_1.jpeg',
@@ -83,31 +87,31 @@ describe('tile job', () => {
   });
 
   it('puts each part of the source in the right tile', async () => {
-    const top = join(ws.tiles, 'source-600x400', 'image_files', '10');
-    // Tile <col>_<row> pixel (tx, ty) is source (256 × col + tx, 256 × row + ty).
+    const top = join(ws.tiles, 'source-1200x800', 'image_files', '11');
+    // Tile <col>_<row> pixel (tx, ty) is source (512 × col + tx, 512 × row + ty).
     for (const [tile, tx, ty, sx, sy] of [
-      ['1_1.jpeg', 128, 64, 384, 320],
-      ['2_0.jpeg', 44, 128, 556, 128],
-      ['0_1.jpeg', 128, 72, 128, 328],
+      ['1_1.jpeg', 128, 64, 640, 576],
+      ['2_0.jpeg', 88, 128, 1112, 128],
+      ['0_1.jpeg', 128, 144, 128, 656],
     ] as const) {
       const actual = await pixelAt(join(top, tile), tx, ty);
       expect(actual, `${tile} at ${tx},${ty}`).toSatisfy((a: number[]) =>
         closeTo(a, expectedColour(sx, sy, W, H)),
       );
     }
-    // The 300 × 200 level halves the image: its pixel (150, 100) is source (300, 200).
-    const half = join(ws.tiles, 'source-600x400', 'image_files', '9', '0_0.jpeg');
-    expect(await pixelAt(half, 150, 100)).toSatisfy((a: number[]) =>
-      closeTo(a, expectedColour(300, 200, W, H)),
+    // The 600 × 400 level halves the image: its tile 1_0 pixel (44, 200) is source (1112, 400).
+    const half = join(ws.tiles, 'source-1200x800', 'image_files', '10', '1_0.jpeg');
+    expect(await pixelAt(half, 44, 200)).toSatisfy((a: number[]) =>
+      closeTo(a, expectedColour(1112, 400, W, H)),
     );
   });
 
   it('replaces an existing cache', async () => {
-    const first = await readFile(join(ws.tiles, 'source-600x400', MANIFEST_FILE), 'utf8');
+    const first = await readFile(join(ws.tiles, 'source-1200x800', MANIFEST_FILE), 'utf8');
     await buildTileCache({ workspace: ws, sourcePath: 'sources/source.tif' });
-    const second = await readFile(join(ws.tiles, 'source-600x400', MANIFEST_FILE), 'utf8');
+    const second = await readFile(join(ws.tiles, 'source-1200x800', MANIFEST_FILE), 'utf8');
     expect(second).not.toBe(first);
-    expect((await readdir(ws.tiles)).sort()).toEqual(['source-600x400']);
+    expect((await readdir(ws.tiles)).sort()).toEqual(['source-1200x800']);
   });
 
   it('refuses sources it can not use, and leaves nothing behind', async () => {
@@ -118,6 +122,6 @@ describe('tile job', () => {
     const err = await run('sources/bad.tif').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(TileJobError);
     expect(err).toMatchObject({ code: 'unreadable' });
-    expect((await readdir(ws.tiles)).sort()).toEqual(['source-600x400']);
+    expect((await readdir(ws.tiles)).sort()).toEqual(['source-1200x800']);
   });
 });

@@ -158,10 +158,10 @@ describe('job runner', () => {
         expect(seen[0]!.state).toBe('running');
         const last = seen.at(-1)!;
         expect(last.state).toBe('done');
-        expect(last.progress).toEqual({ done: 17, total: 17, etaSeconds: 0 });
+        expect(last.progress).toEqual({ done: 12, total: 12, etaSeconds: 0 });
         expect(last.result).toMatchObject({
           cache: 'source-600x400',
-          manifest: { build: { tiles: 17 } },
+          manifest: { build: { tiles: 12 } },
         });
         expect(await readdir(join(ws.tiles, 'source-600x400'))).toContain('manifest.json');
 

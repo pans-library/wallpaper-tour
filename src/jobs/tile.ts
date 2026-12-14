@@ -43,6 +43,11 @@ export interface TileJobOptions {
    * process: it recreates its output folder and carries on.
    */
   onTempDir?: (dir: string) => void;
+  /**
+   * Tile settings; today's (`TILE_SETTINGS`) unless given. A cache built with other settings
+   * counts as stale. Used to measure the effect of a settings change.
+   */
+  settings?: TileSettings;
 }
 
 export interface TileJobResult {
@@ -82,7 +87,7 @@ export function tileCount(width: number, height: number, tileSize = TILE_SETTING
 /** Builds (or rebuilds) the tile cache for one source. */
 export async function buildTileCache(options: TileJobOptions): Promise<TileJobResult> {
   const { workspace: ws, sourcePath, onProgress, onTempDir, progressIntervalMs = 1000 } = options;
-  const settings: TileSettings = TILE_SETTINGS;
+  const settings: TileSettings = options.settings ?? TILE_SETTINGS;
 
   const file = resolveInWorkspace(ws, sourcePath);
   if (!file) throw new TileJobError('outside-workspace', `${sourcePath} is outside the workspace`);

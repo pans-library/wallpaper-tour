@@ -3,3 +3,5 @@ locales/strings-review.md
 THIRD_PARTY_NOTICES
 package-lock.json
 docs/design/canvas/
+# Claude Code worktrees of other sessions, inside this checkout
+.claude/worktrees/
