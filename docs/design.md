@@ -116,7 +116,7 @@ export/carina-tour/
 ]
 ```
 
-Then the user runs wallpapper on their Mac, roughly `wallpapper -i wallpapper.json -o carina-tour.heic` (task need for building the guide/runbook on we pick the exact flags that should be used, review wallpapper's README).
+Then the user runs wallpapper on their Mac: `wallpapper -i wallpapper.json -o carina-tour.heic`. Image paths resolve relative to the JSON file. `-q` sets HEIC quality (default 1.0). wallpapper holds every frame in memory while building, about 180 MB per 5K frame. See [docs/research/wallpapper.md](research/wallpapper.md).
 
 ### Time assignment
 
@@ -365,7 +365,7 @@ Each of these needs a quick experiment on a real Mac before the tool depends on 
 - [ ] **Do frames that share an hour show at all?** Give two frames times in the same hour and see whether macOS shows both, one, or skips ahead.
 - [ ] **How bad is ghosting between overlapping frames?** Compare tours with 0%, 25% and 50% overlap between neighbours, to set a sensible overlap warning in the UI.
 - [ ] **How big are the real NASA source files?** Find full-resolution downloads for Carina and the Milky Way core (Roman asset pages, or stitched deep-zoom tiles from versa.stsci.edu). Record their pixel sizes and formats, and how long sharp takes to tile them.
-- [ ] **Check wallpapper's command-line flags and whether it reads PNGs at 5K and up without trouble.**
+- [x] **Check wallpapper's command-line flags and whether it reads PNGs at 5K and up without trouble.** Done in [docs/research/wallpapper.md](research/wallpapper.md). Flags are `-i`, `-o` and `-q`. 5K and 8K PNGs read fine. Memory, about 180 MB per 5K frame, is the limit. Times keep minutes.
 
 * [ ] **What are the realistic quality limits when cropping?** Compare output formats (PNG, JPEG, HEIC quality levels), resampling methods in sharp, and how far a crop can be enlarged before the softness is visible on a Retina display. Record bytes per pixel for each format, to feed the size estimates.
 * [ ] **How big are Apple's own dynamic wallpapers?** Check the pixel size, frame count and file size of the HEICs that ship with current macOS. Mojave's was 114 MB for 16 frames. These set a target for our output.
