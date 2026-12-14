@@ -17,6 +17,7 @@ import {
   pickPort,
   prepareWorkspace,
   reviewDir,
+  reviewFolders,
   UsageError,
 } from '../../scripts/review-pr.ts';
 
@@ -45,6 +46,7 @@ describe('npm run review', () => {
       start: false,
     });
     expect(parseArgs(['--clean', '114'])).toMatchObject({ pr: 114, clean: true });
+    expect(parseArgs(['--clean', 'all'])).toMatchObject({ pr: 'all', clean: true });
     expect(parseArgs(['114', '--workspace', '/tmp/ws']).workspace).toBe('/tmp/ws');
   });
 
@@ -56,6 +58,8 @@ describe('npm run review', () => {
       ['114', '--port', '80'],
       ['114', '--nope'],
       ['1', '2'],
+      ['all'],
+      ['--clean', 'all', '3'],
     ]) {
       expect(() => parseArgs(bad), bad.join(' ')).toThrow(UsageError);
     }
@@ -66,6 +70,14 @@ describe('npm run review', () => {
     expect(reviewDir('/src/wallpaper-tour', 7, { REVIEW_DIR: '/tmp/reviews' })).toBe(
       '/tmp/reviews/pr-7',
     );
+  });
+
+  it('finds every PR folder for --clean all, and nothing else', () => {
+    const root = temp();
+    for (const name of ['pr-110', 'pr-7', 'pr-x', 'notes']) mkdirSync(join(root, name));
+    writeFileSync(join(root, 'pr-9'), 'a file, not a folder');
+    expect(reviewFolders(root)).toEqual([join(root, 'pr-110'), join(root, 'pr-7')]);
+    expect(reviewFolders(join(root, 'missing'))).toEqual([]);
   });
 
   it('takes the first free port', async () => {

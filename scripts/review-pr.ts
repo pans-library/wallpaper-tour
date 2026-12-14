@@ -5,14 +5,14 @@
  * (`../wallpaper-tour-review/pr-<n>/`, a git worktree), installs dependencies when its lock file
  * changed, builds the web app and starts the server on a free port. This checkout, its branch and
  * its node_modules are left alone. Run it again to pick up new commits; `--clean <n>` removes the
- * folder.
+ * folder, and `--clean all` removes every PR's folder.
  *
  * The PR runs on its own workspace (`workspace/` inside that folder): `sources/` and `tiles/` are
  * links to this checkout's workspace, so big images and their caches are reused, while `tours/`
  * is a copy, so the PR can't change the real tours. `--workspace <dir>` uses a folder as it is.
  *
  * Options: --port <n> (default: the first free port from 4317), --workspace <dir>,
- * --no-start (prepare and build only), --clean <n>.
+ * --no-start (prepare and build only), --clean <n> | --clean all.
  *
  * A developer tool, so its messages are plain English rather than strings in locales/en.json.
  */
@@ -23,6 +23,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   symlinkSync,
   unlinkSync,
@@ -34,7 +35,8 @@ import { dirname, join, resolve } from 'node:path';
 export const DEFAULT_PORT = 4317;
 
 export interface ReviewArgs {
-  pr: number;
+  /** A PR number, or `all` with `--clean`. */
+  pr: number | 'all';
   port: number | null;
   workspace: string | null;
   start: boolean;
@@ -45,7 +47,8 @@ export class UsageError extends Error {}
 
 export const USAGE = `Usage:
   npm run review -- <PR number> [--port <n>] [--workspace <dir>] [--no-start]
-  npm run review -- --clean <PR number>`;
+  npm run review -- --clean <PR number>
+  npm run review -- --clean all`;
 
 export function parseArgs(argv: readonly string[]): ReviewArgs {
   const args: ReviewArgs = { pr: 0, port: null, workspace: null, start: true, clean: false };
@@ -66,16 +69,42 @@ export function parseArgs(argv: readonly string[]): ReviewArgs {
     else if (arg === '--no-start') args.start = false;
     else if (arg === '--clean') args.clean = true;
     else if (/^#?\d+$/.test(arg) && args.pr === 0) args.pr = Number(arg.replace('#', ''));
+    else if (arg === 'all' && args.pr === 0) args.pr = 'all';
     else throw new UsageError(`Unknown argument: ${arg}`);
   }
-  if (args.pr <= 0) throw new UsageError('Give a pull request number.');
+  if (args.pr === 'all' && !args.clean) throw new UsageError('`all` only goes with --clean.');
+  if (args.pr === 0) throw new UsageError('Give a pull request number.');
   return args;
 }
 
-/** Where a PR's review folder goes: next to the main checkout, never inside it. */
+/** Where the PR folders go: next to the main checkout, never inside it. */
+export function reviewRoot(mainCheckout: string, env = process.env): string {
+  return resolve(env.REVIEW_DIR ?? join(dirname(mainCheckout), `${basename(mainCheckout)}-review`));
+}
+
+/** A PR's review folder. */
 export function reviewDir(mainCheckout: string, pr: number, env = process.env): string {
-  const root = env.REVIEW_DIR ?? join(dirname(mainCheckout), `${basename(mainCheckout)}-review`);
-  return join(resolve(root), `pr-${pr}`);
+  return join(reviewRoot(mainCheckout, env), `pr-${pr}`);
+}
+
+/** Every PR folder in the review root (`pr-<n>`), for `--clean all`. Nothing else is touched. */
+export function reviewFolders(root: string): string[] {
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && /^pr-\d+$/.test(e.name))
+    .map((e) => join(root, e.name))
+    .sort();
+}
+
+/** Removes a PR folder, unlinking the shared workspace folders first. */
+function removeReview(dir: string, here: string) {
+  // Unlink the shared folders first, so removing the worktree can't reach the real workspace.
+  for (const shared of ['sources', 'tiles']) {
+    const link = join(dir, 'workspace', shared);
+    if (existsSync(link) && lstatSync(link).isSymbolicLink()) unlinkSync(link);
+  }
+  run('git', ['worktree', 'remove', '--force', dir], here);
+  console.log(`Removed ${dir}.`);
 }
 
 function basename(path: string): string {
@@ -171,17 +200,19 @@ async function main(argv: readonly string[]) {
     true,
   );
   const mainCheckout = dirname(commonDir);
+
+  if (args.pr === 'all') {
+    const root = reviewRoot(mainCheckout);
+    const dirs = reviewFolders(root);
+    if (dirs.length === 0) return console.log(`Nothing to remove: no PR folders in ${root}.`);
+    for (const dir of dirs) removeReview(dir, here);
+    return;
+  }
   const dir = reviewDir(mainCheckout, args.pr);
 
   if (args.clean) {
     if (!existsSync(dir)) return console.log(`Nothing to remove: ${dir} doesn't exist.`);
-    // Unlink the shared folders first, so removing the worktree can't reach the real workspace.
-    for (const shared of ['sources', 'tiles']) {
-      const link = join(dir, 'workspace', shared);
-      if (existsSync(link) && lstatSync(link).isSymbolicLink()) unlinkSync(link);
-    }
-    run('git', ['worktree', 'remove', '--force', dir], here);
-    return console.log(`Removed ${dir}.`);
+    return removeReview(dir, here);
   }
 
   step(`Looking up PR #${args.pr}`);
