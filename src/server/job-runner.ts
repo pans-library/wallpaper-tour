@@ -9,6 +9,8 @@
 import { fork, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
+import { rm } from 'node:fs/promises';
+import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { JobError, JobInfo, JobKind, JobParams, WorkerMessage } from '../shared/jobs.ts';
 import type { Workspace } from '../shared/workspace.ts';
@@ -17,6 +19,9 @@ const WORKER = fileURLToPath(new URL('../jobs/worker.ts', import.meta.url));
 
 /** Finished jobs kept for GET /api/jobs. */
 const HISTORY = 20;
+
+/** How long a cancelled worker gets to exit before it's killed outright. */
+const KILL_AFTER_MS = 10_000;
 
 export class JobBusyError extends Error {
   readonly running: JobInfo;
@@ -39,6 +44,7 @@ export interface JobRunnerOptions {
 
 /**
  * Emits `update` with a `JobInfo` whenever a job starts, makes progress (throttled) or ends.
+ * A job stopped part-way (cancelled or crashed) has its temporary folder removed before it ends.
  */
 export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
   readonly #workspace: Workspace;
@@ -46,7 +52,14 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
   readonly #workerProgressMs: number;
   readonly #workerPath: string;
   readonly #jobs = new Map<string, JobInfo>();
-  #current: { info: JobInfo; child: ChildProcess; lastEmit: number; started: number } | null = null;
+  #current: {
+    info: JobInfo;
+    child: ChildProcess;
+    lastEmit: number;
+    started: number;
+    /** The worker's temporary output, once it reports one. */
+    tempDir: string | null;
+  } | null = null;
 
   constructor(options: JobRunnerOptions) {
     super();
@@ -94,15 +107,25 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
       serialization: 'json',
     });
-    this.#current = { info, child, lastEmit: 0, started: Date.now() };
+    const current = {
+      info,
+      child,
+      lastEmit: 0,
+      started: Date.now(),
+      tempDir: null as string | null,
+    };
+    this.#current = current;
     this.#remember(info);
 
     child.on('message', (m: WorkerMessage) => this.#onMessage(info, m));
     child.on('error', (err) =>
       this.#finish(info, 'failed', null, { code: 'spawn', message: err.message }),
     );
-    child.on('exit', (code, signal) => {
+    child.on('exit', async (code, signal) => {
       if (info.state !== 'running') return;
+      // Stopped part-way: remove what it was writing before reporting the end. Its process is
+      // gone, so libvips can't refill the folder.
+      if (current.tempDir) await this.#removeTemp(current.tempDir);
       if (this.#cancelling.has(info.id)) this.#finish(info, 'cancelled', null, null);
       else
         this.#finish(info, 'failed', null, {
@@ -121,7 +144,10 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
   cancel(id: string): boolean {
     if (this.#current?.info.id !== id) return false;
     this.#cancelling.add(id);
-    this.#current.child.kill('SIGTERM');
+    const { child } = this.#current;
+    child.kill('SIGTERM');
+    const kill = setTimeout(() => child.kill('SIGKILL'), KILL_AFTER_MS);
+    child.once('exit', () => clearTimeout(kill));
     return true;
   }
 
@@ -136,7 +162,9 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
 
   #onMessage(info: JobInfo, m: WorkerMessage) {
     if (info.state !== 'running') return;
-    if (m.type === 'progress') {
+    if (m.type === 'temp') {
+      if (this.#current?.info === info) this.#current.tempDir = m.dir;
+    } else if (m.type === 'progress') {
       const current = this.#current!;
       const elapsed = (Date.now() - current.started) / 1000;
       info.progress = {
@@ -169,6 +197,12 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
     this.#cancelling.delete(info.id);
     if (this.#current?.info === info) this.#current = null;
     this.emit('update', info);
+  }
+
+  /** Only ever a `.tmp-*` folder directly inside the workspace's `tiles/`. */
+  async #removeTemp(dir: string) {
+    if (dirname(dir) !== this.#workspace.tiles || !basename(dir).startsWith('.tmp-')) return;
+    await rm(dir, { recursive: true, force: true }).catch(() => {});
   }
 
   #remember(info: JobInfo) {

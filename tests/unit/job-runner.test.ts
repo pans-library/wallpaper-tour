@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -93,6 +93,24 @@ describe('job runner', () => {
       code: 'crashed',
       message: 'worker exited (code 3) without a result',
     });
+  });
+
+  it('removes the temp folder of a worker that dies part-way, and only inside tiles/', async () => {
+    const runner = new JobRunner({ workspace: ws, workerPath: fixture('crash-with-temp.ts') });
+    const job = runner.start('tile', { source: 'sources/source.tif' });
+    expect(await until(runner, job.id, 'finished')).toMatchObject({ state: 'failed' });
+    expect((await readdir(ws.tiles)).filter((n) => n.startsWith('.'))).toEqual([]);
+
+    // A folder outside tiles/, or not a .tmp-* one, is never removed.
+    process.env.WT_TEMP_NAME = '../keep-me';
+    try {
+      const other = runner.start('tile', { source: 'sources/source.tif' });
+      await until(runner, other.id, 'finished');
+      expect(await readdir(ws.root)).toContain('keep-me');
+    } finally {
+      delete process.env.WT_TEMP_NAME;
+      await rm(join(ws.root, 'keep-me'), { recursive: true, force: true });
+    }
   });
 
   describe('API', () => {
@@ -194,6 +212,46 @@ describe('job runner', () => {
         });
       } finally {
         await server.close();
+      }
+    });
+
+    it('cancels a real tile job and removes its half-written folder', async () => {
+      await mkdir(join(ws.sources, 'big'), { recursive: true });
+      await makeSourceImage(join(ws.sources, 'big'), 6000, 4000, 'tif');
+      const server = app();
+      try {
+        const res = await server.inject({
+          method: 'POST',
+          url: '/api/jobs',
+          payload: { kind: 'tile', source: 'sources/big/source.tif' },
+        });
+        const id = res.json<JobInfo>().id;
+        // Cancel once some tiles are on disk.
+        const streamed = server.inject({ method: 'GET', url: `/api/jobs/${id}/events` });
+        await new Promise<void>((done) => {
+          const check = setInterval(async () => {
+            const job = (
+              await server.inject({ method: 'GET', url: `/api/jobs/${id}` })
+            ).json<JobInfo>();
+            if ((job.progress?.done ?? 0) > 0) {
+              clearInterval(check);
+              done();
+            }
+          }, 5);
+        });
+        expect((await server.inject({ method: 'DELETE', url: `/api/jobs/${id}` })).statusCode).toBe(
+          202,
+        );
+        const last = events((await streamed).body).at(-1)!;
+        expect(last.state).toBe('cancelled');
+        expect(last.progress!.done).toBeLessThan(last.progress!.total);
+        // By the time the job reports cancelled, its folder is gone, and stays gone.
+        expect((await readdir(ws.tiles)).filter((n) => n.startsWith('.'))).toEqual([]);
+        await new Promise((r) => setTimeout(r, 500));
+        expect((await readdir(ws.tiles)).filter((n) => n.startsWith('.'))).toEqual([]);
+      } finally {
+        await server.close();
+        await rm(join(ws.sources, 'big'), { recursive: true, force: true });
       }
     });
 

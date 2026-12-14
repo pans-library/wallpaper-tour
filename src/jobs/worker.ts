@@ -3,6 +3,8 @@
  * parameters; it runs the same code as the CLI, reports over IPC and exits, freeing its memory.
  *   node src/jobs/worker.ts <kind> <params-json>
  * WORKSPACE says which workspace; WT_PROGRESS_MS how often to report progress.
+ * Cancelling is SIGTERM's default: the process ends at once, libvips with it, and the runner
+ * removes the temporary folder this reported.
  */
 import { basename } from 'node:path';
 import type { JobKind, JobParams, WorkerMessage } from '../shared/jobs.ts';
@@ -28,6 +30,7 @@ async function run(kind: JobKind, params: unknown): Promise<unknown> {
         workspace,
         sourcePath: source,
         progressIntervalMs,
+        onTempDir: (dir) => void send({ type: 'temp', dir }),
         onProgress: ({ done, total }) => void send({ type: 'progress', done, total }),
       });
       return { cache: basename(dir), manifest };

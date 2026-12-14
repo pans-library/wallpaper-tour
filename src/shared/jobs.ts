@@ -45,6 +45,8 @@ export interface JobInfo {
 
 /** Messages from a worker process to the runner, over IPC. */
 export type WorkerMessage =
+  /** Where the job writes until it finishes; the runner removes it if the job is stopped. */
+  | { type: 'temp'; dir: string }
   | { type: 'progress'; done: number; total: number }
   | { type: 'done'; result: unknown }
   | { type: 'error'; error: JobError };
