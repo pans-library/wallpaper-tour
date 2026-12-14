@@ -147,6 +147,44 @@ describe('request guard (#102)', () => {
     expect((await send(devApp)).statusCode).toBe(200);
   });
 
+  it('guards the job routes: no job starts or stops from another site', async () => {
+    const start = (headers: Record<string, string>, payload: string) =>
+      app.inject({ method: 'POST', url: '/api/jobs', headers, payload });
+    const body = JSON.stringify({ kind: 'tile', source: 'sources/none.tif' });
+
+    expect((await start({ origin: 'https://evil.example', ...json }, body)).statusCode).toBe(403);
+    expect((await start({ 'content-type': 'text/plain' }, body)).statusCode).toBe(415);
+    expect(
+      (
+        await start(
+          { host: 'evil.example:4317', origin: 'http://evil.example:4317', ...json },
+          body,
+        )
+      ).statusCode,
+    ).toBe(403);
+    // The app's own request gets through to the route (404: that source doesn't exist).
+    expect((await start({ origin: `http://127.0.0.1:${PORT}`, ...json }, body)).statusCode).toBe(
+      404,
+    );
+    expect((await app.inject({ method: 'GET', url: '/api/jobs' })).json()).toEqual({
+      running: null,
+      jobs: [],
+    });
+
+    const cancel = await app.inject({
+      method: 'DELETE',
+      url: '/api/jobs/some-id',
+      headers: { origin: 'https://evil.example' },
+    });
+    expect(cancel.statusCode).toBe(403);
+    const events = await app.inject({
+      method: 'GET',
+      url: '/api/jobs/some-id/events',
+      headers: { host: 'evil.example:4317' },
+    });
+    expect(events.statusCode).toBe(403);
+  });
+
   it('parses Host headers and builds origins', () => {
     expect(hostnameOf('127.0.0.1:4317')).toBe('127.0.0.1');
     expect(hostnameOf('LocalHost')).toBe('localhost');
