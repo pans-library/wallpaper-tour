@@ -2,6 +2,15 @@
 
 Closes #
 
+## Screenshots
+
+<!-- UI changes only; delete this section when nothing visible changed. One row per screen or state.
+Drag each image into its cell, then shorten it to a link: [screenshot](https://github.com/user-attachments/assets/…) -->
+
+| Screen | 1280 × 800 | 1024 × 640 |
+| ------ | ---------- | ---------- |
+|        |            |            |
+
 ## How it was tested
 
 - [ ] `npm run typecheck && npm run lint && npm test`
