@@ -11,6 +11,34 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | --- | --- | --- | --- | --- | --- | --- |
 | `app.tagline` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 14df5194 |
 | `app.title` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 8c2a65e0 |
+| `cli.tile.built` | cli | Awaiting merge | blackpan2 | #100 |  | 82653d9f |
+| `cli.tile.error.noSource` | cli | Awaiting merge | blackpan2 | #100 |  | 627030dc |
+| `cli.tile.error.not-found` | cli | Awaiting merge | blackpan2 | #100 |  | 296e59e8 |
+| `cli.tile.error.outside-workspace` | cli | Awaiting merge | blackpan2 | #100 |  | f4f2e2cd |
+| `cli.tile.error.unreadable` | cli | Awaiting merge | blackpan2 | #100 |  | 270f490d |
+| `cli.tile.list.empty` | cli | Awaiting merge | blackpan2 | #100 |  | 991054ab |
+| `cli.tile.list.header.built` | cli | Awaiting merge | blackpan2 | #100 |  | cfe0e6cb |
+| `cli.tile.list.header.name` | cli | Awaiting merge | blackpan2 | #100 |  | a76ce82a |
+| `cli.tile.list.header.size` | cli | Awaiting merge | blackpan2 | #100 |  | 1af85190 |
+| `cli.tile.list.header.source` | cli | Awaiting merge | blackpan2 | #100 |  | 0e570ca6 |
+| `cli.tile.list.header.state` | cli | Awaiting merge | blackpan2 | #100 |  | a3b50c47 |
+| `cli.tile.list.total` | cli | Awaiting merge | blackpan2 | #100 |  | 404cef5f |
+| `cli.tile.progress` | cli | Awaiting merge | blackpan2 | #100 |  | 834fbf4e |
+| `cli.tile.prune.dryRunSummary` | cli | Awaiting merge | blackpan2 | #100 |  | 664fab85 |
+| `cli.tile.prune.nothing` | cli | Awaiting merge | blackpan2 | #100 |  | 670dbd3a |
+| `cli.tile.prune.removed` | cli | Awaiting merge | blackpan2 | #100 |  | 5a862470 |
+| `cli.tile.prune.summary` | cli | Awaiting merge | blackpan2 | #100 |  | 47eb0b22 |
+| `cli.tile.prune.wouldRemove` | cli | Awaiting merge | blackpan2 | #100 |  | 6e528295 |
+| `cli.tile.state.half-written` | cli | Awaiting merge | blackpan2 | #100 |  | 0f1947d7 |
+| `cli.tile.state.ready` | cli | Awaiting merge | blackpan2 | #100 |  | b24d6d33 |
+| `cli.tile.state.source-changed` | cli | Awaiting merge | blackpan2 | #100 |  | 43ad51e7 |
+| `cli.tile.state.source-missing` | cli | Awaiting merge | blackpan2 | #100 |  | eda671fb |
+| `cli.tile.usage` | cli | Awaiting merge | blackpan2 | #100 |  | d429246d |
+| `cli.tile.verify.hash` | cli | Awaiting merge | blackpan2 | #100 |  | 3e981a21 |
+| `cli.tile.verify.hashing` | cli | Awaiting merge | blackpan2 | #100 |  | 0ee8997b |
+| `cli.tile.verify.match` | cli | Awaiting merge | blackpan2 | #100 |  | 1403605d |
+| `cli.tile.verify.mismatch` | cli | Awaiting merge | blackpan2 | #100 |  | e182d902 |
+| `cli.tile.verify.noTour` | cli | Awaiting merge | blackpan2 | #100 |  | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
