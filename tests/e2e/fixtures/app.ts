@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base } from '@playwright/test';
 import { buildTileCache } from '../../../src/jobs/tile.ts';
-import { buildApp, HOST } from '../../../src/server/app.ts';
+import { buildApp, HOST, type AppOptions } from '../../../src/server/app.ts';
 import {
   ensureWorkspace,
   resolveWorkspace,
@@ -40,15 +40,15 @@ async function freePort(): Promise<number> {
   });
 }
 
-export const test = base.extend<{ app: AppFixture }>({
-  // Playwright reads a fixture's dependencies from this pattern, so it must be written out.
-  // eslint-disable-next-line no-empty-pattern
-  app: async ({}, use) => {
+export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
+  /** Job runner settings for the app, e.g. a stand-in worker: `test.use({ jobs: { … } })`. */
+  jobs: [{}, { option: true }],
+  app: async ({ jobs }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'wt-e2e-'));
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
     const port = await freePort();
-    const app = buildApp({ workspace, port, logger: false });
+    const app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
     await app.listen({ host: HOST, port });
     try {
       await use({

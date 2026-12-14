@@ -122,6 +122,51 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.notBuilt.body` | shell | Reviewed | blackpan2 | #110 | 83af318 | d4f5e0f6 |
 | `shell.notBuilt.title` | shell | Reviewed | blackpan2 | #110 | 83af318 | 45ecacee |
+| `tileJob.aiLabel` | tileJob ⚑ | Draft |  |  |  | b5dcc7c8 |
+| `tileJob.builtOn.libvips.description` | tileJob | Draft |  |  |  | aa5140c5 |
+| `tileJob.builtOn.libvips.name` | tileJob | Draft |  |  |  | 06423e0a |
+| `tileJob.builtOn.openseadragon.description` | tileJob | Draft |  |  |  | d1f04dfd |
+| `tileJob.builtOn.openseadragon.name` | tileJob | Draft |  |  |  | 975b0e40 |
+| `tileJob.builtOn.roman.description` | tileJob ⚑ | Draft |  |  |  | 22a08641 |
+| `tileJob.builtOn.roman.name` | tileJob | Draft |  |  |  | fdad83f8 |
+| `tileJob.builtOn.sharp.description` | tileJob | Draft |  |  |  | 0fe81c91 |
+| `tileJob.builtOn.sharp.name` | tileJob | Draft |  |  |  | 632e9302 |
+| `tileJob.builtOn.title` | tileJob | Draft |  |  |  | 1f05a310 |
+| `tileJob.builtOn.wallpapper.description` | tileJob | Draft |  |  |  | 6d090a0c |
+| `tileJob.builtOn.wallpapper.name` | tileJob | Draft |  |  |  | 62fc0c38 |
+| `tileJob.busy.body` | tileJob | Draft |  |  |  | 2ae9b991 |
+| `tileJob.busy.follow` | tileJob | Draft |  |  |  | 6b0bd43c |
+| `tileJob.busy.title` | tileJob | Draft |  |  |  | f5f195ba |
+| `tileJob.cancel` | tileJob | Draft |  |  |  | a5032d26 |
+| `tileJob.cancelled.body` | tileJob | Draft |  |  |  | 5cdf9b40 |
+| `tileJob.cancelled.title` | tileJob | Draft |  |  |  | 59ccf2fb |
+| `tileJob.cancelling` | tileJob | Draft |  |  |  | bbe85741 |
+| `tileJob.done` | tileJob | Draft |  |  |  | 01caa6a1 |
+| `tileJob.eta` | tileJob | Draft |  |  |  | fb8476b3 |
+| `tileJob.etaUnknown` | tileJob | Draft |  |  |  | d795ab3a |
+| `tileJob.failed.body` | tileJob | Draft |  |  |  | c1d2ee29 |
+| `tileJob.failed.title` | tileJob | Draft |  |  |  | b78e9d13 |
+| `tileJob.how.body` | tileJob | Draft |  |  |  | 0194253f |
+| `tileJob.how.title` | tileJob | Draft |  |  |  | 7ed4abbf |
+| `tileJob.kicker` | tileJob | Draft |  |  |  | cbb51cce |
+| `tileJob.lost.body` | tileJob | Draft |  |  |  | 97d48715 |
+| `tileJob.lost.title` | tileJob | Draft |  |  |  | 1a7990c7 |
+| `tileJob.missing.body` | tileJob | Draft |  |  |  | a938f952 |
+| `tileJob.missing.title` | tileJob | Draft |  |  |  | c8370390 |
+| `tileJob.note` | tileJob | Draft |  |  |  | c174cb8c |
+| `tileJob.progress` | tileJob | Draft |  |  |  | deb164d2 |
+| `tileJob.progressLabel` | tileJob | Draft |  |  |  | 121a11e1 |
+| `tileJob.ready.body` | tileJob | Draft |  |  |  | fa559c28 |
+| `tileJob.ready.title` | tileJob | Draft |  |  |  | 5b3c62b1 |
+| `tileJob.stale.body` | tileJob | Draft |  |  |  | 2f88e69f |
+| `tileJob.stale.title` | tileJob | Draft |  |  |  | 3505f295 |
+| `tileJob.startAgain` | tileJob | Draft |  |  |  | 962e64b7 |
+| `tileJob.starting` | tileJob | Draft |  |  |  | bbe5fc3b |
+| `tileJob.stats.elapsed` | tileJob | Draft |  |  |  | 99409db6 |
+| `tileJob.stats.tiles` | tileJob | Draft |  |  |  | f10a8ec7 |
+| `tileJob.title` | tileJob | Draft |  |  |  | aa17f35d |
+| `tileJob.topbar` | tileJob | Draft |  |  |  | a2ac6661 |
+| `tileJob.tryAgain` | tileJob | Draft |  |  |  | d8b8392e |
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
 | `tour.issue.enlarged` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 1064e6af |

@@ -288,5 +288,25 @@ describe('job runner', () => {
       // Closing the server stops the running job rather than leaving an orphan process.
       await expect(server.close()).resolves.toBeUndefined();
     });
+
+    it('closes while a browser is still following a job', async () => {
+      const server = buildApp({ workspace: ws, jobs: { workerPath: fixture('slow.ts') } });
+      await server.listen({ host: '127.0.0.1', port: 0 });
+      const { port } = server.server.address() as { port: number };
+      const res = await server.inject({
+        method: 'POST',
+        url: '/api/jobs',
+        payload: { kind: 'tile', source: 'sources/source.tif' },
+      });
+      // A real connection, held open the way EventSource holds it.
+      const stream = await fetch(
+        `http://127.0.0.1:${port}/api/jobs/${res.json<JobInfo>().id}/events`,
+      );
+      const reader = stream.body!.getReader();
+      await reader.read();
+      const closed = server.close().then(() => 'closed');
+      const timeout = new Promise((r) => setTimeout(() => r('still open after 5 s'), 5000));
+      expect(await Promise.race([closed, timeout])).toBe('closed');
+    });
   });
 });

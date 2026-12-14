@@ -6,10 +6,8 @@
 import { estimateTileCache } from '../../shared/estimates.ts';
 import { formatBytes } from '../../shared/format.ts';
 import { sourceRelativePath, sourceTitle } from '../../shared/source-name.ts';
-import { DEFAULT_OUTPUT } from '../../shared/tour/presets.ts';
 import {
   api,
-  createTour,
   type CacheInfo,
   type JobList,
   type LibrarySource,
@@ -19,6 +17,7 @@ import {
 import type { I18n, ScreenContext, Screens } from '../app.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
+import { startTour } from '../new-tour.ts';
 import { toHash } from '../routes.ts';
 
 interface LibraryData {
@@ -241,34 +240,16 @@ function sourceAction(
 }
 
 async function newTour(ctx: ScreenContext, source: LibrarySource, button: HTMLButtonElement) {
-  const { i18n, signal, go } = ctx;
-  if (!source.width || !source.height) return;
   button.disabled = true;
   try {
-    const created = await createTour(
-      {
-        schemaVersion: 1,
-        name: i18n.t('library.newTourName', { source: sourceTitle(source.path) }),
-        source: {
-          path: source.path,
-          width: source.width,
-          height: source.height,
-          fileSize: source.fileSize,
-        },
-        output: { ...DEFAULT_OUTPUT },
-        mode: 'time',
-        frames: [],
-      },
-      signal,
-    );
-    go({ screen: 'editor', slug: created.slug });
+    await startTour(ctx, source);
   } catch (err) {
-    if (signal.aborted) return;
+    if (ctx.signal.aborted) return;
     button.disabled = false;
     button.after(
       h.p(
         { class: 'error', role: 'alert' },
-        i18n.t('library.newTourFailed', { message: (err as Error).message }),
+        ctx.i18n.t('library.newTourFailed', { message: (err as Error).message }),
       ),
     );
   }
