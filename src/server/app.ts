@@ -6,6 +6,7 @@ import { JobRunner, type JobRunnerOptions } from './job-runner.ts';
 import { jobRoutes } from './jobs-routes.ts';
 import { listSources } from './library.ts';
 import { registerRequestGuard } from './request-guard.ts';
+import { tileRoutes } from './tiles-routes.ts';
 import type { Workspace } from '../shared/workspace.ts';
 
 /** The server only ever listens on loopback. Remote access is parked (laptop only). */
@@ -40,6 +41,7 @@ export function buildApp({ workspace, port = DEFAULT_PORT, dev = false, jobs }: 
   app.get('/api/library', async () => ({ sources: await listSources(workspace) }));
 
   jobRoutes(app, runner, workspace);
+  tileRoutes(app, workspace);
 
   if (existsSync(webRoot)) {
     app.register(fastifyStatic, { root: webRoot });

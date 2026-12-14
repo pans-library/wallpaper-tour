@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -97,6 +97,18 @@ describe('tile CLI', () => {
     );
     expect((await run(ws, '--list')).out).toMatch(/source-300x200 .+source changed/);
     await makeSourceImage(ws.sources, 300, 200, 'png');
+  });
+
+  it('marks a cache built with other tile versions as out of date', async () => {
+    const file = join(ws.tiles, 'source-300x200', 'manifest.json');
+    const original = await readFile(file, 'utf8');
+    try {
+      const m = JSON.parse(original);
+      await writeFile(file, JSON.stringify({ ...m, versions: { ...m.versions, vips: '8.0.0' } }));
+      expect((await run(ws, '--list')).out).toMatch(/source-300x200 .+out of date$/m);
+    } finally {
+      await writeFile(file, original);
+    }
   });
 
   it('verifies a source against the tours that record its hash', async () => {

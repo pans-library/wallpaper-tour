@@ -20,6 +20,7 @@ import {
   TILES_FOLDER,
 } from '../shared/tiles/cache.ts';
 import { TILE_SETTINGS, type TileManifest, type TileSettings } from '../shared/tiles/manifest.ts';
+import { currentTileVersions } from '../shared/tiles/check.ts';
 import { resolveInWorkspace, type Workspace } from '../shared/workspace.ts';
 
 export interface TileProgress {
@@ -137,7 +138,7 @@ export async function buildTileCache(options: TileJobOptions): Promise<TileJobRe
         height,
       },
       tiles: settings,
-      versions: { sharp: sharp.versions.sharp ?? '', vips: sharp.versions.vips },
+      versions: currentTileVersions(),
       build: {
         startedAt: startedAt.toISOString(),
         finishedAt: finishedAt.toISOString(),

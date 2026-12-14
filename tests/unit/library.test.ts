@@ -1,10 +1,12 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { listSources } from '../../src/server/library.ts';
+import { buildTileCache } from '../../src/jobs/tile.ts';
 import { cacheName, MANIFEST_FILE } from '../../src/shared/tiles/cache.ts';
+import type { TileManifest } from '../../src/shared/tiles/manifest.ts';
 import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
 
 const solid = (width: number, height: number) =>
@@ -31,9 +33,7 @@ describe('library', () => {
     await symlink(join(dir, 'outside.jpg'), join(ws.sources, 'linked.jpg'));
     await symlink(join(ws.sources, 'nested'), join(ws.sources, 'nested', 'loop'));
     // A finished cache for b.tif
-    const cache = join(ws.tiles, cacheName('sources/nested/deeper/b.tif', 40, 30));
-    await mkdir(cache, { recursive: true });
-    await writeFile(join(cache, MANIFEST_FILE), '{}');
+    await buildTileCache({ workspace: ws, sourcePath: 'sources/nested/deeper/b.tif' });
   });
   afterAll(() => rm(dir, { recursive: true, force: true }));
 
@@ -51,7 +51,7 @@ describe('library', () => {
       width: 20,
       height: 10,
       format: 'png',
-      cache: { name: 'a-20x10', status: 'none' },
+      cache: { name: 'a-20x10', status: 'none', reasons: [], dzi: null },
     });
     expect(a!.fileSize).toBeGreaterThan(0);
     expect(Date.parse(a!.modified)).not.toBeNaN();
@@ -60,8 +60,34 @@ describe('library', () => {
       width: 40,
       height: 30,
       format: 'tiff',
-      cache: { name: 'nested-deeper-b-40x30', status: 'ready' },
+      cache: {
+        name: 'nested-deeper-b-40x30',
+        status: 'ready',
+        reasons: [],
+        dzi: '/tiles/nested-deeper-b-40x30/image.dzi',
+      },
     });
+  });
+
+  it('marks a cache stale after a version change, and source-changed when the file differs', async () => {
+    const manifestFile = join(ws.tiles, 'nested-deeper-b-40x30', MANIFEST_FILE);
+    const original = await readFile(manifestFile, 'utf8');
+    const statusOf = async () =>
+      (await listSources(ws)).find((s) => s.path === 'sources/nested/deeper/b.tif')!.cache;
+    try {
+      const m = JSON.parse(original) as TileManifest;
+      await writeFile(
+        manifestFile,
+        JSON.stringify({ ...m, versions: { ...m.versions, vips: '0.0.1' } }),
+      );
+      expect(await statusOf()).toMatchObject({ status: 'stale', reasons: ['versions'] });
+
+      await writeFile(manifestFile, JSON.stringify({ ...m, source: { ...m.source, fileSize: 1 } }));
+      expect(await statusOf()).toMatchObject({ status: 'source-changed', reasons: ['file-size'] });
+    } finally {
+      await writeFile(manifestFile, original);
+    }
+    expect(await statusOf()).toMatchObject({ status: 'ready' });
   });
 
   it('names caches by source path and pixel size', () => {

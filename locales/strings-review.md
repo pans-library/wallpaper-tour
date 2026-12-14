@@ -33,6 +33,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.state.ready` | cli | Reviewed | blackpan2 | #100 | 7e6762b | b24d6d33 |
 | `cli.tile.state.source-changed` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 43ad51e7 |
 | `cli.tile.state.source-missing` | cli | Reviewed | blackpan2 | #100 | 7e6762b | eda671fb |
+| `cli.tile.state.stale` | cli | Awaiting merge | blackpan2 | #104 |  | 30d18dfd |
 | `cli.tile.usage` | cli | Reviewed | blackpan2 | #100 | 7e6762b | d429246d |
 | `cli.tile.verify.hash` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 3e981a21 |
 | `cli.tile.verify.hashing` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 0ee8997b |

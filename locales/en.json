@@ -36,9 +36,10 @@
       },
       "state": {
         "ready": "ready",
-        "half-written": "half-written",
+        "stale": "out of date",
+        "source-changed": "source changed",
         "source-missing": "source missing",
-        "source-changed": "source changed"
+        "half-written": "half-written"
       },
       "prune": {
         "nothing": "Nothing to prune: every cache is used by a tour.",
