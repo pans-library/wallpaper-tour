@@ -25,7 +25,10 @@ _The full walkthrough comes in M4._ For now:
 
 `npm run doctor` re-checks everything at any time: versions, free disk space, tile caches that are out of date or half-written, and tours that don't open. `npm run doctor -- --fix` removes folders left half-written by jobs that didn't finish. `npm run tile -- --list` shows each tile cache.
 
-Requires Node 26 (see `.nvmrc`). Building the HEIC needs macOS and wallpapper.
+## Requirements
+
+- [Node.js](https://nodejs.org/en/download) 26 or later (see `.nvmrc`). `scripts/setup` and `npm run doctor` check the version.
+- Only for building the HEIC: macOS and [wallpapper](https://github.com/mczachurski/wallpapper#build-and-install). `npm run doctor` says whether it's installed.
 
 ## Sizing
 

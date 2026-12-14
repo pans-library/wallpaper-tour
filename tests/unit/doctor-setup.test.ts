@@ -76,7 +76,7 @@ describe('doctor and setup', () => {
     const missing = lines();
     expect(await doctor([], missing.push, env(), noWallpapper)).toBe(0);
     expect(missing.out).toContain(
-      "! wallpapper isn't installed. It's only needed to turn an export into a HEIC, on a Mac: brew tap mczachurski/wallpapper && brew install wallpapper",
+      "! wallpapper isn't installed. It's only needed to turn an export into a HEIC, on a Mac.",
     );
     expect(missing.out.at(-1)).toBe('1 warning, nothing blocking.');
   });

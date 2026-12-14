@@ -67,7 +67,7 @@
       "title": "wallpaper-tour doctor · workspace {workspace}",
       "node": {
         "ok": "Node {version}",
-        "fail": "Node {version} is too old: wallpaper-tour needs Node {required} or later (see .nvmrc). With Homebrew: brew upgrade node"
+        "fail": "Node {version} is too old: wallpaper-tour needs Node {required} or later (see .nvmrc)."
       },
       "sharp": {
         "ok": "sharp {sharp} with libvips {vips}",
@@ -96,7 +96,7 @@
       },
       "wallpapper": {
         "ok": "wallpapper found at {path}",
-        "missing": "wallpapper isn't installed. It's only needed to turn an export into a HEIC, on a Mac: brew tap mczachurski/wallpapper && brew install wallpapper"
+        "missing": "wallpapper isn't installed. It's only needed to turn an export into a HEIC, on a Mac."
       },
       "summary": {
         "ok": "Everything looks fine.",

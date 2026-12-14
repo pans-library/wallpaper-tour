@@ -9,12 +9,12 @@ cd "$(dirname "$0")/.."
 
 required="$(tr -d '[:space:]' < .nvmrc)"
 if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js $required or later is needed and isn't installed. With Homebrew: brew install node" >&2
+  echo "Node.js $required or later is needed and isn't installed." >&2
   exit 1
 fi
 major="$(node -p 'process.versions.node.split(".")[0]')"
 if [ "$major" -lt "$required" ]; then
-  echo "Node.js $required or later is needed; this is $(node --version). With Homebrew: brew upgrade node" >&2
+  echo "Node.js $required or later is needed; this is $(node --version)." >&2
   exit 1
 fi
 

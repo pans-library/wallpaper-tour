@@ -20,7 +20,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.doctor.disk.warn` | cli | Draft |  |  |  | 08c58de6 |
 | `cli.doctor.fixed` | cli | Draft |  |  |  | 5a862470 |
 | `cli.doctor.halfWritten` | cli | Draft |  |  |  | 485b7f6b |
-| `cli.doctor.node.fail` | cli | Draft |  |  |  | 1e51c2e9 |
+| `cli.doctor.node.fail` | cli | Draft |  |  |  | 3f7c31f1 |
 | `cli.doctor.node.ok` | cli | Draft |  |  |  | 81432b9d |
 | `cli.doctor.sharp.fail` | cli | Draft |  |  |  | 59e2a4ee |
 | `cli.doctor.sharp.ok` | cli | Draft |  |  |  | fbd29f7c |
@@ -31,7 +31,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.doctor.tours.invalid` | cli | Draft |  |  |  | b07b7d61 |
 | `cli.doctor.tours.ok` | cli | Draft |  |  |  | b54d712e |
 | `cli.doctor.usage` | cli | Draft |  |  |  | 4de9abe7 |
-| `cli.doctor.wallpapper.missing` | cli | Draft |  |  |  | 54413a70 |
+| `cli.doctor.wallpapper.missing` | cli | Draft |  |  |  | a000736b |
 | `cli.doctor.wallpapper.ok` | cli | Draft |  |  |  | 109580ef |
 | `cli.doctor.workspace.fail` | cli | Draft |  |  |  | dc7eff6f |
 | `cli.doctor.workspace.ok` | cli | Draft |  |  |  | bd4c573d |
