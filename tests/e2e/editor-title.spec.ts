@@ -12,13 +12,20 @@ const W = 6000;
 const H = 4000;
 const FRAME = { id: 'f01', rect: { x: 1000, y: 1000, w: 2560, h: 1440 } };
 
+/**
+ * Waits on loading an editor or finishing a save. Generous, because with every viewport size
+ * running at once a second tab's viewer can take several seconds to open; the behaviour checked
+ * is the same either way.
+ */
+const SLOW = { timeout: 20_000 };
+
 async function open(page: Page, origin: string, slug: string) {
   await page.goto(`${origin}/#/tours/${slug}`);
-  await expect(page.getByRole('status')).toHaveText('Saved');
+  await expect(page.getByRole('status')).toHaveText('Saved', SLOW);
 }
 
 async function saved(page: Page, origin: string, slug: string): Promise<Tour> {
-  await expect(page.getByRole('status')).toHaveText('Saved');
+  await expect(page.getByRole('status')).toHaveText('Saved', SLOW);
   return (await (await page.request.get(`${origin}/api/tours/${slug}`)).json()).tour;
 }
 
@@ -86,6 +93,8 @@ test('two tabs: the later save sees the conflict and settles it', async ({
   app,
   context,
 }) => {
+  // Two editors and four saves: more than the default time when every size runs at once.
+  test.slow();
   const slug = await app.tourOn('frame_1', W, H);
   const other = await context.newPage();
   await open(page, app.origin, slug);
@@ -101,7 +110,7 @@ test('two tabs: the later save sees the conflict and settles it', async ({
 
   await rename(page, 'From this tab');
   const banner = page.getByRole('alertdialog', { name: 'This tour changed somewhere else' });
-  await expect(banner).toBeVisible();
+  await expect(banner).toBeVisible(SLOW);
   await expect(page.getByRole('status')).toHaveText('Not saved: changed elsewhere');
   // Nothing was overwritten while the conflict stands.
   let tour = (await (await page.request.get(`${app.origin}/api/tours/${slug}`)).json()).tour;
@@ -114,7 +123,7 @@ test('two tabs: the later save sees the conflict and settles it', async ({
   await rename(other, 'Lost edit');
   const otherBanner = other.getByRole('alertdialog');
   await otherBanner.getByRole('button', { name: 'Load the saved one' }).click();
-  await expect(other.getByRole('heading', { level: 1 })).toHaveText('From this tab');
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText('From this tab', SLOW);
   tour = (await (await page.request.get(`${app.origin}/api/tours/${slug}`)).json()).tour;
   expect(tour.name).toBe('From this tab');
 });
