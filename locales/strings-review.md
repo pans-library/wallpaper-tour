@@ -41,11 +41,16 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
+| `export.credits.credit` | export ⚑ | Draft |  |  |  | d69a38a9 |
+| `export.credits.file` | export | Draft |  |  |  | 3e13b953 |
+| `export.credits.intro` | export | Draft |  |  |  | 48869641 |
+| `export.credits.noCredit` | export ⚑ | Draft |  |  |  | 2a1fb4c8 |
+| `export.credits.url` | export | Draft |  |  |  | 4466ea27 |
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
 | `tour.issue.enlarged` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 1064e6af |
 | `tour.issue.manyFrames` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 8f6067a4 |
-| `tour.issue.noFrames` | tour | Awaiting merge | blackpan2 | #105 |  | 9416617e |
+| `tour.issue.noFrames` | tour | Reviewed | blackpan2 | #105 | 7c72c10 | 9416617e |
 | `tour.issue.outsideSource` | tour | Reviewed | blackpan2 | #87 | 208d529 | cd4a558a |
 | `tour.issue.primaryCount` | tour | Reviewed | blackpan2 | #87 | 208d529 | bf7b069a |
 | `tour.issue.sameHour` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 28c725ae |

@@ -101,7 +101,17 @@ describe('job runner', () => {
     expect(await until(runner, job.id, 'finished')).toMatchObject({ state: 'failed' });
     expect((await readdir(ws.tiles)).filter((n) => n.startsWith('.'))).toEqual([]);
 
-    // A folder outside tiles/, or not a .tmp-* one, is never removed.
+    // An export's temp folder in exports/ is removed the same way.
+    process.env.WT_TEMP_NAME = '../exports/.tmp-export-crash';
+    try {
+      const exp = runner.start('export', { tour: 'any', fingerprints: false });
+      await until(runner, exp.id, 'finished');
+      expect(await readdir(ws.exports)).toEqual([]);
+    } finally {
+      delete process.env.WT_TEMP_NAME;
+    }
+
+    // A folder outside tiles/ and exports/, or not a .tmp-* one, is never removed.
     process.env.WT_TEMP_NAME = '../keep-me';
     try {
       const other = runner.start('tile', { source: 'sources/source.tif' });

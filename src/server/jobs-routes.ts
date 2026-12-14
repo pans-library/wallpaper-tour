@@ -1,39 +1,72 @@
 /**
  * Job API.
- *   POST   /api/jobs              { kind: 'tile', source }  → 202 job | 409 { error, running }
+ *   POST   /api/jobs              { kind: 'tile', source }
+ *                                  { kind: 'export', tour, fingerprints? }
+ *                                  → 202 job | 409 { error, running } | 404 nothing to tile/export
  *   GET    /api/jobs              → { running, jobs }
  *   GET    /api/jobs/:id          → job
  *   DELETE /api/jobs/:id          → 202 while it stops | 409 if it isn't running
  *   GET    /api/jobs/:id/events   → server-sent events: one `job` event per update, then closes
  */
 import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type { JobInfo } from '../shared/jobs.ts';
+import { isSlug, TOUR_FILE } from '../shared/tour/store.ts';
 import { resolveInWorkspace, type Workspace } from '../shared/workspace.ts';
+
+type JobRequest =
+  { kind: 'tile'; source: string } | { kind: 'export'; tour: string; fingerprints?: boolean };
 import { JobBusyError, type JobRunner } from './job-runner.ts';
 
 export function jobRoutes(app: FastifyInstance, runner: JobRunner, workspace: Workspace) {
-  app.post<{ Body: { kind: 'tile'; source: string } }>(
+  app.post<{ Body: JobRequest }>(
     '/api/jobs',
     {
       schema: {
         body: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['kind', 'source'],
-          properties: { kind: { const: 'tile' }, source: { type: 'string', minLength: 1 } },
+          oneOf: [
+            {
+              type: 'object',
+              additionalProperties: false,
+              required: ['kind', 'source'],
+              properties: { kind: { const: 'tile' }, source: { type: 'string', minLength: 1 } },
+            },
+            {
+              type: 'object',
+              additionalProperties: false,
+              required: ['kind', 'tour'],
+              properties: {
+                kind: { const: 'export' },
+                tour: { type: 'string', minLength: 1 },
+                fingerprints: { type: 'boolean' },
+              },
+            },
+          ],
         },
       },
     },
     async (req, reply) => {
-      const { source } = req.body;
-      const file = resolveInWorkspace(workspace, source);
-      if (!file) return reply.code(400).send({ error: 'outside-workspace' });
-      if (!(await stat(file).catch(() => null))?.isFile()) {
+      const body = req.body;
+      // Check what the job needs before a process starts, so mistakes come back at once.
+      if (body.kind === 'tile') {
+        const file = resolveInWorkspace(workspace, body.source);
+        if (!file) return reply.code(400).send({ error: 'outside-workspace' });
+        if (!(await stat(file).catch(() => null))?.isFile()) {
+          return reply.code(404).send({ error: 'not-found' });
+        }
+      } else if (
+        !isSlug(body.tour) ||
+        !(await stat(join(workspace.tours, body.tour, TOUR_FILE)).catch(() => null))
+      ) {
         return reply.code(404).send({ error: 'not-found' });
       }
       try {
-        return reply.code(202).send(runner.start('tile', { source }));
+        const job =
+          body.kind === 'tile'
+            ? runner.start('tile', { source: body.source })
+            : runner.start('export', { tour: body.tour, fingerprints: body.fingerprints === true });
+        return reply.code(202).send(job);
       } catch (err) {
         if (err instanceof JobBusyError) {
           return reply.code(409).send({ error: 'job-running', running: err.running });

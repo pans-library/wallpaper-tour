@@ -84,7 +84,12 @@
           "type": "string",
           "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:00$"
         },
-        "isPrimary": { "type": "boolean" }
+        "isPrimary": { "type": "boolean" },
+        "sha256": {
+          "description": "Fingerprint of this frame's last export with 'Record fingerprints' on: SHA-256 of the exported image's pixels as 8-bit RGB, row by row from the top left, with no header. Hashing pixels rather than the PNG file means the same value can sit inside the PNG's own metadata, and PNG encoder differences don't change it. Only valid for the output size it was exported at.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     }
   }
