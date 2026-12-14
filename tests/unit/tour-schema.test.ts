@@ -88,13 +88,18 @@ describe('aspect-ratio and scale rules', () => {
     expect(validateTour(tour)).toMatchObject({ ok: true, issues: [] });
   });
 
-  it('rejects a rect more than 1 px off', () => {
+  it('warns, without blocking, when a rect is more than 1 px off', () => {
     const tour = minimal();
     tour.frames[0]!.rect.h = 3602;
     const { ok, issues } = validateTour(tour);
-    expect(ok).toBe(false);
+    expect(ok).toBe(true);
     expect(issues).toEqual([
-      { severity: 'error', code: 'aspect', frameIds: ['f01'], params: { h: 3602, expected: 3600 } },
+      {
+        severity: 'warning',
+        code: 'aspect',
+        frameIds: ['f01'],
+        params: { w: 6400, h: 3602, outW: 5120, outH: 2880 },
+      },
     ]);
   });
 

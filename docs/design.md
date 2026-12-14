@@ -87,7 +87,7 @@ There are two files. The project file (`tour.json`) is ours and is the source of
 Rules:
 
 - `rect` is in source-image pixels, so the same tour can be exported at any output size.
-- `rect.h` always equals `rect.w × output.height / output.width`. The UI enforces this, and the exporter rejects frames that break it by more than 1 px.
+- `rect.h` should equal `rect.w × output.height / output.width`. The UI keeps new frames to it. A frame more than 1 px off gets a warning, not a block: changing the output size can put every frame off-ratio at once, and stills exports don't mind. In a dynamic wallpaper an off-ratio frame may be stretched to fit.
 - The order of `frames` is the tour order. Frame ids never change once created, so reordering doesn't change file names.
 - Exactly one frame has `isPrimary: true`. It's the still macOS shows before the schedule takes over.
 - Scale = `rect.w / output.width` source pixels per output pixel. Below 1.0, the crop is being enlarged, so the UI warns.
@@ -268,7 +268,7 @@ The editor is for taking high-quality frames. Timing waits until export, and a u
 
 - **Title, top centre (from 4C):** tour name, output size and the image credit, which moves up beside the name.
 - **Minimap, top right:** the whole image, the current view and every frame as a marker. Kept off the bottom so the screen isn't bottom-heavy.
-- **Tools (from 4C):** Pan only moves the view around the tiles. Add Frame clicks and drags a box to make a new frame, with the aspect ratio always locked to the output size, since `tour.json` rejects frames that don't match it. There is no unlock; holding Shift draws or resizes the frame from its centre. Hovering an existing frame shows a pointer cursor meaning "click to select", whatever tool is active. Hover doesn't react mid-drag, so a new frame or a pan can cross an existing frame. Edge panning is on by default.
+- **Tools (from 4C):** Pan only moves the view around the tiles. Add Frame clicks and drags a box to make a new frame, with the aspect ratio always locked to the output size, since frames that don't match it get a warning on review. There is no unlock; holding Shift draws or resizes the frame from its centre. Hovering an existing frame shows a pointer cursor meaning "click to select", whatever tool is active. Hover doesn't react mid-drag, so a new frame or a pan can cross an existing frame. Edge panning is on by default.
 - **Clicking a frame:** a few actions such as zoom to fit, nudge and info (coordinates, scale), plus an optional name; frames start as numbers. Shown as a minimal metadata label (option B): coordinates, source size and scale along the frame's edge, with small icon actions above it. No primary flag or timing here: those belong to the review step.
 - **Filmstrip, bottom:** ordered thumbnails, no timeline. A new frame goes at the end. Click a thumbnail to pan and zoom so that frame fills about 80% of the window, the same way every time; drag thumbnails to reorder. "Present" (pans and zooms through the frames in order, like a slideshow) and "Review frames" sit at the strip's end.
 - **Frame colours:** each frame gets its own colour from a fixed sequential palette that matches the UI, the same on the image, the filmstrip and the minimap, so you can find a frame at a glance. Not user-chosen, since frames never appear in the export. Adaptive colours could replace the fixed palette later.

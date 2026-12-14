@@ -1,4 +1,4 @@
 {
   "_comment": "Keys that need extra review before every release (docs/design.md, Interface text and localization).",
-  "extraCare": ["credits.aiDisclosure", "tour.issue.enlarged"]
+  "extraCare": ["credits.aiDisclosure", "tour.issue.enlarged", "tour.issue.aspect"]
 }

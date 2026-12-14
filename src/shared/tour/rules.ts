@@ -5,7 +5,11 @@
 import { schemaIssues } from './schema.ts';
 import type { Output, Rect, Tour, TourIssue } from './types.ts';
 
-/** How far rect.h may drift from the output's aspect ratio, in source pixels. */
+/**
+ * How far rect.h may drift from the output's aspect ratio, in source pixels, before a warning.
+ * Not a block: changing the output size can put every frame off-ratio at once, and stills
+ * exports don't care.
+ */
 export const ASPECT_TOLERANCE_PX = 1;
 
 /** The rect height that keeps a crop of width `w` at the output's aspect ratio. */
@@ -45,10 +49,10 @@ export function ruleIssues(tour: Tour): TourIssue[] {
     const expected = (w * output.height) / output.width;
     if (Math.abs(h - expected) > ASPECT_TOLERANCE_PX) {
       issues.push({
-        severity: 'error',
+        severity: 'warning',
         code: 'aspect',
         frameIds: [f.id],
-        params: { h, expected: heightForWidth(w, output) },
+        params: { w, h, outW: output.width, outH: output.height },
       });
     }
     if (x + w > source.width || y + h > source.height) {
