@@ -1,0 +1,87 @@
+# Cuts a release: the checks, then the annotated tag and a draft GitHub release.
+# Run from the Actions tab (Release → Run workflow) on main. Dry run is the default: it only
+# runs the checks. See docs/runbooks/releases.md.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. v0.0.4. The milestone titled "… (v0.0.4)" must be closed.'
+        required: true
+        type: string
+      summary:
+        description: One line on what the milestone delivered; it goes in the tag message.
+        required: true
+        type: string
+      dry_run:
+        description: Dry run (only the checks; nothing is tagged or released)
+        type: boolean
+        default: true
+
+permissions: {}
+
+# One release at a time; never cancel one part-way.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Inputs go through env, never into the command line, so they can't inject shell.
+      - name: Release checks (dry run)
+        run: npm run release -- "$VERSION" --summary "$SUMMARY" --dry-run
+        env:
+          VERSION: ${{ inputs.version }}
+          SUMMARY: ${{ inputs.summary }}
+          GH_TOKEN: ${{ github.token }}
+
+  release:
+    needs: check
+    # Only a real run, and only from main: a branch could carry an edited copy of this file.
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment make the run wait for approval here, after the
+    # checks have passed and before anything is tagged.
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The tagger is whoever ran the workflow, as with tags made by hand.
+      - name: Tagger identity
+        run: |
+          git config user.name "$ACTOR"
+          git config user.email "$ACTOR_ID+$ACTOR@users.noreply.github.com"
+        env:
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
+      - name: Tag and draft release
+        run: npm run release -- "$VERSION" --summary "$SUMMARY"
+        env:
+          VERSION: ${{ inputs.version }}
+          SUMMARY: ${{ inputs.summary }}
+          GH_TOKEN: ${{ github.token }}

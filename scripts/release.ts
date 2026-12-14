@@ -11,7 +11,12 @@
  *   can't ship while any tagged string is still Draft or 'Changed since review'");
  * - THIRD_PARTY_NOTICES is up to date.
  * Then: `git tag -a vX.Y.Z <commit> -m "vX.Y.Z: <milestone> milestone (<summary>)"`, push,
- * and confirm the tag on origin points at the commit.
+ * confirm the tag on origin points at the commit, and create a draft GitHub release for it
+ * with notes generated from the merged pull requests since the previous version. The draft is
+ * published by hand, after adding the sample HEIC for minor and major releases.
+ *
+ * Normally run by the Release workflow (.github/workflows/release.yml), with the repository's
+ * own token; locally it's useful with --dry-run.
  *
  * A maintainer tool, run by hand, so its messages are plain English rather than in
  * locales/en.json (like the other scripts here).
@@ -43,6 +48,30 @@ export function unreviewedFlagged(reviewMarkdown: string): { key: string; status
     .map((row) => row.split('|').map((c) => c.trim()))
     .filter((cells) => cells[2]?.includes('⚑') && cells[3] !== 'Reviewed')
     .map((cells) => ({ key: cells[1]!.replace(/`/g, ''), status: cells[3]! }));
+}
+
+/** The version tagged before `version`, to start the release notes from; null for the first. */
+export function previousTag(tags: string[], version: string): string | null {
+  const parse = (v: string) => v.slice(1).split('.').map(Number);
+  const before = (a: string, b: string) => {
+    const [x, y] = [parse(a), parse(b)];
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i]! < y[i]!;
+    return false;
+  };
+  const older = tags.filter((t) => VERSION.test(t) && before(t, version));
+  return older.reduce<string | null>((best, t) => (!best || before(best, t) ? t : best), null);
+}
+
+/** The draft release's own text; GitHub appends the list of merged pull requests. */
+export function releaseNotes(milestoneTitle: string, summary: string, heic: boolean): string {
+  const lines = [`${milestoneName(milestoneTitle)} milestone: ${summary}.`];
+  if (heic) {
+    lines.push(
+      '',
+      '<!-- Before publishing: attach the sample HEIC tour and its CREDITS.txt (docs/runbooks/releases.md). -->',
+    );
+  }
+  return `${lines.join('\n')}\n`;
 }
 
 /** Minor and major releases attach a sample HEIC (docs/design.md); patch releases don't. */
@@ -144,6 +173,7 @@ export async function main(argv: string[], log = console.log): Promise<number> {
   const message = tagMessage(version, milestone!.title, values.summary!.trim());
   if (values['dry-run']) {
     log(`Dry run: would tag ${version} at ${commit.slice(0, 7)}:\n  ${message}`);
+    log('and create a draft GitHub release for it.');
     return 0;
   }
   run('git', ['tag', '-a', version, commit, '-m', message]);
@@ -154,6 +184,25 @@ export async function main(argv: string[], log = console.log): Promise<number> {
     return 1;
   }
   log(`✓ Tagged and pushed ${version}: ${message}`);
+
+  const since = previousTag(run('git', ['tag', '-l', 'v*']).split('\n'), version);
+  const url = run('gh', [
+    'release',
+    'create',
+    version,
+    '--repo',
+    REPO,
+    '--draft',
+    '--verify-tag',
+    '--title',
+    `${version}: ${milestoneName(milestone!.title)}`,
+    '--notes',
+    releaseNotes(milestone!.title, values.summary!.trim(), needsSampleHeic(version)),
+    '--generate-notes',
+    ...(since ? ['--notes-start-tag', since] : []),
+  ]);
+  log(`✓ Draft release: ${url}`);
+  log('  Review it, attach the sample HEIC if this is a minor or major release, then publish.');
   return 0;
 }
 

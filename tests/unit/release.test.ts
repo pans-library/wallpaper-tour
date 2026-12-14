@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   milestoneName,
   needsSampleHeic,
+  previousTag,
+  releaseNotes,
   tagMessage,
   unreviewedFlagged,
   VERSION,
@@ -46,5 +48,24 @@ describe('release', () => {
     expect(needsSampleHeic('v1.0.0')).toBe(true);
     expect(needsSampleHeic('v0.0.3')).toBe(false);
     expect(needsSampleHeic('v0.1.1')).toBe(false);
+  });
+});
+
+describe('release notes', () => {
+  it('starts the notes from the previous version', () => {
+    const tags = ['v0.0.1', 'v0.0.2', 'v0.0.10', 'v0.0.3', 'keep/x', 'v0.1.0'];
+    expect(previousTag(tags, 'v0.0.4')).toBe('v0.0.3');
+    expect(previousTag(tags, 'v0.0.11')).toBe('v0.0.10');
+    expect(previousTag(tags, 'v0.2.0')).toBe('v0.1.0');
+    expect(previousTag(tags, 'v0.0.1')).toBeNull();
+  });
+
+  it('opens with the milestone summary, with a hidden HEIC reminder when one is due', () => {
+    expect(releaseNotes('M2 Viewer (v0.0.4)', 'OpenSeadragon viewer', false)).toBe(
+      'M2 Viewer milestone: OpenSeadragon viewer.\n',
+    );
+    expect(releaseNotes('M4 Mac check (v0.1.0)', 'tour plays on a Mac', true)).toContain(
+      '<!-- Before publishing: attach the sample HEIC',
+    );
   });
 });
