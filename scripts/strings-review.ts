@@ -8,7 +8,9 @@
  * - An "Awaiting merge" row whose PR has been squash-merged to origin/main gets that commit
  *   stamped and becomes Reviewed. The next PR carries the stamp.
  * - Text that changes after review becomes "Changed since review" (the old PR/commit stay as evidence).
- * `--check` exits 1 if the file on disk is out of date (used in CI; needs full git history).
+ * `--check` exits 1 if strings were added or changed without regenerating the file.
+ * `--check --require-stamps` also exits 1 if a merged review still needs its commit stamped
+ * (CI runs this on pull requests only, so main stays green right after a merge).
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -134,12 +136,16 @@ if (import.meta.main) {
   const en = flatten(JSON.parse(readFileSync(EN, 'utf8')));
   const extraCare: string[] = JSON.parse(readFileSync(TAGS, 'utf8')).extraCare;
   const current = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
-  const next = render(en, parse(current), extraCare, gitLookup);
+  const old = parse(current);
+  const next = render(en, old, extraCare, gitLookup);
   if (process.argv.includes('--check')) {
-    if (next !== current) {
+    if (render(en, old, extraCare, () => undefined) !== current) {
+      console.error(`${OUT} is out of date (new or changed strings). Run: npm run strings`);
+      process.exit(1);
+    }
+    if (process.argv.includes('--require-stamps') && next !== current) {
       console.error(
-        `${OUT} is out of date (new or changed strings, or a merged review to stamp). ` +
-          `Run: git fetch origin main && npm run strings`,
+        `${OUT} has merged reviews to stamp. Run: git fetch origin main && npm run strings`,
       );
       process.exit(1);
     }

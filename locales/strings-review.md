@@ -9,6 +9,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 
 | Key | Screen | Status | Reviewer | PR | Commit | Text hash |
 | --- | --- | --- | --- | --- | --- | --- |
-| `app.tagline` | app | Awaiting merge | blackpan2 | #79 |  | 14df5194 |
-| `app.title` | app | Awaiting merge | blackpan2 | #79 |  | 8c2a65e0 |
-| `credits.aiDisclosure` | credits ⚑ | Awaiting merge | blackpan2 | #79 |  | 15bb93d6 |
+| `app.tagline` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 14df5194 |
+| `app.title` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 8c2a65e0 |
+| `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |

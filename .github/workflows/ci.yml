@@ -29,6 +29,11 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run strings:check
+      - name: Merged string reviews are stamped
+        # PRs only: main is always one stamp behind right after a merge, and
+        # Dependabot can't edit the review file.
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        run: npm run strings:check -- --require-stamps
 
   license-check:
     runs-on: ubuntu-latest
