@@ -11,6 +11,12 @@ Eight 5K frames (5120 × 2880) spread across the Nancy Grace Roman Space Telesco
 - Source: [science.nasa.gov/asset/roman/orion-nebula](https://science.nasa.gov/asset/roman/orion-nebula/), released December 7, 2026.
 - Credit: Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
 
+![The eight frames of the Orion Nebula tour, frame_1 to frame_8, two per row](orion-nebula/contact-sheet.jpg)
+
+_Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)_
+
+The contact sheet is reduced to 640 px per frame and was made from a real export with `node scripts/contact-sheet.ts <export-folder> examples/orion-nebula/contact-sheet.jpg`. The full-size frames and HEIC are never committed.
+
 The tour is drawn on the **Full Res (For Print)** TIFF, the file its `sha256` matches. The **100%** JPEG has the same pixel size, so the same rectangles work on it, but its checksum differs.
 
 | Download                   | Pixels        | Bytes         | SHA-256                                                            |
