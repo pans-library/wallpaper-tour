@@ -16,6 +16,8 @@ npm run build
 npm start   # http://127.0.0.1:4317
 ```
 
+The server works in `workspace/` in the checkout; set `WORKSPACE=/some/folder` to use another. Put source images under its `sources/` folder.
+
 Requires Node 26 (see `.nvmrc`). Building the HEIC needs macOS and wallpapper.
 
 ## Sizing

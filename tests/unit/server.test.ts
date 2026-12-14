@@ -1,9 +1,24 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, HOST } from '../../src/server/app.ts';
+import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
 
 describe('server', () => {
-  const app = buildApp();
-  afterAll(() => app.close());
+  let dir: string;
+  let app: ReturnType<typeof buildApp>;
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'wt-server-'));
+    const workspace = resolveWorkspace({ WORKSPACE: dir });
+    await ensureWorkspace(workspace);
+    app = buildApp({ workspace });
+  });
+  afterAll(async () => {
+    await app.close();
+    await rm(dir, { recursive: true, force: true });
+  });
 
   it('binds to loopback only', () => {
     expect(HOST).toBe('127.0.0.1');
@@ -13,5 +28,16 @@ describe('server', () => {
     const res = await app.inject({ method: 'GET', url: '/api/health' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ ok: true });
+  });
+
+  it('reports the workspace folder', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/workspace' });
+    expect(res.json()).toEqual({ path: dir });
+  });
+
+  it('lists an empty library', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/library' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ sources: [] });
   });
 });
