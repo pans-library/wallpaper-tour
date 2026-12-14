@@ -5,6 +5,7 @@ import fastifyStatic from '@fastify/static';
 import { JobRunner, type JobRunnerOptions } from './job-runner.ts';
 import { jobRoutes } from './jobs-routes.ts';
 import { listSources } from './library.ts';
+import { registerRequestGuard } from './request-guard.ts';
 import type { Workspace } from '../shared/workspace.ts';
 
 /** The server only ever listens on loopback. Remote access is parked (laptop only). */
@@ -13,14 +14,22 @@ export const DEFAULT_PORT = 4317;
 
 const webRoot = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 
+/** The Vite dev server's port (vite.config.ts); its origin may make changes under `npm run dev`. */
+export const DEV_PORT = 5173;
+
 export interface AppOptions {
   workspace: Workspace;
+  /** The port the app is served on. */
+  port?: number;
+  /** Also accept changes from the Vite dev server's origin. */
+  dev?: boolean;
   /** Job runner settings; tests shorten the progress intervals. */
   jobs?: Omit<JobRunnerOptions, 'workspace'>;
 }
 
-export function buildApp({ workspace, jobs }: AppOptions) {
+export function buildApp({ workspace, port = DEFAULT_PORT, dev = false, jobs }: AppOptions) {
   const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
+  registerRequestGuard(app, { port, extraOriginPorts: dev ? [DEV_PORT] : [] });
   const runner = new JobRunner({ workspace, ...jobs });
   app.addHook('onClose', () => runner.close());
 

@@ -4,8 +4,9 @@
  *
  * libvips streams the source in strips. The pyramid is written to a temporary folder under
  * `tiles/`, the manifest last, and the folder is renamed into place, so a cache folder with a
- * manifest is always complete. The job runner (#39) and the tile CLI (#41) both call
- * `buildTileCache`.
+ * manifest is always complete. The job runner (through src/jobs/worker.ts) and the tile CLI
+ * (src/jobs/tile-cli.ts) both call `buildTileCache`, so the app and the command build caches
+ * the same way.
  */
 import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
