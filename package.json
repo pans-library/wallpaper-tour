@@ -21,7 +21,7 @@
     "strings:check": "node scripts/strings-review.ts --check",
     "notices": "node scripts/notices.ts",
     "notices:check": "node scripts/notices.ts --check",
-    "licenses": "license-checker-rseidelsohn --excludePrivatePackages --onlyAllow \"MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;BlueOak-1.0.0;CC0-1.0;CC-BY-3.0;CC-BY-4.0;MIT AND CC-BY-3.0;MPL-2.0;LGPL-3.0-or-later;Unlicense;Python-2.0\""
+    "licenses": "node scripts/licenses.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
@@ -38,11 +38,9 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
-    "@types/openseadragon": "^5.0.2",
     "eslint": "^10.17.0",
     "eslint-plugin-i18next": "^6.1.5",
     "globals": "^17.15.0",
-    "license-checker-rseidelsohn": "^5.0.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
