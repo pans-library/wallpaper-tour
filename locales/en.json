@@ -13,7 +13,9 @@
       "duplicateId": "Two frames share the id {id}.",
       "aspect": "This frame is {w} × {h} px, which doesn't match the {outW} × {outH} output. It may be stretched to fit and become distorted depending on wallpaper engine.",
       "outsideSource": "This frame runs off the edge of the source image.",
-      "enlarged": "This crop is enlarged (scale {scale}), so it may look soft."
+      "enlarged": "This crop is enlarged (scale {scale}), so it may look soft.",
+      "sameHour": "{count} frames start in the {hour} hour. macOS may show only one of them. Spread the times, or set them by hand.",
+      "manyFrames": "This tour has {count} frames. macOS may not show more than {max} in a day, so some may never appear."
     }
   }
 }

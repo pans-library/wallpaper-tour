@@ -154,6 +154,8 @@ describe('issue messages', () => {
       'aspect',
       'outsideSource',
       'enlarged',
+      'sameHour',
+      'manyFrames',
     ]) {
       expect(i18n.exists(`tour.issue.${code}`), code).toBe(true);
     }
