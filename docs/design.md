@@ -336,11 +336,11 @@ The Carina asset page offers the image at 100%, 50% and 25%, plus cropped versio
 
 The tool's code is MIT-licensed and the repo is public. The NASA images are separate: they generally carry no US copyright, but they come with conditions from [NASA's image and media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
-- **Credit every image.** Each source's credit line (usually "NASA, STScI, Caltech/IPAC") goes in `tour.json`. Export writes a `CREDITS.txt` next to the frames. The credit is also built into the app itself: it shows in the viewer whenever an image is open, in the tour preview, and in each exported PNG's metadata. Every item in examples/ carries it too: in its tour.json, in a credit line under the GIF, and in its README.
+- **Credit every image.** Each source's credit line (usually "NASA, STScI, Caltech/IPAC") goes in `tour.json`. Export writes a `CREDITS.txt` next to the frames. The credit is also built into the app itself: it shows in the viewer whenever an image is open, in the tour preview, and in each exported PNG's metadata. Every item in examples/ carries it too: in its tour.json, in a credit line under the contact sheet and the GIF, and in its README.
 - **No NASA branding.** No NASA logo or insignia in the app, the README or exported files, and nothing that suggests NASA endorses the project.
 - **Check each caption.** Before using a source, check its asset page for a third-party copyright notice. If there is one, don't use that image without permission.
 - **No rehosting of NASA images.** The sources already have stable homes, so the project is not a CDN for them. The repo and app never host source images, tiles or full-resolution frames. They link to the NASA asset pages, and users download sources themselves. One exception: each minor and major release attaches a sample HEIC tour as a GitHub release asset, with its credit.
-- **An `examples/` folder shows what the tool makes.** One or two examples, each with its `tour.json` (the input) and a reduced-size animated GIF of the finished tour (the result). Each example carries its image credit.
+- **An `examples/` folder shows what the tool makes.** One or two examples, each with its `tour.json` (the input), a reduced-size contact sheet of its frames (`scripts/contact-sheet.ts`), and a reduced-size animated GIF of the finished tour (the result). Each example carries its image credit.
 - **Commercial use is out of scope.** Selling tours or the app would need a separate check of NASA's commercial-use rules first.
 
 ### AI usage disclosure

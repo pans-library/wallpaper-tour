@@ -15,3 +15,5 @@ examples/**/*.tiff
 examples/**/*.jpg
 examples/**/*.jpeg
 examples/**/*.png
+# reduced-size previews of example tours are the one image kept (scripts/contact-sheet.ts)
+!examples/*/contact-sheet.jpg
