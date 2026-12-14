@@ -1,0 +1,21 @@
+# Example tours
+
+Each folder holds a `tour.json` for a public source image. The images are not in this repository: NASA images are linked, never rehosted. Download the source and put it where `source.path` says, relative to your workspace folder.
+
+## Orion Nebula (`orion-nebula/`)
+
+Eight 5K frames (5120 × 2880) across the Nancy Grace Roman Space Telescope's Orion Nebula mosaic, from the dust north of the nebula, through the Trapezium cluster (the primary frame), to the southern edge. Every frame is at scale 1.1 or above, so nothing is enlarged.
+
+- Source: [science.nasa.gov/asset/roman/orion-nebula](https://science.nasa.gov/asset/roman/orion-nebula/), released December 7, 2026.
+- Credit: Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
+
+The tour is drawn on the **Full Res (For Print)** TIFF, the file its `sha256` matches. The **100%** JPEG has the same pixel size, so the same rectangles work on it, but its checksum differs.
+
+| Download                   | Pixels        | Bytes         | SHA-256                                                            |
+| -------------------------- | ------------- | ------------- | ------------------------------------------------------------------ |
+| Full Res (For Print), TIFF | 55320 × 57844 | 5,021,126,673 | `3d3ca872e310bd2211ed93c1dcc70946b008c62f9c54732e0f2568a814d8a9f9` |
+| 100%, JPEG                 | 55320 × 57844 | 197,178,216   | `4f3656acf4ef44a7868d1a36b2325053617fb6351c99c705efe8b7c4730b5280` |
+
+Checksums were measured on the files downloaded 2026-12-14. Check yours with `shasum -a 256 <file>`.
+
+Don't open the full-resolution files in Preview: at 3.2 gigapixels it runs out of memory.

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "name": "Orion Nebula tour",
+  "source": {
+    "path": "sources/orion-nebula/Full-Res-For-Print.tif",
+    "width": 55320,
+    "height": 57844,
+    "fileSize": 5021126673,
+    "sha256": "3d3ca872e310bd2211ed93c1dcc70946b008c62f9c54732e0f2568a814d8a9f9",
+    "credit": "Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)",
+    "url": "https://science.nasa.gov/asset/roman/orion-nebula/"
+  },
+  "output": {
+    "width": 5120,
+    "height": 2880,
+    "format": "png"
+  },
+  "mode": "time",
+  "frames": [
+    {
+      "id": "f01",
+      "label": "Northern wisp",
+      "rect": {
+        "x": 4339,
+        "y": 9130,
+        "w": 8672,
+        "h": 4878
+      },
+      "time": "00:00:00"
+    },
+    {
+      "id": "f02",
+      "label": "Blue cavity",
+      "rect": {
+        "x": 32680,
+        "y": 8534,
+        "w": 9248,
+        "h": 5202
+      },
+      "time": "03:00:00"
+    },
+    {
+      "id": "f03",
+      "label": "Dust lane",
+      "rect": {
+        "x": 30076,
+        "y": 14191,
+        "w": 8672,
+        "h": 4878
+      },
+      "time": "06:00:00"
+    },
+    {
+      "id": "f04",
+      "label": "Dark ridge above the core",
+      "rect": {
+        "x": 26030,
+        "y": 22670,
+        "w": 5776,
+        "h": 3249
+      },
+      "time": "09:00:00"
+    },
+    {
+      "id": "f05",
+      "label": "Trapezium cluster",
+      "rect": {
+        "x": 25735,
+        "y": 26362,
+        "w": 6944,
+        "h": 3906
+      },
+      "time": "12:00:00",
+      "isPrimary": true
+    },
+    {
+      "id": "f06",
+      "label": "Southern bowl",
+      "rect": {
+        "x": 23424,
+        "y": 32448,
+        "w": 12144,
+        "h": 6831
+      },
+      "time": "15:00:00"
+    },
+    {
+      "id": "f07",
+      "label": "Bright star",
+      "rect": {
+        "x": 15702,
+        "y": 40950,
+        "w": 7520,
+        "h": 4230
+      },
+      "time": "18:00:00"
+    },
+    {
+      "id": "f08",
+      "label": "Red clump",
+      "rect": {
+        "x": 3416,
+        "y": 50580,
+        "w": 5776,
+        "h": 3249
+      },
+      "time": "21:00:00"
+    }
+  ]
+}
