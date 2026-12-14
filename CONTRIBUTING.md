@@ -7,6 +7,7 @@
 - Reviewing strings: in the PR, set the row in `locales/strings-review.md` to `Awaiting merge` with your GitHub login and `#<PR>`. Squash merging assigns the commit hash only on `main`, so the next PR runs `git fetch origin main && npm run strings`, which stamps the commit and marks the row `Reviewed`. CI fails on pull requests until that's done (not on `main` or Dependabot PRs).
 - After changing dependencies, run `npm run notices`.
 - Code, comments and test names explain themselves: write the reason in a comment rather than pointing at an issue (`#102`). Issues can be edited later; the code on `main` is the source of truth. Issue numbers belong in PR descriptions and commit messages.
+- Releases: run the **release** workflow (Actions tab) after the milestone is closed. It tags and creates a draft GitHub release. See [docs/runbooks/releases.md](docs/runbooks/releases.md).
 - Never commit source images, tile caches or exports. NASA images are linked, not rehosted.
 
 This project is designed and built with help from Claude, Anthropic's AI assistant.
