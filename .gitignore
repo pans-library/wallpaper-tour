@@ -15,4 +15,3 @@ examples/**/*.tiff
 examples/**/*.jpg
 examples/**/*.jpeg
 examples/**/*.png
-examples/**/source.txt

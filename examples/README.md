@@ -2,7 +2,7 @@
 
 Each folder holds a `tour.json` for a public source image. The images are not in this repository: NASA images are linked, never rehosted. Download the source and put it where `source.path` says, relative to your workspace folder.
 
-Until the workspace folder exists (M1), keep downloaded sources in the example's own folder, next to its `tour.json`. Git ignores image files and `source.txt` under `examples/`, so they can't be committed by accident.
+Until the workspace folder exists (M1), keep downloaded sources in the example's own folder, next to its `tour.json`. Git ignores image files under `examples/`, so they can't be committed by accident.
 
 ## Orion Nebula (`orion-nebula/`)
 
@@ -20,4 +20,5 @@ The tour is drawn on the **Full Res (For Print)** TIFF, the file its `sha256` ma
 
 Checksums were measured on the files downloaded 2026-12-14. Check yours with `shasum -a 256 <file>`.
 
-Don't open the full-resolution files in Preview: at 3.2 gigapixels it runs out of memory.
+> [!WARNING]
+> Don't open the full-resolution files in Preview: at 3.2 gigapixels it runs out of memory.
