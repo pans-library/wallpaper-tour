@@ -4,6 +4,7 @@
 - Branch from `main` and open a pull request. PRs are squash-merged; write the PR title as the commit message, e.g. `feat(viewer): add frame outlines`.
 - Before pushing: `npm run typecheck && npm run lint && npm test`.
 - User-facing text goes in `locales/en.json`, never in components. Run `npm run strings` after changing it.
+- Reviewing strings: in the PR, set the row in `locales/strings-review.md` to `Awaiting merge` with your GitHub login and `#<PR>`. Squash merging assigns the commit hash only on `main`, so the next PR runs `git fetch origin main && npm run strings`, which stamps the commit and marks the row `Reviewed`. CI fails until that's done.
 - After changing dependencies, run `npm run notices`.
 - Never commit source images, tile caches or exports. NASA images are linked, not rehosted.
 

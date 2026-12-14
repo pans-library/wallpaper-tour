@@ -36,7 +36,7 @@ NASA images are not hosted here; download sources from their NASA asset pages. C
 - [sharp](https://sharp.pixelplumbing.com/) and [libvips](https://www.libvips.org/) — tiling and cropping
 - [wallpapper](https://github.com/mczachurski/wallpapper) — builds the HEIC on macOS
 
-**AI usage:** this project was designed and built with help from Claude, Anthropic's AI assistant. The linked projects, not this project's own explanations, are the authority.
+**AI usage:** this project was designed and built with help from Claude, Anthropic's AI assistant. The linked projects, not this project's own explanations, are the authority when it comes to descriptions of their functionality.
 
 ## License
 
