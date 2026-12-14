@@ -35,6 +35,12 @@ export interface TileJobOptions {
   onProgress?: (progress: TileProgress) => void;
   /** How often to count written tiles. */
   progressIntervalMs?: number;
+  /**
+   * Called with the temporary folder as soon as it exists, so whoever stops this process
+   * part-way (the job runner) can remove it. libvips can't be interrupted from inside the
+   * process: it recreates its output folder and carries on.
+   */
+  onTempDir?: (dir: string) => void;
 }
 
 export interface TileJobResult {
@@ -73,7 +79,7 @@ export function tileCount(width: number, height: number, tileSize = TILE_SETTING
 
 /** Builds (or rebuilds) the tile cache for one source. */
 export async function buildTileCache(options: TileJobOptions): Promise<TileJobResult> {
-  const { workspace: ws, sourcePath, onProgress, progressIntervalMs = 1000 } = options;
+  const { workspace: ws, sourcePath, onProgress, onTempDir, progressIntervalMs = 1000 } = options;
   const settings: TileSettings = TILE_SETTINGS;
 
   const file = resolveInWorkspace(ws, sourcePath);
@@ -97,6 +103,7 @@ export async function buildTileCache(options: TileJobOptions): Promise<TileJobRe
   const finalDir = cacheDir(ws, sourcePath, width, height);
   const tmpDir = join(ws.tiles, `.tmp-${name}-${randomBytes(4).toString('hex')}`);
   await mkdir(tmpDir, { recursive: true });
+  onTempDir?.(tmpDir);
 
   const startedAt = new Date();
   let timer: NodeJS.Timeout | undefined;
