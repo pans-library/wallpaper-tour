@@ -26,6 +26,7 @@
     "doctor": "node src/jobs/doctor-cli.ts",
     "setup": "scripts/setup",
     "release": "node scripts/release.ts"
+    "e2e:tile-perf": "TILE_PERF=1 playwright test --project tile-perf"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

@@ -57,8 +57,8 @@ describe('tile CLI', () => {
     expect((await run(ws, '--list')).out).toMatch(/^No tile caches in /);
     const built = await run(ws, 'sources/source.png');
     expect(built.code).toBe(0);
-    expect(built.out).toMatch(/^0% · 0 of 11 tiles · /);
-    expect(built.out).toMatch(/Built sources\/source\.png: 13 files, [\d.]+ kB, in [\d.]+ sec\.$/);
+    expect(built.out).toMatch(/^0% · 0 of 10 tiles · /);
+    expect(built.out).toMatch(/Built sources\/source\.png: 12 files, [\d.]+ kB, in [\d.]+ sec\.$/);
     await run(ws, 'sources/b/source.jpg');
     await mkdir(join(ws.tiles, '.tmp-leftover'));
     await writeFile(join(ws.tiles, '.tmp-leftover', 'x'), 'abc');
