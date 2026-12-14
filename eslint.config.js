@@ -1,0 +1,50 @@
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import i18next from 'eslint-plugin-i18next';
+import globals from 'globals';
+
+export default tseslint.config(
+  { ignores: ['dist/', 'coverage/', 'playwright-report/', 'test-results/'] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  { languageOptions: { globals: { ...globals.node } } },
+  {
+    // Every user-facing string lives in locales/en.json. See docs/design.md,
+    // "Interface text and localization".
+    files: ['src/web/**/*.ts'],
+    languageOptions: { globals: { ...globals.browser } },
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': [
+        'error',
+        {
+          mode: 'all',
+          // DOM plumbing is not user-facing text.
+          callees: {
+            exclude: [
+              'i18n(ext)?',
+              't',
+              'require',
+              'addEventListener',
+              'removeEventListener',
+              'postMessage',
+              'getElementById',
+              'dispatch',
+              'commit',
+              'includes',
+              'indexOf',
+              'endsWith',
+              'startsWith',
+              'querySelector(All)?',
+              'createElement(NS)?',
+              'closest',
+              'matches',
+              '(get|set|remove|has|toggle)Attribute',
+              'classList\\.(add|remove|toggle|contains)',
+            ],
+          },
+        },
+      ],
+    },
+  },
+);
