@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "review": "node scripts/review-pr.ts",
     "strings": "node scripts/strings-review.ts",
     "strings:check": "node scripts/strings-review.ts --check",
     "notices": "node scripts/notices.ts",

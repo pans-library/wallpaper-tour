@@ -2,6 +2,10 @@
 
 Closes #
 
+## Screenshots
+
+<!-- UI changes: drag screenshots in here (the viewport matrix sizes help, e.g. 1280 × 800 and 1024 × 640). Delete this section when nothing visible changed. -->
+
 ## How it was tested
 
 - [ ] `npm run typecheck && npm run lint && npm test`
