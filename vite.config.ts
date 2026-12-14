@@ -5,6 +5,11 @@ export default defineConfig({
   build: { outDir: '../../dist/web', emptyOutDir: true },
   server: {
     host: '127.0.0.1',
-    proxy: { '/api': 'http://127.0.0.1:4317' },
+    // Fixed, because the server accepts changes from this origin under `npm run dev`
+    // (DEV_PORT in src/server/app.ts).
+    port: 5173,
+    strictPort: true,
+    // changeOrigin sends Host: 127.0.0.1:4317; the server only answers loopback hostnames.
+    proxy: { '/api': { target: 'http://127.0.0.1:4317', changeOrigin: true } },
   },
 });

@@ -4,7 +4,7 @@ import { ensureWorkspace, resolveWorkspace } from '../shared/workspace.ts';
 const port = Number(process.env.PORT ?? DEFAULT_PORT);
 const workspace = resolveWorkspace();
 await ensureWorkspace(workspace);
-const app = buildApp({ workspace });
+const app = buildApp({ workspace, port, dev: process.env.WT_DEV === '1' });
 
 try {
   await app.listen({ host: HOST, port });

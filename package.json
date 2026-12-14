@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node src/server/index.ts",
-    "dev": "node --watch src/server/index.ts & vite",
+    "dev": "WT_DEV=1 node --watch src/server/index.ts & vite",
     "build": "vite build",
     "typecheck": "tsc",
     "lint": "eslint . && prettier --check .",
