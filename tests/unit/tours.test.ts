@@ -18,6 +18,8 @@ describe('tour folder names', () => {
     expect(slugify('  Ça va? Été / 2026 ')).toBe('ca-va-ete-2026');
     expect(slugify('???')).toBe('tour');
     expect(slugify('x'.repeat(100))).toHaveLength(64);
+    // Only the start of a very long input is read; the result is the same as for its first part.
+    expect(slugify('x'.repeat(1_000_000))).toBe(slugify('x'.repeat(64)));
   });
 
   it('accepts only safe folder names', () => {
@@ -187,5 +189,22 @@ describe('project API', () => {
     expect((await create(tour)).json()).toMatchObject({
       source: { status: 'changed', reasons: ['pixel-size'] },
     });
+  });
+
+  it('gives names that make the same slug their own folders', async () => {
+    const long = 'frame_1 '.repeat(10);
+    const names = [`${long}A`, `${long}B`, 'Frame 1 tour', 'frame_1  tour!', 'FRAME 1 TOUR'];
+    const slugs: string[] = [];
+    for (const name of names) {
+      const res = await create({ ...(await fixture()), name });
+      expect(res.statusCode, name).toBe(201);
+      slugs.push(res.json<LoadedTour>().slug);
+    }
+    expect(new Set(slugs).size).toBe(names.length);
+    for (const slug of slugs) expect(isSlug(slug), slug).toBe(true);
+    // The two long names differ only past the 64th character, so the second gets a suffix.
+    expect(slugs[1]).toMatch(/-2$/);
+    expect(slugs[1]!.length).toBeLessThanOrEqual(64);
+    expect(slugs.slice(2)).toEqual(['frame-1-tour', 'frame-1-tour-2', 'frame-1-tour-3']);
   });
 });

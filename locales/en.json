@@ -3,6 +3,13 @@
     "title": "Wallpaper Tour",
     "tagline": "Turn one huge image into a macOS dynamic wallpaper."
   },
+  "shell": {
+    "back": "Back to Library",
+    "notBuilt": {
+      "title": "Not built yet",
+      "body": "This screen comes in a later version of the app."
+    }
+  },
   "credits": {
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
   },

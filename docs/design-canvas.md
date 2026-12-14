@@ -9,14 +9,14 @@ A snapshot of the six Workflow screens is in [`design/canvas/`](design/canvas/RE
 
 **Workflow** (the current flow)
 
-| #   | Screen                                                                 | Artboard                |
-| --- | ---------------------------------------------------------------------- | ----------------------- |
-| 1   | First run: choose a workspace                                          | `Main.dc.html`          |
-| 2   | Library: page with a sources table (2B)                                | `LibraryPage.dc.html`   |
-| 3   | Tile job running: page with a side panel (3A)                          | `TileSplit2.dc.html`    |
-| 4   | Tour editor (v2)                                                       | `EditorV2.dc.html`      |
-| 5   | Review frames                                                          | `Review.dc.html`        |
-| 6   | Export: dialog over review (6B), with ready, exporting and done states | `ExportOverlay.dc.html` |
+| #   | Screen                                                                      | Artboard                |
+| --- | --------------------------------------------------------------------------- | ----------------------- |
+| 1   | First run: choose a workspace (superseded by the Library's first-run state) | `Main.dc.html`          |
+| 2   | Library: page with a sources table (2B)                                     | `LibraryPage.dc.html`   |
+| 3   | Tile job running: page with a side panel (3A)                               | `TileSplit2.dc.html`    |
+| 4   | Tour editor (v2)                                                            | `EditorV2.dc.html`      |
+| 5   | Review frames                                                               | `Review.dc.html`        |
+| 6   | Export: dialog over review (6B), with ready, exporting and done states      | `ExportOverlay.dc.html` |
 
 **Archive**: earlier alternates (sidebar editor, 4A islands, 4B HUD, 4C tool dock, 3A carousel, 3B side panel, frame-click popover vs metadata label), the first-style Library, Tile job and Export screens, and the refresh alternates not picked (2A, 3B, 6A).
 

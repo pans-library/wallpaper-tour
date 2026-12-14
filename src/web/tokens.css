@@ -1,0 +1,63 @@
+/*
+ * Design tokens. Provisional: taken from the canvas snapshot in docs/design/canvas/ until the
+ * design system pass reviews them. Dark only, solid panels, no blur.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest first. The editor sits on --bg-image so the picture reads as the page. */
+  --bg-image: #05070a;
+  --bg: #0a0d12;
+  --panel: #0e1116;
+  --panel-raised: #121822;
+  --panel-hover: #1b2230;
+  --line: #2a313c;
+
+  --text: #e6eaf0;
+  --text-muted: #b7c0cc;
+  --text-faint: #9aa4b2;
+
+  /* Blue is reserved for buttons and links, so frames never look like controls. */
+  --accent: #6ea8fe;
+  --accent-hover: #9cc3ff;
+  --on-accent: #05070a;
+
+  /* Warnings (scale below 1.0, stale caches). Kept out of the frame palette. */
+  --warn: #f0b35a;
+  --danger: #f2777a;
+  --ok: #6fd39b;
+
+  /*
+   * Frame palette: frame N takes colour ((N - 1) mod 8) + 1, the same on the image, filmstrip
+   * and minimap. The first three are the canvas's; the rest fill the hue circle at a similar
+   * lightness, leaving a gap around the accent's blue and the warning amber.
+   */
+  --frame-1: #5ec8f2;
+  --frame-2: #9b8cff;
+  --frame-3: #f08cb0;
+  --frame-4: #6fd39b;
+  --frame-5: #f2a07b;
+  --frame-6: #d9e36b;
+  --frame-7: #d88be8;
+  --frame-8: #5fd8c8;
+
+  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --border: 1px solid var(--line);
+}
