@@ -39,6 +39,18 @@ test('a preset changes the output size and reshapes frames around their centres'
   await page.getByRole('button', { name: /^Output size 5120 × 2880/ }).click();
   const panel = page.getByRole('dialog', { name: 'Output size' });
   await expect(panel.getByRole('radio', { name: /5K display/ })).toBeChecked();
+  // Everything in the panel sits inside it, at every window size.
+  const outside = await panel.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll('*')]
+      .filter((child) => child.checkVisibility())
+      .filter((child) => {
+        const r = child.getBoundingClientRect();
+        return r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.bottom > box.bottom + 0.5;
+      })
+      .map((child) => `${child.tagName.toLowerCase()}.${child.className}`);
+  });
+  expect(outside).toEqual([]);
   await panel.getByRole('radio', { name: /14-inch MacBook Pro/ }).check();
   await expect(panel).toBeHidden();
   await expect(page.getByRole('button', { name: /^Output size 3024 × 1964/ })).toBeVisible();
