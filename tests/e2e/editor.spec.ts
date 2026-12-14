@@ -105,16 +105,18 @@ test('the islands fit the window without overlapping', editor, async ({ page, ap
 
   const layout = await page.evaluate(() => {
     const el = document.documentElement;
-    const boxes = [...document.querySelectorAll('.island')].map((island) => {
-      const r = island.getBoundingClientRect();
-      return {
-        name: island.classList[1] ?? '',
-        left: r.left,
-        top: r.top,
-        right: r.right,
-        bottom: r.bottom,
-      };
-    });
+    const boxes = [...document.querySelectorAll('.island')]
+      .filter((island) => island.checkVisibility())
+      .map((island) => {
+        const r = island.getBoundingClientRect();
+        return {
+          name: island.classList[1] ?? '',
+          left: r.left,
+          top: r.top,
+          right: r.right,
+          bottom: r.bottom,
+        };
+      });
     return {
       scroll: { x: el.scrollWidth > el.clientWidth, y: el.scrollHeight > el.clientHeight },
       window: { width: innerWidth, height: innerHeight },

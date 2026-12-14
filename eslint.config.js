@@ -45,6 +45,10 @@ export default tseslint.config(
               'api',
               // Tool bar icons, by name.
               'icon',
+              // Event and status names in the editor's own objects.
+              'on',
+              '#emit',
+              '#setStatus',
             ],
           },
           // Element props and route fields that are plumbing, never shown as text. Props that

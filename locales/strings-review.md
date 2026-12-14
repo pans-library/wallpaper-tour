@@ -74,6 +74,10 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
+| `editor.conflict.body` | editor | Draft |  |  |  | 131dbbbe |
+| `editor.conflict.keepMine` | editor | Draft |  |  |  | 5f3f9390 |
+| `editor.conflict.loadSaved` | editor | Draft |  |  |  | 9ac4fb4a |
+| `editor.conflict.title` | editor | Draft |  |  |  | 95873741 |
 | `editor.filmstrip.empty` | editor | Reviewed | blackpan2 | #113 | 858faf9 | bc193450 |
 | `editor.filmstrip.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | d9b59126 |
 | `editor.filmstrip.review` | editor | Reviewed | blackpan2 | #113 | 858faf9 | af788df6 |
@@ -87,6 +91,25 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.noTiles.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 1d82c243 |
 | `editor.noTiles.build` | editor | Reviewed | blackpan2 | #113 | 858faf9 | e3991b65 |
 | `editor.noTiles.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | b6995b7d |
+| `editor.save.conflict` | editor | Draft |  |  |  | c54add95 |
+| `editor.save.failed` | editor | Draft |  |  |  | 030bef1c |
+| `editor.save.pending` | editor | Draft |  |  |  | a710c2b9 |
+| `editor.save.saved` | editor | Draft |  |  |  | b5c120b3 |
+| `editor.save.saving` | editor | Draft |  |  |  | 23e39291 |
+| `editor.size.apply` | editor | Draft |  |  |  | 850521fc |
+| `editor.size.button` | editor | Draft |  |  |  | d1a48a1c |
+| `editor.size.custom` | editor | Draft |  |  |  | 494ca78f |
+| `editor.size.height` | editor | Draft |  |  |  | fb343686 |
+| `editor.size.hint` | editor | Draft |  |  |  | 217de7dc |
+| `editor.size.invalid` | editor | Draft |  |  |  | afb10908 |
+| `editor.size.preset.4k` | editor | Draft |  |  |  | 285df1de |
+| `editor.size.preset.5k` | editor | Draft |  |  |  | 01513c56 |
+| `editor.size.preset.mbp14` | editor | Draft |  |  |  | c3fa1a38 |
+| `editor.size.preset.mbp16` | editor | Draft |  |  |  | e5d8daab |
+| `editor.size.title` | editor | Draft |  |  |  | 9a297409 |
+| `editor.size.width` | editor | Draft |  |  |  | b3f8f713 |
+| `editor.title.nameLabel` | editor | Draft |  |  |  | e076c9a3 |
+| `editor.title.rename` | editor | Draft |  |  |  | 31c8d0c9 |
 | `editor.tools.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ea93d6a2 |
 | `editor.tools.pan` | editor | Reviewed | blackpan2 | #113 | 858faf9 | fd92d952 |
 | `editor.tools.panHint` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f43aa166 |
