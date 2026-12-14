@@ -10,7 +10,7 @@ Each milestone is a version: the milestone's title ends in it, for example "M1 S
    - **version**, e.g. `v0.0.4` (the milestone titled "… (v0.0.4)");
    - **summary**, one line on what the milestone delivered, which goes in the tag message as `v0.0.4: M2 Viewer milestone (<summary>)`;
    - **Dry run** left on the first time: the `check` job runs every check and tags nothing.
-4. Run it again with Dry run off. The `check` job runs first; the `release` job then waits for approval if the `release` environment has required reviewers (see below), then tags and creates the release.
+4. Run it again with Dry run off. The `check` job runs first; the `release` job then waits for approval (see below), then tags and creates the release.
 5. Open the draft release, check the notes, attach the sample HEIC for a minor or major release, and publish it.
 
 The workflow uses the repository's own `GITHUB_TOKEN`, not anyone's personal token. The tagger is whoever ran it.
@@ -32,7 +32,7 @@ Then: the annotated tag, pushed and confirmed on `origin`, and a **draft** GitHu
 ## Protection
 
 - **Release tags are permanent:** the "release tags are permanent" ruleset stops `refs/tags/v*` from being deleted, moved or force-updated, with no bypass. Creating new tags is allowed, which is what the workflow does.
-- **Approval gate (optional):** give the `release` environment (Settings → Environments → release) a required reviewer. The `release` job then pauses after the checks until a reviewer approves it in the run's page, and only then tags. Add "Deployment branches: main" there too, so only `main` can use it.
+- **Approval gate:** the `release` environment (Settings → Environments → release) has a required reviewer, @blackpan2, with self-review allowed, and only `main` may use it. The `release` job pauses after the checks at "Waiting for review"; approve it on the run's page to tag, or reject to stop with nothing tagged.
 
 ## Minor and major releases
 
