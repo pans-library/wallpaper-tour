@@ -18,16 +18,28 @@ export default defineConfig({
   projects: [
     ...viewports.map(([width, height]) => ({
       name: `chromium-${width}x${height}`,
-      testIgnore: /tile-perf/,
+      testIgnore: /tile-/,
       use: { ...devices['Desktop Chrome'], viewport: { width, height } },
     })),
-    // Measures tile loading; once, at one size, so its timings aren't split across workers.
+    // Tile caches in OpenSeadragon: once, at the mocks' laptop size (fewer tiles per screen
+    // than a big window, so it stays quick on every PR).
     {
-      name: 'tile-perf',
-      testMatch: /tile-perf/,
-      fullyParallel: false,
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+      name: 'tiles',
+      testMatch: /tile-render/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
+    // Timed comparison of tile settings: minutes on CI, so only with TILE_PERF=1
+    // (npm run e2e:tile-perf, .github/workflows/tile-perf.yml).
+    ...(process.env.TILE_PERF
+      ? [
+          {
+            name: 'tile-perf',
+            testMatch: /tile-perf/,
+            fullyParallel: false,
+            use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: 'npm run build && npm start',
