@@ -18,7 +18,7 @@ export default defineConfig({
   projects: [
     ...viewports.map(([width, height]) => ({
       name: `chromium-${width}x${height}`,
-      testIgnore: /tile-/,
+      testIgnore: /tile-|request-guard/,
       use: { ...devices['Desktop Chrome'], viewport: { width, height } },
     })),
     // Tile caches in OpenSeadragon: once, at the mocks' laptop size (fewer tiles per screen
@@ -27,6 +27,18 @@ export default defineConfig({
       name: 'tiles',
       testMatch: /tile-render/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
+    // The server as a real browser meets it: the request guard against other sites, and a tile
+    // cache rebuilt under an open viewer. Each test starts its own app; one size is enough.
+    {
+      name: 'server-in-browser',
+      testMatch: /request-guard|tile-rebuild/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        // A DNS-rebinding attack without DNS: this hostname resolves to loopback in the browser.
+        launchOptions: { args: ['--host-resolver-rules=MAP rebind.test 127.0.0.1'] },
+      },
     },
     // Timed comparison of tile settings: minutes on CI, so only with TILE_PERF=1
     // (npm run e2e:tile-perf, .github/workflows/tile-perf.yml).
