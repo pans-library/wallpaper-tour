@@ -34,15 +34,24 @@ describe('tour.json → wallpapper.json', () => {
 
   it('refuses a tour with errors', () => {
     const tour = JSON.parse(read(join(FIXTURES, 'spread', 'tour.json'))) as {
-      frames: { rect: { h: number } }[];
+      frames: { rect: { x: number } }[];
     };
-    tour.frames[1]!.rect.h += 5;
+    tour.frames[1]!.rect.x = 17000; // 3200 px wide on a 20000 px source: runs off the edge
     expect(() => toWallpapper(tour)).toThrow(TourInvalidError);
     try {
       toWallpapper(tour);
     } catch (e) {
-      expect((e as TourInvalidError).issues.map((i) => i.code)).toEqual(['aspect']);
+      expect((e as TourInvalidError).issues.map((i) => i.code)).toEqual(['outsideSource']);
     }
+  });
+
+  it('still exports a frame off the output aspect ratio (a warning only)', () => {
+    const tour = JSON.parse(read(join(FIXTURES, 'spread', 'tour.json'))) as {
+      frames: { rect: { h: number } }[];
+    };
+    tour.frames[1]!.rect.h += 5;
+    expect(validateTour(tour).issues.map((i) => i.code)).toEqual(['aspect']);
+    expect(toWallpapper(tour)).toHaveLength(4);
   });
 
   it('refuses something that is not a tour', () => {
