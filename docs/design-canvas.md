@@ -28,4 +28,6 @@ Picked on 2026-12-14:
 - **Tile job 3A.** It keeps the app's own machine use low while tiling runs: a static page with no image preview, so CPU and memory go to the job. The islands layout (3B) also waited on the smallest zoom levels, which libvips writes last.
 - **Export 6B.** A dialog over review instead of another page. Review stays visible and can't be edited while the export job reads `tour.json`.
 
+Editor questions, settled 2026-12-14 (#16): Add Frame is always aspect-locked (Shift draws from the centre); a filmstrip click zooms the frame to fill about 80% of the window; a starter set of shortcuts (V, F, arrows, `[` `]`, Delete, Esc); panels are fixed, so nothing to remember per tour. The canvas sticky with the seven design-note questions is now fully answered.
+
 Also settled: full-bleed v2 editor with solid islands, tool bar, minimap top right, filmstrip with Present and Review; option B metadata label on frame click; review storyboard with Stills only as default; dark theme, `#6EA8FE` accent kept apart from the frame palette. Mocks are drawn at 1280 × 800; target range 1024 × 640 to 4K.
