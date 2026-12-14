@@ -72,6 +72,22 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
+| `editor.filmstrip.empty` | editor | Draft |  |  |  | bc193450 |
+| `editor.filmstrip.label` | editor | Draft |  |  |  | d9b59126 |
+| `editor.filmstrip.review` | editor | Draft |  |  |  | af788df6 |
+| `editor.image` | editor | Draft |  |  |  | ba0b6b59 |
+| `editor.loadFailed.body` | editor | Draft |  |  |  | f2a3abf2 |
+| `editor.loadFailed.title` | editor | Draft |  |  |  | 0267fc56 |
+| `editor.minimap` | editor | Draft |  |  |  | c7626da9 |
+| `editor.noSource.body` | editor | Draft |  |  |  | be1ab40c |
+| `editor.notFound.body` | editor | Draft |  |  |  | 4dbe8c61 |
+| `editor.notFound.title` | editor | Draft |  |  |  | 56aaf6ef |
+| `editor.noTiles.body` | editor | Draft |  |  |  | 1d82c243 |
+| `editor.noTiles.build` | editor | Draft |  |  |  | e3991b65 |
+| `editor.noTiles.title` | editor | Draft |  |  |  | b6995b7d |
+| `editor.tools.label` | editor | Draft |  |  |  | ea93d6a2 |
+| `editor.tools.pan` | editor | Draft |  |  |  | fd92d952 |
+| `editor.tools.panHint` | editor | Draft |  |  |  | f43aa166 |
 | `export.credits.credit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | d69a38a9 |
 | `export.credits.file` | export | Reviewed | blackpan2 | #106 | d06b07a | 3e13b953 |
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
