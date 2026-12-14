@@ -17,5 +17,49 @@
       "sameHour": "{count} frames start in the {hour} hour. macOS may show only one of them. Spread the times, or set them by hand.",
       "manyFrames": "This tour has {count} frames. macOS may not show more than {max} in a day, so some may never appear."
     }
+  },
+  "cli": {
+    "tile": {
+      "usage": "Usage:\n  npm run tile -- <source>          Build the tile cache for a source in the workspace\n  npm run tile -- --list            List tile caches with their size and state\n  npm run tile -- --prune [--dry-run]  Remove caches no tour uses, and half-written ones\n  npm run tile -- --verify <source> Compute the source's SHA-256 and check it against tours\n\nThe workspace is {workspace} (set WORKSPACE to change it).",
+      "progress": "{percent, number, percent} · {done, number} of {total, number} tiles · {elapsed} so far",
+      "built": "Built {name}: {files, number} files, {size}, in {duration}.",
+      "list": {
+        "empty": "No tile caches in {folder}.",
+        "header": {
+          "name": "Cache",
+          "source": "Source",
+          "size": "Size",
+          "built": "Built",
+          "state": "State"
+        },
+        "total": "{count, plural, one {# cache} other {# caches}}, {size} in all."
+      },
+      "state": {
+        "ready": "ready",
+        "half-written": "half-written",
+        "source-missing": "source missing",
+        "source-changed": "source changed"
+      },
+      "prune": {
+        "nothing": "Nothing to prune: every cache is used by a tour.",
+        "removed": "Removed {name} ({size}).",
+        "wouldRemove": "Would remove {name} ({size}).",
+        "summary": "{count, plural, one {# cache} other {# caches}} removed, {size} freed.",
+        "dryRunSummary": "{count, plural, one {# cache} other {# caches}} would be removed, freeing {size}. Run without --dry-run to remove."
+      },
+      "verify": {
+        "hashing": "Computing the SHA-256 of {path} ({size}). This reads the whole file.",
+        "hash": "SHA-256: {hash}",
+        "match": "Matches {tour}.",
+        "mismatch": "Doesn't match {tour}, which expects {expected}.",
+        "noTour": "No tour records a SHA-256 for this source."
+      },
+      "error": {
+        "outside-workspace": "{path} is outside the workspace ({workspace}). Put sources under its sources/ folder.",
+        "not-found": "{path} wasn't found in the workspace.",
+        "unreadable": "{path} can't be read as an image: {detail}",
+        "noSource": "Give a source to tile, or --list, --prune or --verify."
+      }
+    }
   }
 }

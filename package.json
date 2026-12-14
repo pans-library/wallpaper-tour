@@ -21,7 +21,8 @@
     "strings:check": "node scripts/strings-review.ts --check",
     "notices": "node scripts/notices.ts",
     "notices:check": "node scripts/notices.ts --check",
-    "licenses": "node scripts/licenses.ts"
+    "licenses": "node scripts/licenses.ts",
+    "tile": "node src/jobs/tile-cli.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

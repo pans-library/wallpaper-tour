@@ -11,6 +11,34 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | --- | --- | --- | --- | --- | --- | --- |
 | `app.tagline` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 14df5194 |
 | `app.title` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 8c2a65e0 |
+| `cli.tile.built` | cli | Draft |  |  |  | 82653d9f |
+| `cli.tile.error.noSource` | cli | Draft |  |  |  | 627030dc |
+| `cli.tile.error.not-found` | cli | Draft |  |  |  | 296e59e8 |
+| `cli.tile.error.outside-workspace` | cli | Draft |  |  |  | f4f2e2cd |
+| `cli.tile.error.unreadable` | cli | Draft |  |  |  | 270f490d |
+| `cli.tile.list.empty` | cli | Draft |  |  |  | 991054ab |
+| `cli.tile.list.header.built` | cli | Draft |  |  |  | cfe0e6cb |
+| `cli.tile.list.header.name` | cli | Draft |  |  |  | a76ce82a |
+| `cli.tile.list.header.size` | cli | Draft |  |  |  | 1af85190 |
+| `cli.tile.list.header.source` | cli | Draft |  |  |  | 0e570ca6 |
+| `cli.tile.list.header.state` | cli | Draft |  |  |  | a3b50c47 |
+| `cli.tile.list.total` | cli | Draft |  |  |  | 404cef5f |
+| `cli.tile.progress` | cli | Draft |  |  |  | 834fbf4e |
+| `cli.tile.prune.dryRunSummary` | cli | Draft |  |  |  | 664fab85 |
+| `cli.tile.prune.nothing` | cli | Draft |  |  |  | 670dbd3a |
+| `cli.tile.prune.removed` | cli | Draft |  |  |  | 5a862470 |
+| `cli.tile.prune.summary` | cli | Draft |  |  |  | 47eb0b22 |
+| `cli.tile.prune.wouldRemove` | cli | Draft |  |  |  | 6e528295 |
+| `cli.tile.state.half-written` | cli | Draft |  |  |  | 0f1947d7 |
+| `cli.tile.state.ready` | cli | Draft |  |  |  | b24d6d33 |
+| `cli.tile.state.source-changed` | cli | Draft |  |  |  | 43ad51e7 |
+| `cli.tile.state.source-missing` | cli | Draft |  |  |  | eda671fb |
+| `cli.tile.usage` | cli | Draft |  |  |  | d429246d |
+| `cli.tile.verify.hash` | cli | Draft |  |  |  | 3e981a21 |
+| `cli.tile.verify.hashing` | cli | Draft |  |  |  | 0ee8997b |
+| `cli.tile.verify.match` | cli | Draft |  |  |  | 1403605d |
+| `cli.tile.verify.mismatch` | cli | Draft |  |  |  | e182d902 |
+| `cli.tile.verify.noTour` | cli | Draft |  |  |  | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
