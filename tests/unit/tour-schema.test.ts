@@ -45,7 +45,6 @@ describe('tour schema', () => {
   it.each([
     ['unknown schemaVersion', (t: Tour) => Object.assign(t, { schemaVersion: 2 })],
     ['missing name', (t: Tour) => Object.assign(t, { name: undefined })],
-    ['empty frames', (t: Tour) => Object.assign(t, { frames: [] })],
     ['solar mode', (t: Tour) => Object.assign(t, { mode: 'solar' })],
     ['jpeg output', (t: Tour) => Object.assign(t.output, { format: 'jpeg' })],
     ['fractional rect', (t: Tour) => Object.assign(t.frames[0]!.rect, { x: 0.5 })],
@@ -57,8 +56,6 @@ describe('tour schema', () => {
     ['bad sha256', (t: Tour) => Object.assign(t.source, { sha256: 'ABC' })],
     ['bad url', (t: Tour) => Object.assign(t.source, { url: 'not a url' })],
     ['unknown field', (t: Tour) => Object.assign(t, { extra: true })],
-    ['no primary', (t: Tour) => Object.assign(t.frames[0]!, { isPrimary: false })],
-    ['two primaries', (t: Tour) => t.frames.push({ ...t.frames[0]!, id: 'f02', isPrimary: true })],
   ])('rejects %s', (_name, mutate) => {
     const tour = minimal();
     mutate(tour);
@@ -123,6 +120,21 @@ describe('aspect-ratio and scale rules', () => {
     const tour = minimal();
     tour.frames[0]!.rect.x = 20000 - 6399;
     expect(codes(tour)).toEqual(['outsideSource']);
+  });
+
+  it('saves a tour still being built: no frames, or no primary, pass the schema but block export', () => {
+    const empty = Object.assign(minimal(), { frames: [] });
+    expect(schemaIssues(empty)).toEqual([]);
+    expect(validateTour(empty)).toMatchObject({ ok: false, issues: [{ code: 'noFrames' }] });
+    expect(validateTour(empty).issues).toHaveLength(1);
+
+    const noPrimary = minimal();
+    noPrimary.frames[0]!.isPrimary = false;
+    expect(schemaIssues(noPrimary)).toEqual([]);
+    expect(validateTour(noPrimary)).toMatchObject({
+      ok: false,
+      issues: [{ code: 'primaryCount', params: { count: 0 } }],
+    });
   });
 
   it('needs exactly one primary frame, also for tours built in code', () => {
