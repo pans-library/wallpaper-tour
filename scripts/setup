@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# First-time setup on a Mac: checks for Node, installs dependencies, then runs the Node half
+# (src/jobs/setup-cli.ts): the doctor checks and the first tile build.
+#   scripts/setup [source]
+# These few messages are in English here because they run before Node (and the app's message
+# files) can be relied on.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+required="$(tr -d '[:space:]' < .nvmrc)"
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js $required or later is needed and isn't installed." >&2
+  exit 1
+fi
+major="$(node -p 'process.versions.node.split(".")[0]')"
+if [ "$major" -lt "$required" ]; then
+  echo "Node.js $required or later is needed; this is $(node --version)." >&2
+  exit 1
+fi
+
+# npm records what it installed in node_modules/.package-lock.json: reinstall when that's
+# missing or older than the project's lock file.
+if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  npm ci
+fi
+
+exec node src/jobs/setup-cli.ts "$@"
