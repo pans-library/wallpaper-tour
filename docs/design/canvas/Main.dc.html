@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First run: choose a workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#6EA8FE}a:hover{color:#9CC3FF}
+</style>
+</helmet>
+<div style="min-height: 800px; box-sizing: border-box; background: #0A0D12; color: #E6EAF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 16px 24px 48px">
+  <div style="display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px; white-space: nowrap">
+    <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600">Roman Wallpaper</span>
+    <span style="font-size: 12px; color: #9AA4B2">v0.0.1</span>
+  </div>
+  <main style="flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding-top: 32px">
+    <section style="width: 100%; max-width: 600px; box-sizing: border-box; padding: 32px; background: #0E1116; border: 1px solid #2A313C; border-radius: 12px; display: flex; flex-direction: column; gap: 22px">
+      <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6EA8FE">First run</div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; line-height: 1.15; font-weight: 600">Choose a workspace folder</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B7C0CC">Everything lives in this one folder: the NASA images you download, their tile caches, your tours and your exports. The app can only see inside it.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="ws" style="font-size: 13px; color: #9AA4B2">Workspace folder</label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <input id="ws" value="~/Pictures/Roman Wallpaper" style="flex: 1 1 300px; min-width: 0; height: 42px; box-sizing: border-box; padding: 0 12px; background: #121822; border: 1px solid #2A313C; border-radius: 8px; color: #E6EAF0; font: inherit; font-size: 14px">
+          <a href="LibraryPage.dc.html" style="flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 8px; background: #6EA8FE; color: #0E1116; font-weight: 600; text-decoration: none">Use this folder</a>
+        </div>
+        <div style="font-size: 12px; color: #9AA4B2">Set once. Change it later in Settings.</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div style="padding: 14px; background: #121822; border: 1px solid #2A313C; border-radius: 10px">
+          <div style="font-weight: 600; font-size: 13px; margin-bottom: 6px">Running natively</div>
+          <div style="font-size: 12px; line-height: 1.5; color: #9AA4B2">Any folder path. The app creates sources/, tiles/, tours/ and exports/ inside it.</div>
+        </div>
+        <div style="padding: 14px; background: #121822; border: 1px solid #2A313C; border-radius: 10px">
+          <div style="font-weight: 600; font-size: 13px; margin-bottom: 6px">Running in Docker</div>
+          <div style="font-size: 12px; line-height: 1.5; color: #9AA4B2">The workspace is the folder mounted at /workspace, so this screen is skipped.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

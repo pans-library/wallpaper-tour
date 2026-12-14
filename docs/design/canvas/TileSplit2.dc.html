@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tile job: side panel, restyled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#6EA8FE}a:hover{color:#9CC3FF}
+</style>
+</helmet>
+<div style="min-height: 800px; box-sizing: border-box; background: #0A0D12; color: #E6EAF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: center; padding-top: 16px">
+    <div style="display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px; white-space: nowrap">
+      <a href="LibraryPage.dc.html" aria-label="Back to Library" style="text-decoration: none">←</a>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600">Roman Wallpaper</span>
+      <span style="font-size: 12px; color: #9AA4B2">Tiling orion-nebula.tif</span>
+    </div>
+  </div>
+  <main style="flex: 1; display: flex; justify-content: center; padding: 40px 24px">
+    <div style="width: 100%; max-width: 1120px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+      <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <div style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #6EA8FE">Tile job · one-time per image</div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.2; font-weight: 600">Building tiles for orion-nebula.tif</h1>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="height: 12px; background: #0E1116; border: 1px solid #2A313C; border-radius: 999px; overflow: hidden"><div style="width: 62%; height: 100%; background: #6EA8FE"></div></div>
+          <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #B7C0CC"><span>62% · zoom level 4 of 17</span><span>About [TIME] left</span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div style="padding: 14px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"><div style="font-size: 13px; color: #9AA4B2">Cache so far</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">[SIZE]</div></div>
+          <div style="padding: 14px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"><div style="font-size: 13px; color: #9AA4B2">Tiles written</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">[COUNT]</div></div>
+          <div style="padding: 14px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"><div style="font-size: 13px; color: #9AA4B2">Job memory</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">[MEMORY]</div></div>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #9AA4B2">When the tiles are ready, the editor opens on its own. You can close this tab meanwhile: the job keeps running and the Library shows its progress. When it finishes, the job exits and its memory is freed.</p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap">
+          <a href="EditorV2.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 8px; background: #6EA8FE; color: #0E1116; font-weight: 600; text-decoration: none">Skip to editor (mock only)</a>
+          <a href="LibraryPage.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 8px; border: 1px solid #2A313C; color: #E6EAF0; font-weight: 600; text-decoration: none">Cancel job</a>
+        </div>
+      </div>
+      <aside aria-label="While you wait" style="flex: 1 1 360px; min-width: 0; box-sizing: border-box; padding: 24px; background: #0E1116; border: 1px solid #2A313C; border-radius: 12px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">How tiling works</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #B7C0CC">A deep-zoom viewer never loads the whole image. The tiler cuts the source into 256-pixel tiles, then halves the image and tiles it again, level by level, until it fits in a single tile. The editor then fetches only the tiles for the area and zoom you are looking at, so a billion-pixel image pans as smoothly as a photo.</p>
+        <h2 style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Built on</h2>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+          <li style="border-top: 1px solid #2A313C"><a href="https://github.com/openseadragon/openseadragon" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: #E6EAF0; text-decoration: none"><span style="font-weight: 600; font-size: 14px">OpenSeadragon ↗</span><span style="font-size: 13px; color: #9AA4B2">The deep-zoom viewer that shows these tiles in the editor.</span></a></li>
+          <li style="border-top: 1px solid #2A313C"><a href="https://github.com/lovell/sharp" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: #E6EAF0; text-decoration: none"><span style="font-weight: 600; font-size: 14px">sharp ↗</span><span style="font-size: 13px; color: #9AA4B2">The Node image library that writes the tiles and crops your export frames.</span></a></li>
+          <li style="border-top: 1px solid #2A313C"><a href="https://github.com/libvips/libvips" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: #E6EAF0; text-decoration: none"><span style="font-weight: 600; font-size: 14px">libvips ↗</span><span style="font-size: 13px; color: #9AA4B2">The engine under sharp. It streams huge files in strips.</span></a></li>
+          <li style="border-top: 1px solid #2A313C"><a href="https://github.com/mczachurski/wallpapper" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: #E6EAF0; text-decoration: none"><span style="font-weight: 600; font-size: 14px">wallpapper ↗</span><span style="font-size: 13px; color: #9AA4B2">Turns your exported frames into a dynamic HEIC on your Mac.</span></a></li>
+          <li style="border-top: 1px solid #2A313C"><a href="https://science.nasa.gov/mission/roman-space-telescope/first-images/" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: #E6EAF0; text-decoration: none"><span style="font-weight: 600; font-size: 14px">Roman first images ↗</span><span style="font-size: 13px; color: #9AA4B2">NASA's source images. Credit: NASA, STScI, Caltech/IPAC.</span></a></li>
+        </ul>
+        <p style="margin: 0; padding-top: 12px; border-top: 1px solid #2A313C; font-size: 12px; line-height: 1.5; color: #9AA4B2"><span style="font-weight: 600; color: #B7C0CC">AI disclosure:</span> Designed and built with help from Claude, Anthropic's AI assistant.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

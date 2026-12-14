@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editor v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#05070A}
+a{color:#6EA8FE}a:hover{color:#9CC3FF}
+</style>
+</helmet>
+<div style="height: 100vh; min-height: 480px; position: relative; overflow: hidden; background: #05070A; color: #E6EAF0; font-family: Inter, system-ui, sans-serif; cursor: grab">
+  <div aria-hidden="true">
+    <span style="position: absolute; left: 8%; top: 22%; width: 2px; height: 2px; background: #C9D4E3; border-radius: 50%"></span>
+    <span style="position: absolute; left: 23%; top: 64%; width: 3px; height: 3px; background: #F4E3C1; border-radius: 50%"></span>
+    <span style="position: absolute; left: 37%; top: 12%; width: 2px; height: 2px; background: #C9D4E3; border-radius: 50%"></span>
+    <span style="position: absolute; left: 58%; top: 78%; width: 2px; height: 2px; background: #AFC7F5; border-radius: 50%"></span>
+    <span style="position: absolute; left: 82%; top: 38%; width: 3px; height: 3px; background: #F4E3C1; border-radius: 50%"></span>
+  </div>
+
+  <div style="position: absolute; left: 16%; top: 24%; width: 20%; aspect-ratio: 16 / 9; border: 1.5px solid #5EC8F2; border-radius: 2px"><span style="position: absolute; left: 0; top: -20px; font-size: 12px; color: #5EC8F2">1</span></div>
+  <div style="position: absolute; left: 41.08%; top: 30%; width: 26%; aspect-ratio: 16 / 9; border: 2.5px solid #9B8CFF; border-radius: 2px; background: rgba(155, 140, 255, 0.08); cursor: pointer"><span style="position: absolute; left: 0; top: -20px; font-size: 12px; font-weight: 600; color: #9B8CFF">2 · selected</span></div>
+  <div style="position: absolute; left: 70%; top: 58%; width: 12%; aspect-ratio: 16 / 9; border: 1.5px solid #F08CB0; border-radius: 2px"><span style="position: absolute; left: 0; top: -20px; font-size: 12px; color: #F08CB0">3</span></div>
+  <div style="position: absolute; left: 25.78%; top: 60.25%; width: 15%; aspect-ratio: 16 / 9; border: 1.5px dashed #E6EAF0; border-radius: 2px"><span style="position: absolute; left: 0; bottom: calc(100% + 4px); font-size: 12px; color: #B7C0CC">drawing frame 4 · 16:9 locked</span><span style="position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px; background: #E6EAF0; border-radius: 2px"></span></div>
+
+  <div style="position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px; white-space: nowrap">
+    <a href="LibraryPage.dc.html" aria-label="Back to Library" style="text-decoration: none">←</a>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600">Carina pillars</span>
+    <span style="font-size: 12px; color: #9AA4B2">5120 × 2880</span>
+    <span style="font-size: 11px; color: #9AA4B2; padding-left: 12px; border-left: 1px solid #2A313C">Image: NASA, STScI, Caltech/IPAC</span>
+  </div>
+
+  <nav aria-label="Tools" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 5px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px">
+    <button aria-label="Pan" style="width: 44px; height: 44px; border: 0; border-radius: 7px; background: transparent; color: #E6EAF0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg></button>
+    <button aria-label="Add frame" style="width: 44px; height: 44px; border: 0; border-radius: 7px; background: #1E2733; color: #E6EAF0; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #6EA8FE"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="1"></rect><path d="M12 9v6M9 12h6"></path></svg></button>
+    <div style="height: 1px; margin: 3px 6px; background: #2A313C"></div>
+    <button aria-label="Edge panning: on" style="width: 44px; height: 44px; border: 0; border-radius: 7px; background: transparent; color: #7FD1A3; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+  </nav>
+
+  <div role="img" aria-label="Minimap" style="position: absolute; right: 16px; top: 16px; width: 200px; height: 124px; box-sizing: border-box; background: #121822; border: 1px solid #2A313C; border-radius: 10px; overflow: hidden">
+    <div style="position: absolute; left: 28%; top: 24%; width: 38%; height: 42%; border: 1px dashed #E6EAF0"></div>
+    <div style="position: absolute; left: 34%; top: 33%; width: 8%; height: 8%; border: 1px solid #5EC8F2"></div>
+    <div style="position: absolute; left: 44%; top: 37%; width: 10%; height: 10%; border: 2px solid #9B8CFF; background: rgba(155, 140, 255, 0.2)"></div>
+    <div style="position: absolute; left: 55%; top: 50%; width: 5%; height: 5%; border: 1px solid #F08CB0"></div>
+  </div>
+
+  <section aria-label="Filmstrip" style="position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px; background: #0E1116; border: 1px solid #2A313C; border-radius: 12px">
+    <div style="width: 104px; height: 58px; background: #1B2230; border: 1.5px solid #5EC8F2; border-radius: 5px; position: relative"><span style="position: absolute; left: 5px; top: 3px; font-size: 11px; color: #5EC8F2">1</span></div>
+    <div style="width: 104px; height: 58px; background: #1B2230; border: 2.5px solid #9B8CFF; border-radius: 5px; position: relative"><span style="position: absolute; left: 5px; top: 3px; font-size: 11px; font-weight: 600; color: #9B8CFF">2</span></div>
+    <div style="width: 104px; height: 58px; background: #1B2230; border: 1.5px solid #F08CB0; border-radius: 5px; position: relative"><span style="position: absolute; left: 5px; top: 3px; font-size: 11px; color: #F08CB0">3</span></div>
+    <div style="width: 1px; height: 40px; background: #2A313C; margin: 0 4px"></div>
+    <button aria-label="Present: pan through the frames in order" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #2A313C; background: transparent; color: #E6EAF0; font: inherit; font-size: 13px; font-weight: 600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"></path></svg>Present</button>
+    <a href="Review.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 8px; background: #6EA8FE; color: #0E1116; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap">Review frames →</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

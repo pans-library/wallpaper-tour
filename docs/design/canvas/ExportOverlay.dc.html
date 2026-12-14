@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Export: overlay on review</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#6EA8FE}a:hover{color:#9CC3FF}
+</style>
+</helmet>
+<div style="height: 100vh; min-height: 480px; position: relative; overflow: hidden; background: #0A0D12; color: #E6EAF0; font-family: Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <div style="height: 68px; border-bottom: 1px solid #2A313C"></div>
+    <div style="height: 66px; border-bottom: 1px solid #2A313C"></div>
+    <div style="padding: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+      <div style="height: 270px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"></div>
+      <div style="height: 270px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"></div>
+      <div style="height: 270px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"></div>
+      <div style="height: 270px; background: #0E1116; border: 1px solid #2A313C; border-radius: 10px"></div>
+    </div>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(5, 7, 10, 0.72)"></div>
+  <section role="dialog" aria-label="Export" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 480px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 22px; background: #0E1116; border: 1px solid #2A313C; border-radius: 14px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Export stills</h1>
+      <span style="font-size: 12px; color: #9AA4B2; white-space: nowrap">4 frames · 5120 × 2880</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="fmt" style="font-size: 12px; color: #9AA4B2">Frame format</label>
+      <select id="fmt" style="height: 38px; padding: 0 10px; background: #121822; border: 1px solid #2A313C; border-radius: 8px; color: #E6EAF0; font: inherit"><option>PNG (lossless)</option><option>JPEG (high quality)</option></select>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #9AA4B2">Estimated size</span><span>[SIZE] of 41 GB free</span></div>
+    <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5"><input type="checkbox" style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #6EA8FE"><span><span style="font-weight: 600">Record fingerprints</span> <span style="color: #9AA4B2">· SHA-256 hashes for verification</span></span></label>
+    <sc-if value="{{ isRunning }}" hint-placeholder-val="{{ false }}">
+      <div style="padding-top: 12px; border-top: 1px solid #2A313C; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 8px; background: #1B2230; border-radius: 999px; overflow: hidden"><div style="width: 50%; height: 100%; background: #6EA8FE"></div></div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9AA4B2"><span>Frame 2 of 4 · exports/carina-pillars/</span><span>About [TIME] left</span></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+      <div style="padding-top: 12px; border-top: 1px solid #2A313C; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5">
+        <span style="font-weight: 600; color: #7FD1A3">Exported 4 frames</span>
+        <span style="color: #9AA4B2">exports/carina-pillars/ · [SIZE] · with CREDITS.txt</span>
+      </div>
+    </sc-if>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+      <sc-if value="{{ isReady }}" hint-placeholder-val="{{ true }}">
+        <a href="Review.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #2A313C; color: #E6EAF0; font-weight: 600; text-decoration: none; white-space: nowrap">Cancel</a>
+        <button type="button" onClick="{{ start }}" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #6EA8FE; color: #0E1116; font: inherit; font-weight: 600; white-space: nowrap">Start export</button>
+      </sc-if>
+      <sc-if value="{{ isRunning }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ finish }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: transparent; color: #6EA8FE; font: inherit; font-weight: 600; white-space: nowrap">Skip to done (mock)</button>
+        <button type="button" onClick="{{ reset }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #2A313C; background: transparent; color: #E6EAF0; font: inherit; font-weight: 600; white-space: nowrap">Cancel export</button>
+      </sc-if>
+      <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+        <a href="Review.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #2A313C; color: #E6EAF0; font-weight: 600; text-decoration: none; white-space: nowrap">Done</a>
+        <button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #6EA8FE; color: #0E1116; font: inherit; font-weight: 600; white-space: nowrap">Show export folder</button>
+      </sc-if>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":["ready","exporting","done"],"default":"exporting"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stage = (this.state && this.state.stage) || this.props.stage || 'exporting';
+    return {
+      isReady: stage === 'ready',
+      isRunning: stage === 'exporting',
+      isDone: stage === 'done',
+      start: () => this.setState({ stage: 'exporting' }),
+      finish: () => this.setState({ stage: 'done' }),
+      reset: () => this.setState({ stage: 'ready' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -289,6 +289,8 @@ These go into the design but aren't part of the first implementation.
 
 The mocks are drawn at 1280 × 800, a typical laptop window. The app targets desktop browsers from 1024 × 640 up to 4K. Below about 1024 px wide, bars wrap onto a second line instead of squeezing their buttons. Phones aren't a target.
 
+Full-window screens (the editor, and review with the export dialog over it) fit a 1024 × 640 window without the page scrolling: their minimum height is no more than about 480 px. Anything drawn over the image, such as frame outlines and labels, is positioned relative to the image, never in fixed pixels, so it stays in place as the window grows. Both came out of the Claude in Chrome pass on the canvas (#14).
+
 ### Review and export
 
 Export takes two steps, on the review page, which doesn't run OpenSeadragon. It works from the thumbnails alone, so the viewer's memory is freed.

@@ -3,7 +3,7 @@
 The screens live on a Claude Design canvas, "Wallpaper creator workflow mock":
 https://claude.ai/artifact/XyUyNGwgK3wjQ8eRa1g3XH
 
-It stays an artifact while design work continues; decisions are recorded in [design.md](design.md) and the _Design wrap-up_ milestone.
+A snapshot of the six Workflow screens is in [`design/canvas/`](design/canvas/README.md). The canvas stays an artifact while design work continues; decisions are recorded in [design.md](design.md) and the _Design wrap-up_ milestone.
 
 ## Pages
 
