@@ -120,7 +120,7 @@ Then the user runs wallpapper on their Mac: `wallpapper -i wallpapper.json -o ca
 
 ### Time assignment
 
-wallpapper's README says only the hour of each `time` really matters. So by default the tool spreads frames evenly across the day and rounds each to the hour. If two frames land in the same hour, the tool shows a warning, not a block. The user can dismiss it, or set times by hand. If macOS changes frames at most once an hour, a tour gains little beyond 24 frames. That behaviour is unverified (see research questions), so 24 is guidance shown in a warning, not a limit the tool enforces. More are allowed, but macOS may not show them all.
+wallpapper's README says only the hour of each `time` really matters. So by default the tool spreads frames evenly across the day, starting at 00:00, and rounds each to the hour. Times set by hand can use minutes, since wallpapper 1.9.0 stores transitions to the minute and drops seconds (see [docs/research/wallpapper.md](research/wallpapper.md)); `tour.json` writes every time as `HH:MM:00`. A frame with no `time` gets its spread time on export, so a tour that never had times set still exports as an even spread. Every tour is in time mode: "Stills only" on the review page is a view, not a different file. If two frames land in the same hour, the tool shows a warning, not a block. The user can dismiss it, or set times by hand. If macOS changes frames at most once an hour, a tour gains little beyond 24 frames. That behaviour is unverified (see research questions), so 24 is guidance shown in a warning, not a limit the tool enforces. More are allowed, but macOS may not show them all.
 
 ### Output size estimates
 

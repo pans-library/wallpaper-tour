@@ -3,6 +3,7 @@
  * Errors block export; warnings are guidance only.
  */
 import { schemaIssues } from './schema.ts';
+import { timeIssues } from './time.ts';
 import type { Output, Rect, Tour, TourIssue } from './types.ts';
 
 /**
@@ -72,11 +73,11 @@ export function ruleIssues(tour: Tour): TourIssue[] {
   return issues;
 }
 
-/** Validates parsed tour.json: schema first, then the rules. */
+/** Validates parsed tour.json: schema first, then the rules and the time warnings. */
 export function validateTour(data: unknown): { tour?: Tour; issues: TourIssue[]; ok: boolean } {
   const fromSchema = schemaIssues(data);
   if (fromSchema.length > 0) return { issues: fromSchema, ok: false };
   const tour = data as Tour;
-  const issues = ruleIssues(tour);
+  const issues = [...ruleIssues(tour), ...timeIssues(tour)];
   return { tour, issues, ok: !issues.some((i) => i.severity === 'error') };
 }
