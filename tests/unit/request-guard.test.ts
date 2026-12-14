@@ -8,7 +8,10 @@ import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts
 
 const PORT = 4317;
 
-describe('request guard (#102)', () => {
+// What the guard stops and why is in src/server/request-guard.ts. Each test sends what a web
+// page could send (a rebinding Host, a foreign Origin, a non-JSON body) and checks it's refused,
+// and that the app's own requests and local tools still get through.
+describe('request guard', () => {
   let dir: string;
   let app: ReturnType<typeof buildApp>;
   let devApp: ReturnType<typeof buildApp>;

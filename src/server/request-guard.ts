@@ -10,7 +10,11 @@
  *   bodies, which a page can't send cross-site without a CORS preflight the server never grants.
  *
  * Programs on the same Mac (curl, scripts) send no `Origin` and pass. They run as the user
- * already, so the server doesn't try to keep them out. See #102.
+ * already, so the server doesn't try to keep them out.
+ *
+ * There's deliberately no startup key or token: the UI page would have to carry it, and anything
+ * that can load the page could read it. These two checks stop the browser attacks without
+ * a token in URLs, in Playwright or in the CLI.
  */
 import type { FastifyInstance } from 'fastify';
 

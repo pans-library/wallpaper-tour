@@ -1,5 +1,5 @@
 /**
- * A generated source image for pixel tests (#93). Hue changes across x and brightness down y,
+ * A generated source image for pixel tests. Hue changes across x and brightness down y,
  * so every pixel's colour says where it sits in the source. Generated at test time into a
  * temporary folder: no image binaries in git.
  *

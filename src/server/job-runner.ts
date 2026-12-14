@@ -3,8 +3,9 @@
  * the CLI, one at a time, and passes its progress on to listeners (the SSE stream).
  * See docs/design.md, "Job runner and the user workflow".
  *
- * A second job while one runs is refused (`JobBusyError`, 409 in the API). A first-in,
- * first-out queue is parked (#97).
+ * A second job while one runs is refused (`JobBusyError`, 409 in the API), with the running
+ * job in the answer so the UI can show it. Refusing keeps the runner simple and leaves no hidden
+ * backlog; queueing jobs first-in, first-out is left for later.
  */
 import { fork, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';

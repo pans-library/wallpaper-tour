@@ -12,7 +12,7 @@ import {
   type SourceFormat,
 } from '../helpers/source-image.ts';
 
-describe('generated source image (#93)', () => {
+describe('generated source image', () => {
   it('encodes position: hue across x, brightness down y', () => {
     // Red, near full brightness, at the top left
     expect(expectedColour(0, 0, 300, 100)).toEqual([254, 2, 0]);
