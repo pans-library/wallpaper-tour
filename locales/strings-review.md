@@ -77,6 +77,48 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
+| `library.action.follow` | library | Draft |  |  |  | 46d0200e |
+| `library.action.newTour` | library | Draft |  |  |  | 645547c7 |
+| `library.action.open` | library | Draft |  |  |  | ed077f3d |
+| `library.action.rebuild` | library | Draft |  |  |  | 37686b70 |
+| `library.addHint` | library | Draft |  |  |  | 2312160b |
+| `library.cache.estimate` | library | Draft |  |  |  | 1b6b3f16 |
+| `library.cache.none` | library | Draft |  |  |  | b97f44aa |
+| `library.cache.ready` | library | Draft |  |  |  | 5fa7aac5 |
+| `library.cache.size` | library | Draft |  |  |  | 258b4ec2 |
+| `library.cache.sourceChanged` | library | Draft |  |  |  | 9e848c74 |
+| `library.cache.stale` | library | Draft |  |  |  | c8f1506a |
+| `library.cache.staleHint` | library | Draft |  |  |  | 0d7a9df8 |
+| `library.cache.tiling` | library | Draft |  |  |  | 1fc97c4c |
+| `library.checkAgain` | library | Draft |  |  |  | fb7099ad |
+| `library.column.action` | library | Draft |  |  |  | 64cff131 |
+| `library.column.cache` | library | Draft |  |  |  | 09cb0a99 |
+| `library.column.file` | library | Draft |  |  |  | 50009ce1 |
+| `library.column.image` | library | Draft |  |  |  | 1aa4cb0b |
+| `library.column.pixels` | library | Draft |  |  |  | 48b027eb |
+| `library.error.body` | library | Draft |  |  |  | f238c051 |
+| `library.error.title` | library | Draft |  |  |  | 3e714c61 |
+| `library.firstRun.body` | library | Draft |  |  |  | 4063166c |
+| `library.firstRun.formats` | library | Draft |  |  |  | 82abb5f3 |
+| `library.firstRun.kicker` | library | Draft |  |  |  | 4f35f7ed |
+| `library.firstRun.otherFolder` | library | Draft |  |  |  | d8cc6071 |
+| `library.firstRun.sources` | library | Draft |  |  |  | 64c3b7fc |
+| `library.firstRun.sourcesFolder` | library | Draft |  |  |  | a5474a2a |
+| `library.firstRun.title` | library | Draft |  |  |  | b0c45890 |
+| `library.firstRun.workspace` | library | Draft |  |  |  | 87bb59ba |
+| `library.newTourFailed` | library | Draft |  |  |  | 57ca4fc9 |
+| `library.newTourName` | library | Draft |  |  |  | 5011341b |
+| `library.pixels` | library | Draft |  |  |  | 0a6ec5a6 |
+| `library.separator` | library | Draft |  |  |  | 588da410 |
+| `library.title` | library | Draft |  |  |  | 66059a80 |
+| `library.tours.empty` | library | Draft |  |  |  | dc25a9cf |
+| `library.tours.frames` | library | Draft |  |  |  | d4140ef3 |
+| `library.tours.invalid` | library | Draft |  |  |  | d11336d7 |
+| `library.tours.saved` | library | Draft |  |  |  | 41a868ed |
+| `library.tours.title` | library | Draft |  |  |  | b49f1e41 |
+| `library.unreadable` | library | Draft |  |  |  | cfef3de9 |
+| `library.usage` | library | Draft |  |  |  | b67302f1 |
+| `library.usageTilesOnly` | library | Draft |  |  |  | 4ee82b96 |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.notBuilt.body` | shell | Reviewed | blackpan2 | #110 | 83af318 | d4f5e0f6 |
 | `shell.notBuilt.title` | shell | Reviewed | blackpan2 | #110 | 83af318 | 45ecacee |

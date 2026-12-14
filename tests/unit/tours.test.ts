@@ -171,7 +171,12 @@ describe('project API', () => {
     const { tours } = (await app.inject({ method: 'GET', url: '/api/tours' })).json<{
       tours: { slug: string; valid: boolean; frames: number }[];
     }>();
-    expect(tours[0]).toMatchObject({ slug: 'orion-nebula-tour', valid: true, frames: 8 });
+    expect(tours[0]).toMatchObject({
+      slug: 'orion-nebula-tour',
+      valid: true,
+      frames: 8,
+      output: { width: 5120, height: 2880 },
+    });
     expect(tours.map((t) => t.slug).sort()).toEqual([
       'broken',
       'old-format',

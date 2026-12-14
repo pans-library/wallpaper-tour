@@ -1,0 +1,71 @@
+/**
+ * The Library (screen 2) and its first-run state (screen 1), against the real server on a
+ * temporary workspace.
+ */
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures/app.ts';
+
+async function noOverflow(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const el = document.documentElement;
+    return el.scrollWidth > el.clientWidth;
+  });
+  expect(overflow, 'page scrolls sideways').toBe(false);
+}
+
+test('an empty workspace shows where to put images, then lists them', async ({ page, app }) => {
+  await page.goto(`${app.origin}/#/`);
+  const firstRun = page.getByRole('region', { name: 'Add your first image' });
+  await expect(firstRun).toBeVisible();
+  await expect(firstRun).toContainText(app.workspace.root);
+  await expect(firstRun).toContainText('WORKSPACE=');
+  await noOverflow(page);
+
+  await app.addSource('frame_1', 600, 400);
+  await page.getByRole('button', { name: 'Check again' }).click();
+  const row = page.getByRole('row', { name: /Frame 1/ });
+  await expect(row).toContainText('600 × 400');
+  await expect(row).toContainText('Not tiled');
+  await expect(firstRun).toBeHidden();
+});
+
+test('an untiled image opens the tile job; a tiled one starts a tour', async ({ page, app }) => {
+  const untiled = await app.addSource('frame_1', 600, 400);
+  const tiled = await app.addSource('frame_2', 900, 500);
+  await app.tile(tiled);
+  await page.goto(`${app.origin}/#/`);
+
+  const open = page.getByRole('row', { name: /Frame 1/ }).getByRole('link', { name: 'Open' });
+  await expect(open).toHaveAttribute('href', `#/tile/${encodeURIComponent(untiled)}`);
+
+  const row = page.getByRole('row', { name: /Frame 2/ });
+  await expect(row).toContainText('Ready');
+  await row.getByRole('button', { name: 'New tour' }).click();
+  await expect(page).toHaveURL(/#\/tours\/frame-2-tour$/);
+
+  const res = await page.request.get(`${app.origin}/api/tours/frame-2-tour`);
+  const { tour } = await res.json();
+  expect(tour).toMatchObject({
+    name: 'Frame 2 tour',
+    source: { path: tiled, width: 900, height: 500 },
+    output: { width: 5120, height: 2880 },
+    frames: [],
+  });
+
+  await page.goBack();
+  const card = page.getByRole('link', { name: /Frame 2 tour/ });
+  await expect(card).toContainText('No frames');
+  await expect(card).toContainText('5120 × 2880');
+  await noOverflow(page);
+});
+
+test('a broken tour file is listed but not opened', async ({ page, app }) => {
+  await mkdir(join(app.workspace.tours, 'broken'), { recursive: true });
+  await writeFile(join(app.workspace.tours, 'broken', 'tour.json'), '{ "name": 1 }');
+  await page.goto(`${app.origin}/#/`);
+  const tours = page.getByRole('region', { name: 'Tours' });
+  await expect(tours).toContainText("doesn't match the schema");
+  await expect(tours.getByRole('link')).toHaveCount(0);
+});

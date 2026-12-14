@@ -41,6 +41,8 @@ export default tseslint.config(
               'matches',
               '(get|set|remove|has|toggle)Attribute',
               'classList\\.(add|remove|toggle|contains)',
+              // The JSON API client: its first argument is a URL.
+              'api',
             ],
           },
           // Element props and route fields that are plumbing, never shown as text. Props that
@@ -65,8 +67,13 @@ export default tseslint.config(
               'fill',
               'stroke',
               'screen',
+              'scope',
+              'mode',
+              'dateStyle',
+              'timeStyle',
+              'content-type',
               'data-[a-z-]+',
-              'aria-(hidden|current|pressed|expanded|controls|describedby|labelledby|live|haspopup)',
+              'aria-(hidden|current|pressed|expanded|controls|describedby|labelledby|live|haspopup|busy)',
             ],
           },
         },

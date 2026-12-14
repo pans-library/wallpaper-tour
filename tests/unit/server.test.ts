@@ -30,9 +30,11 @@ describe('server', () => {
     expect(res.json()).toEqual({ ok: true });
   });
 
-  it('reports the workspace folder', async () => {
+  it('reports the workspace folder and the free space on its disk', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/workspace' });
-    expect(res.json()).toEqual({ path: dir });
+    const body = res.json<{ path: string; freeBytes: number }>();
+    expect(body.path).toBe(dir);
+    expect(body.freeBytes).toBeGreaterThan(0);
   });
 
   it('lists an empty library', async () => {
