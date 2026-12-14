@@ -16,18 +16,18 @@ The tool fills a gap next to Equinox: Equinox assembles wallpapers from finished
 
 ## Status and next session
 
-Design is in progress; no code has been written. The screens live on the [workflow mock canvas](https://claude.ai/artifact/XyUyNGwgK3wjQ8eRa1g3XH), which has three pages: Workflow, Refresh options and Archive.
+Design is in progress; no code has been written. The screens live on the [workflow mock canvas](https://claude.ai/artifact/XyUyNGwgK3wjQ8eRa1g3XH), which has two pages: Workflow and Archive.
 
-**Settled so far:** Option A architecture (local server, job runner, browser UI), the workspace folder, every image going through the tile job, the v2 editor (full-bleed image, solid islands, tool bar, minimap top right, filmstrip with Present and Review), option B metadata label on frame click, the review storyboard with Stills only as the default, dark theme with a blue accent kept apart from the frame palette, MIT licence, no rehosting of NASA images, and the 24-frame figure as unverified guidance.
+**Settled so far:** Option A architecture (local server, job runner, browser UI), the workspace folder, every image going through the tile job, the v2 editor (full-bleed image, solid islands, tool bar, minimap top right, filmstrip with Present and Review), option B metadata label on frame click, the Library as a page with a sources table (2B), the tile job as a page with a side panel (3A), export as a dialog over review (6B), the review storyboard with Stills only as the default, dark theme with a blue accent kept apart from the frame palette, MIT licence, no rehosting of NASA images, and the 24-frame figure as unverified guidance.
 
 **Pick up next time:**
 
-- [ ] Library: choose 2A (islands on dark) or 2B (page in v2 colours) on the Refresh options page.
-- [ ] Tile job: choose 3A (side panel, restyled) or 3B (islands).
-- [ ] Export: choose 6A (its own page) or 6B (overlay on review).
-- [ ] Move the picks into the Workflow page, and archive the rest.
+- [x] Library: 2B, a page with a sources table (picked 2026-12-14).
+- [x] Tile job: 3A, a page with a side panel, chosen to keep the app's own machine use low while tiling runs.
+- [x] Export: 6B, a dialog over review; no extra page.
+- [x] Move the picks into the Workflow page, and archive the rest.
 - [ ] Run a Claude in Chrome pass on the canvas at several window sizes.
-- [ ] Then the design system pass, and the handoff to the homelab manager.
+- [ ] Then the design system pass.
 
 ## Goals and non-goals
 
@@ -180,7 +180,7 @@ The job runner starts each tile or export job as a child process running the sam
 2. On first run, the user picks a workspace folder once (Docker uses the mounted folder). After that, the app opens on the Library, which lists the source images inside the workspace. A browser can't pass a file path to the server, and uploading a multi-GB file to your own machine would be wasteful.
 3. The user picks an image.
 4. If the image has no tile cache, the job runner starts a tile job. Every image takes this path, whatever its size.
-5. The app shows a progress bar and an estimated time remaining.
+5. The app shows a progress bar and an estimated time remaining. The tile job screen stays light so the machine's CPU and memory go to the job: a static page with no image preview or animation, and progress updates throttled to about once a second.
 6. When the tiles are ready, the app opens the image in the tour editor on its own.
 7. The user adds frames in the editor. Each new frame gets a thumbnail and goes at the end of the filmstrip.
 8. The user clicks "Review frames". The editor closes, freeing the viewer's memory, and the storyboard page opens: reorder, name, primary frame and timing.
@@ -266,12 +266,13 @@ The editor is for taking high-quality frames. Timing waits until export, and a u
 
 - **Title, top centre (from 4C):** tour name, output size and the image credit, which moves up beside the name.
 - **Minimap, top right:** the whole image, the current view and every frame as a marker. Kept off the bottom so the screen isn't bottom-heavy.
-- **Tools (from 4C):** Pan only moves the view around the tiles. Add Frame clicks and drags a box to make a new frame, with the aspect ratio locked (shift to unlock, or the reverse: decided in testing). Hovering an existing frame shows a pointer cursor meaning "click to select", whatever tool is active. Hover doesn't react mid-drag, so a new frame or a pan can cross an existing frame. Edge panning is on by default.
+- **Tools (from 4C):** Pan only moves the view around the tiles. Add Frame clicks and drags a box to make a new frame, with the aspect ratio always locked to the output size, since `tour.json` rejects frames that don't match it. There is no unlock; holding Shift draws or resizes the frame from its centre. Hovering an existing frame shows a pointer cursor meaning "click to select", whatever tool is active. Hover doesn't react mid-drag, so a new frame or a pan can cross an existing frame. Edge panning is on by default.
 - **Clicking a frame:** a few actions such as zoom to fit, nudge and info (coordinates, scale), plus an optional name; frames start as numbers. Shown as a minimal metadata label (option B): coordinates, source size and scale along the frame's edge, with small icon actions above it. No primary flag or timing here: those belong to the review step.
-- **Filmstrip, bottom:** ordered thumbnails, no timeline. A new frame goes at the end. Click a thumbnail to snap that frame into view; drag thumbnails to reorder. Usability testing decides whether snapping changes the zoom level, and how much of the screen the frame then fills. "Present" (pans and zooms through the frames in order, like a slideshow) and "Review frames" sit at the strip's end.
+- **Filmstrip, bottom:** ordered thumbnails, no timeline. A new frame goes at the end. Click a thumbnail to pan and zoom so that frame fills about 80% of the window, the same way every time; drag thumbnails to reorder. "Present" (pans and zooms through the frames in order, like a slideshow) and "Review frames" sit at the strip's end.
 - **Frame colours:** each frame gets its own colour from a fixed sequential palette that matches the UI, the same on the image, the filmstrip and the minimap, so you can find a frame at a glance. Not user-chosen, since frames never appear in the export. Adaptive colours could replace the fixed palette later.
 - **Look:** dark only, solid panels with no blur (cheap to draw, and they keep the focus on the image). Small dark elements with edge lines, in the spirit of NASA constellation charts. Blue (#6EA8FE) is reserved for buttons and links, kept apart from the frame palette so frames never look like controls.
-- **Mouse first:** keyboard shortcuts (arrow keys, tool keys) and exact drag behaviour get settled in a look-and-feel review once OpenSeadragon is running.
+- **Mouse first, with a starter set of shortcuts:** V pan, F add frame, arrow keys nudge the selected frame by 1 source pixel (Shift for 10), `[` and `]` select the previous and next frame, Delete removes the selected frame, Esc deselects. Shortcuts never fire while typing in a field. The look-and-feel review, once OpenSeadragon is running, can change these and settles exact drag behaviour.
+- **Panels:** fixed in place and always shown, so there is no per-tour or global panel layout to remember.
 - **Later ideas:** a "play tour" mode that pans from frame to frame like a slideshow, possibly built as an OpenSeadragon plugin (research question below), and frame colours that adapt to each image, in the spirit of Android's adaptive icons ([reference](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive), [licence](https://developer.android.com/license)). The Milky Way core is noticeably lighter than the other images, so fixed colours may not suit every source.
 
 ### Editor tools: designed now, built later
@@ -288,12 +289,14 @@ These go into the design but aren't part of the first implementation.
 
 The mocks are drawn at 1280 × 800, a typical laptop window. The app targets desktop browsers from 1024 × 640 up to 4K. Below about 1024 px wide, bars wrap onto a second line instead of squeezing their buttons. Phones aren't a target.
 
+Full-window screens (the editor, and review with the export dialog over it) fit a 1024 × 640 window without the page scrolling: their minimum height is no more than about 480 px. Anything drawn over the image, such as frame outlines and labels, is positioned relative to the image, never in fixed pixels, so it stays in place as the window grows. Both came out of the Claude in Chrome pass on the canvas (#14).
+
 ### Review and export
 
-Export takes two steps, on a separate page that doesn't run OpenSeadragon. It works from the thumbnails alone, so the viewer's memory is freed.
+Export takes two steps, on the review page, which doesn't run OpenSeadragon. It works from the thumbnails alone, so the viewer's memory is freed.
 
 1. **Review (storyboard):** every frame as a card showing its thumbnail, number or name, coordinates, scale and estimated file size. The user reorders cards, renames frames, marks the primary frame and sets timing. "Spread" assigns times evenly (24 frames recommended), and times can also be set by hand. Guidance warnings, never blocks: in Dynamic wallpaper mode, a tour with more than 24 frames gets a short note that macOS may not show every frame. A frame or export far above a standard size (for example beyond 6K output, or an estimated export of several GB) gets a note in the same style, giving the size and suggesting a smaller output. People are free to build big, but we point out the disk and time cost. "Stills only" is the default, since building a HEIC needs macOS and wallpapper. It hides timing, the primary frame and "Spread". Switching to "Dynamic wallpaper" shows them.
-2. **Finish:** "Export" runs the export job and shows its progress, as on screen 5.
+2. **Finish:** "Export" opens a dialog over the review page (6B) with the frame format, the estimated size against free space, and "Record fingerprints". "Start export" runs the export job and shows its progress in the dialog, then a finished state with "Show export folder". Review stays behind the dialog and can't be edited while the job reads `tour.json`.
 
 ## Platform constraints
 
@@ -366,7 +369,7 @@ Each of these needs a quick experiment on a real Mac before the tool depends on 
 * [ ] **How big are Apple's own dynamic wallpapers?** Check the pixel size, frame count and file size of the HEICs that ship with current macOS. Mojave's was 114 MB for 16 frames. These set a target for our output.
 * [ ] **What happens with smaller sources, like a phone panorama?** Find the smallest source that still gives sharp wallpaper frames. Test a fallback "slices" mode: ordered strips at the source's full height, side by side across the panorama, each scaled to the output size, so the tour pans along the image.
 
-- [ ] **Benchmark tiling with the real NASA sources.** Tile each source at full size, 50% and 25%, both natively and in Docker. Record build time, cache size, file count and peak memory. The same set of scaled sources is reused for the cropping quality tests, and the results become the size and time figures the app shows and the recommendations in the README.
+- [ ] **Benchmark tiling with the real NASA sources.** Tile each source at full size, 50% and 25%, both natively and in Docker. Record build time, cache size, file count and peak memory, plus utilization over the whole run: CPU, memory and disk I/O for the tile job process, and for the app and browser with the tile job screen open. The same set of scaled sources is reused for the cropping quality tests, and the results become the size and time figures the app shows and the recommendations in the README.
 
 * [ ] **Can custom metadata go in the HEIC?** wallpapper writes the HEIC and its Apple wallpaper metadata, and offers no way to add other fields. Test whether metadata in the input PNGs survives into the HEIC. If it doesn't, test adding an XMP block afterwards (for example with exiftool) and check that macOS still reads the file as a dynamic wallpaper. Image credits would use the same mechanism.
 

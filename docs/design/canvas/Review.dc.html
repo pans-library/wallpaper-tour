@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review frames</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#6EA8FE}a:hover{color:#9CC3FF}
+</style>
+</helmet>
+<div style="min-height: 800px; box-sizing: border-box; background: #0A0D12; color: #E6EAF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid #2A313C">
+    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+      <a href="EditorV2.dc.html" style="font-size: 14px; text-decoration: none">← Back to editor</a>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; white-space: nowrap">Review frames · Carina pillars</span>
+      <span style="font-size: 12px; color: #9AA4B2">Image: NASA, STScI, Caltech/IPAC</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <sc-if value="{{isDynamic}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 12px; color: #9AA4B2">Needs macOS and wallpapper to build the HEIC</span>
+      </sc-if>
+      <a href="ExportOverlay.dc.html" style="flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 8px; background: #6EA8FE; color: #0E1116; font-weight: 600; text-decoration: none">{{exportLabel}}</a>
+    </div>
+  </header>
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid #2A313C">
+    <div role="radiogroup" aria-label="Output" style="flex: none; display: flex; padding: 3px; background: #121822; border: 1px solid #2A313C; border-radius: 8px">
+      <button role="radio" aria-checked="{{stillsChecked}}" onClick="{{pickStills}}" style="{{stillsStyle}}">Stills only</button>
+      <button role="radio" aria-checked="{{dynamicChecked}}" onClick="{{pickDynamic}}" style="{{dynamicStyle}}">Dynamic wallpaper</button>
+    </div>
+    <sc-if value="{{isDynamic}}" hint-placeholder-val="{{ false }}">
+      <button style="flex: none; white-space: nowrap; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #6EA8FE; background: transparent; color: #6EA8FE; font: inherit; font-size: 13px; font-weight: 600">Spread times evenly</button>
+    </sc-if>
+    <span style="margin-left: auto; font-size: 13px; color: #9AA4B2">{{sizeLabel}}</span>
+  </div>
+  <sc-if value="{{showWarning}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin: 16px 24px 0; padding: 12px 14px; border: 1px solid #F0B35A; border-radius: 8px; background: rgba(240, 179, 90, 0.08); font-size: 13px; line-height: 1.5; color: #F5D6A8">26 frames: macOS uses roughly one frame per hour, so some may never show in a dynamic wallpaper. Stills export all of them.</div>
+  </sc-if>
+  <div style="padding: 20px 24px 0; font-size: 13px; color: #9AA4B2">{{countLabel}} · drag cards to reorder</div>
+  <main style="flex: 1; padding: 12px 24px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; align-content: start">
+    <sc-for list="{{frames}}" as="f" hint-placeholder-count="4">
+      <article style="background: #0E1116; border: 1px solid #2A313C; border-radius: 10px; overflow: hidden">
+        <div style="{{f.thumbStyle}}"><span style="{{f.numStyle}}">{{f.n}}</span></div>
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12px">
+          <input value="{{f.name}}" aria-label="{{f.nameLabel}}" style="height: 30px; box-sizing: border-box; padding: 0 8px; background: #161B22; border: 1px solid #2A313C; border-radius: 6px; color: #E6EAF0; font: inherit; font-size: 13px">
+          <sc-if value="{{isDynamic}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; gap: 8px"><label style="display: flex; gap: 6px; align-items: center"><span style="color: #9AA4B2">Time</span><input value="{{f.time}}" aria-label="{{f.timeLabel}}" style="width: 52px; height: 26px; box-sizing: border-box; padding: 0 6px; background: #161B22; border: 1px solid #2A313C; border-radius: 5px; color: #E6EAF0; font: inherit"></label><label style="display: flex; gap: 6px; align-items: center"><input type="radio" name="primary" checked="{{f.primary}}" style="margin: 0; accent-color: #6EA8FE">Primary</label></div>
+          </sc-if>
+          <div style="{{f.metaStyle}}">{{f.meta}}</div>
+        </div>
+      </article>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showOver24&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;States&quot;},&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'stills' };
+  }
+  renderVals() {
+    const dyn = this.state.mode === 'dynamic';
+    const over = this.props.showOver24 ?? false;
+    const on = 'white-space: nowrap; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: #1E2733; color: #E6EAF0; font: inherit; font-size: 13px; font-weight: 600';
+    const off = 'white-space: nowrap; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #9AA4B2; font: inherit; font-size: 13px';
+    const raw = [
+      { n: 1, c: '#5EC8F2', name: 'Western pillars', time: '00:00', meta: 'x 9,120 · y 6,400 · 1.9× · ~[SIZE]' },
+      { n: 2, c: '#9B8CFF', name: 'Frame 2', time: '06:00', meta: 'x 18,240 · y 9,600 · 1.25× · ~[SIZE]', primary: true },
+      { n: 3, c: '#F08CB0', name: 'Frame 3', time: '12:00', meta: 'x 31,000 · y 16,400 · 0.8× enlarged · ~[SIZE]', warn: true },
+      { n: 4, c: '#F0A36E', name: 'Frame 4', time: '18:00', meta: 'x 12,300 · y 17,050 · 1.6× · ~[SIZE]' }
+    ];
+    const frames = raw.map((f) => ({
+      ...f,
+      primary: !!f.primary,
+      nameLabel: 'Frame ' + f.n + ' name',
+      timeLabel: 'Frame ' + f.n + ' time',
+      thumbStyle: 'aspect-ratio: 16 / 9; background: #1B2230; border-bottom: 2px solid ' + f.c + '; position: relative',
+      numStyle: 'position: absolute; left: 8px; top: 6px; font-size: 12px; font-weight: 600; color: ' + f.c,
+      metaStyle: 'font-variant-numeric: tabular-nums; color: ' + (f.warn ? '#F0B35A' : '#9AA4B2')
+    }));
+    return {
+      frames,
+      isDynamic: dyn,
+      showWarning: dyn && over,
+      stillsChecked: dyn ? 'false' : 'true',
+      dynamicChecked: dyn ? 'true' : 'false',
+      stillsStyle: dyn ? off : on,
+      dynamicStyle: dyn ? on : off,
+      pickStills: () => this.setState({ mode: 'stills' }),
+      pickDynamic: () => this.setState({ mode: 'dynamic' }),
+      countLabel: (over ? 26 : 4) + ' frames',
+      sizeLabel: dyn ? 'Est. frames [SIZE] · HEIC [SIZE]' : 'Est. stills [SIZE]',
+      exportLabel: dyn ? 'Export for wallpaper' : 'Export stills'
+    };
+  }
+}
+</script>
+</body>
+</html>
