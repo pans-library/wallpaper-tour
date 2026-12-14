@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "Pixel test tour",
+  "source": { "path": "sources/source.tif", "width": 2000, "height": 1200 },
+  "output": { "width": 512, "height": 288, "format": "png" },
+  "mode": "time",
+  "frames": [
+    { "id": "f01", "label": "frame_1", "rect": { "x": 0, "y": 0, "w": 512, "h": 288 } },
+    {
+      "id": "f02",
+      "label": "frame_2",
+      "rect": { "x": 1024, "y": 512, "w": 768, "h": 432 },
+      "isPrimary": true
+    },
+    { "id": "f03", "label": "frame_3", "rect": { "x": 1488, "y": 912, "w": 512, "h": 288 } }
+  ]
+}
