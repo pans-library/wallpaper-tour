@@ -2,7 +2,7 @@
 
 Each folder holds a `tour.json` for a public source image. The images are not in this repository: NASA images are linked, never rehosted. Download the source and put it where `source.path` says, relative to your workspace folder.
 
-Until the workspace folder exists (M1), keep downloaded sources in the example's own folder, next to its `tour.json`. Git ignores image files under `examples/`, so they can't be committed by accident.
+The workspace is `workspace/` in the checkout unless `WORKSPACE` says otherwise, so the Orion TIFF goes at `workspace/sources/orion-nebula/Full-Res-For-Print.tif`. Git ignores `workspace/` and image files under `examples/`, so sources can't be committed by accident.
 
 ## Orion Nebula (`orion-nebula/`)
 

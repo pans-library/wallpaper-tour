@@ -179,7 +179,9 @@ The server itself never does heavy pixel work. Tiling and export run as jobs: th
 The job runner starts each tile or export job as a child process running the same code as the `tile` and `export` commands. It streams the job's progress to the browser over server-sent events. One job runs at a time, and each process exits when finished, freeing its memory.
 
 1. The user opens the app.
-2. On first run, the user picks a workspace folder once (Docker uses the mounted folder). After that, the app opens on the Library, which lists the source images inside the workspace. A browser can't pass a file path to the server, and uploading a multi-GB file to your own machine would be wasteful.
+2. The server works in one workspace folder, set with the `WORKSPACE` environment variable when it starts (`WORKSPACE=~/Pictures/tours npm start`). Without it, the workspace is `workspace/` in the checkout, which git ignores. Nothing is stored between runs (decided 2026-12-14). The app opens on the Library, which lists the source images inside the workspace. A browser can't pass a file path to the server, and uploading a multi-GB file to your own machine would be wasteful.
+
+   The server creates four fixed subfolders: `sources/` (the Library lists images at any depth here, so `source.path` reads like `sources/orion-nebula/Full-Res-For-Print.tif`), `tiles/` (one cache per source, see below), `tours/<name>/tour.json` and `exports/<name>/`.
 3. The user picks an image.
 4. If the image has no tile cache, the job runner starts a tile job. Every image takes this path, whatever its size.
 5. The app shows a progress bar and an estimated time remaining. The tile job screen stays light so the machine's CPU and memory go to the job: a static page with no image preview or animation, and progress updates throttled to about once a second.

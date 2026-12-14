@@ -6,9 +6,9 @@ playwright-report/
 .env*
 .DS_Store
 # local workspace data: sources, tile caches and exports never go in git
-workspace/
-tiles/
-exports/
+/workspace/
+/tiles/
+/exports/
 # source images kept next to example tours for local testing; NASA images are linked, never committed
 examples/**/*.tif
 examples/**/*.tiff
