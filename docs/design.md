@@ -402,7 +402,7 @@ The docs and scripts are part of the product: they're how the extra tiling step,
 | `doctor` command | Re-checks the environment at any time: versions, Docker memory limit, cache health, stale or half-written caches, and disk usage. |
 | Runbook: building the HEIC | The step on the Mac: installing wallpapper, the exact command flags, checking the result, and setting it as the wallpaper. |
 | Runbook: tile caches | Building, listing, pruning and rebuilding caches. Reclaiming disk space in Docker Desktop. |
-| Runbook: releases | Cutting a version, building the sample HEIC and attaching it, regenerating `THIRD_PARTY_NOTICES`. |
+| Runbook: releases | Cutting a version, building the sample HEIC and attaching it, regenerating `THIRD_PARTY_NOTICES`. Written: [docs/runbooks/releases.md](runbooks/releases.md), with `npm run release` doing the checks and the tag. |
 
 CI runs the quickstart's commands against a small test image, so a change that breaks the docs fails the build.
 

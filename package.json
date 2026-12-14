@@ -24,7 +24,8 @@
     "licenses": "node scripts/licenses.ts",
     "tile": "node src/jobs/tile-cli.ts",
     "doctor": "node src/jobs/doctor-cli.ts",
-    "setup": "scripts/setup"
+    "setup": "scripts/setup",
+    "release": "node scripts/release.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
