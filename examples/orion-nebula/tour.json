@@ -19,7 +19,7 @@
   "frames": [
     {
       "id": "f01",
-      "label": "Northern wisp",
+      "label": "frame_1",
       "rect": {
         "x": 4339,
         "y": 9130,
@@ -30,7 +30,7 @@
     },
     {
       "id": "f02",
-      "label": "Blue cavity",
+      "label": "frame_2",
       "rect": {
         "x": 32680,
         "y": 8534,
@@ -41,7 +41,7 @@
     },
     {
       "id": "f03",
-      "label": "Dust lane",
+      "label": "frame_3",
       "rect": {
         "x": 30076,
         "y": 14191,
@@ -52,7 +52,7 @@
     },
     {
       "id": "f04",
-      "label": "Dark ridge above the core",
+      "label": "frame_4",
       "rect": {
         "x": 26030,
         "y": 22670,
@@ -63,7 +63,7 @@
     },
     {
       "id": "f05",
-      "label": "Trapezium cluster",
+      "label": "frame_5",
       "rect": {
         "x": 25735,
         "y": 26362,
@@ -75,7 +75,7 @@
     },
     {
       "id": "f06",
-      "label": "Southern bowl",
+      "label": "frame_6",
       "rect": {
         "x": 23424,
         "y": 32448,
@@ -86,7 +86,7 @@
     },
     {
       "id": "f07",
-      "label": "Bright star",
+      "label": "frame_7",
       "rect": {
         "x": 15702,
         "y": 40950,
@@ -97,7 +97,7 @@
     },
     {
       "id": "f08",
-      "label": "Red clump",
+      "label": "frame_8",
       "rect": {
         "x": 3416,
         "y": 50580,

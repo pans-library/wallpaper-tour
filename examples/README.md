@@ -6,7 +6,7 @@ Until the workspace folder exists (M1), keep downloaded sources in the example's
 
 ## Orion Nebula (`orion-nebula/`)
 
-Eight 5K frames (5120 × 2880) across the Nancy Grace Roman Space Telescope's Orion Nebula mosaic, from the dust north of the nebula, through the Trapezium cluster (the primary frame), to the southern edge. Every frame is at scale 1.1 or above, so nothing is enlarged.
+Eight 5K frames (5120 × 2880) spread across the Nancy Grace Roman Space Telescope's Orion Nebula mosaic, from north to south; `frame_5`, on the bright core, is the primary frame. Labels are placeholders (`frame_1` to `frame_8`), not feature names. Every frame is at scale 1.1 or above, so nothing is enlarged.
 
 - Source: [science.nasa.gov/asset/roman/orion-nebula](https://science.nasa.gov/asset/roman/orion-nebula/), released December 7, 2026.
 - Credit: Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)
