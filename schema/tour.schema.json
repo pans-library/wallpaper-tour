@@ -50,17 +50,9 @@
       "const": "time"
     },
     "frames": {
-      "description": "Tour order. Exactly one frame is primary.",
+      "description": "Tour order. Export needs at least one frame and exactly one primary frame. Those are checked in src/shared/tour/rules.ts rather than here, so a tour still being built (no frames yet, or its primary frame just removed) can be saved.",
       "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "#/$defs/frame" },
-      "contains": {
-        "type": "object",
-        "required": ["isPrimary"],
-        "properties": { "isPrimary": { "const": true } }
-      },
-      "minContains": 1,
-      "maxContains": 1
+      "items": { "$ref": "#/$defs/frame" }
     }
   },
   "$defs": {

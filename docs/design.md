@@ -90,6 +90,7 @@ Rules:
 - `rect.h` should equal `rect.w × output.height / output.width`. The UI keeps new frames to it. A frame more than 1 px off gets a warning, not a block: changing the output size can put every frame off-ratio at once, and stills exports don't mind. In a dynamic wallpaper an off-ratio frame may be stretched to fit.
 - The order of `frames` is the tour order. Frame ids never change once created, so reordering doesn't change file names.
 - Exactly one frame has `isPrimary: true`. It's the still macOS shows before the schedule takes over.
+- A tour can be saved while it's being built: with no frames yet, or with its primary frame just removed. Those two rules are checked in `rules.ts` rather than the schema, and they block export, not saving (decided 2026-12-14).
 - Scale = `rect.w / output.width` source pixels per output pixel. Below 1.0, the crop is being enlarged, so the UI warns.
 - `source.sha256` is optional. Example tours include it so users can verify they have the exact source. Other tours match their source by pixel size and file size (`source.fileSize`, in bytes).
 - A frame's `rect` lies inside the source image. Frame ids are file-name safe (letters, digits, `-` and `_`), since each frame exports as `<id>.png`.
@@ -262,6 +263,8 @@ The workflow goes in a straight line: import, set the output size, place frames,
 5. **Order and time.** A filmstrip along the bottom shows each frame as a thumbnail, in tour order. The user drags to reorder, renames, marks the primary frame and deletes frames. Times are filled in evenly by default and can be edited, with a warning when two frames share an hour.
 6. **Preview.** A slideshow plays the tour with crossfades, so the user can see the transitions before building the HEIC.
 7. **Save and open.** `tour.json` saves to disk automatically. The editor's current state (selected frame, viewer position, unsaved edits) is also kept in localStorage, so a page refresh never loses work. Users can open or import any tour.json file directly, and recent projects are listed on start.
+
+   Each tour lives at `tours/<name>/tour.json`, where the folder name comes from the tour's name when it's created and doesn't change on rename. Every save is checked against the schema, and a file that fails it is never written. Each save also names the version of the file it was edited from. If the file has changed since, for example because another tab saved it, the save is refused and the current file comes back so the user can choose (decided 2026-12-14). Saves replace the file in one step, so a crash never leaves half a file.
 8. **Export.** The server crops each frame from the original at full quality, resizes it to the output size and writes the PNGs (with the estimated total size shown before export starts) and `wallpapper.json`. Progress is shown per frame.
 
 ### Editor layout
