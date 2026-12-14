@@ -1,0 +1,55 @@
+{
+  "name": "wallpaper-tour",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turn extremely large images into frames for macOS dynamic (HEIC) wallpapers",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server/index.ts",
+    "dev": "node --watch src/server/index.ts & vite",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "strings": "node scripts/strings-review.ts",
+    "strings:check": "node scripts/strings-review.ts --check",
+    "notices": "node scripts/notices.ts",
+    "notices:check": "node scripts/notices.ts --check",
+    "licenses": "license-checker-rseidelsohn --excludePrivatePackages --onlyAllow \"MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;BlueOak-1.0.0;CC0-1.0;CC-BY-3.0;CC-BY-4.0;MIT AND CC-BY-3.0;MPL-2.0;LGPL-3.0-or-later;Unlicense;Python-2.0\""
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fastify": "^5.12.9",
+    "i18next": "^27.2.12",
+    "i18next-icu": "^2.7.1",
+    "intl-messageformat": "^12.2.1",
+    "openseadragon": "^6.1.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/openseadragon": "^5.0.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-i18next": "^6.1.5",
+    "globals": "^17.15.0",
+    "license-checker-rseidelsohn": "^5.0.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

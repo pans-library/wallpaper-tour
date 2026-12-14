@@ -1,0 +1,22 @@
+name: Feature
+description: A user-facing capability
+labels: [type:feature]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What the user can do when this is done.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+    validations:
+      required: true
+  - type: input
+    id: design
+    attributes:
+      label: Design reference
+      description: Section of docs/design.md or canvas screen.

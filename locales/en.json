@@ -1,0 +1,9 @@
+{
+  "app": {
+    "title": "Wallpaper Tour",
+    "tagline": "Turn one huge image into a macOS dynamic wallpaper."
+  },
+  "credits": {
+    "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
+  }
+}

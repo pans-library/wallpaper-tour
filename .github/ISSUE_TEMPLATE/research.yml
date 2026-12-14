@@ -1,0 +1,17 @@
+name: Research
+description: A spike or experiment
+labels: [type:research]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: How to find out
+  - type: markdown
+    attributes:
+      value: Findings go in `docs/research/<topic>.md`, and `docs/design.md` is updated.

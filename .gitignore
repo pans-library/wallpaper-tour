@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.env*
+.DS_Store
+# local workspace data: sources, tile caches and exports never go in git
+workspace/
+tiles/
+exports/

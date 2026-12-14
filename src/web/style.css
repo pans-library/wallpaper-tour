@@ -1,0 +1,16 @@
+/* Placeholder until the design system pass lands tokens (Design wrap-up milestone). */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --text: #e6e8ee;
+  --accent: #6ea8fe;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+main {
+  padding: 48px;
+}
