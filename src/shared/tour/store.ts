@@ -19,29 +19,12 @@ import { readPixelSize, sourceDifferences, type CacheCheckReason } from '../tile
 import { resolveInWorkspace, type Workspace } from '../workspace.ts';
 import { validateTour } from './rules.ts';
 import { schemaIssues } from './schema.ts';
+import { isSlug, slugify } from './slug.ts';
 import type { Tour, TourIssue } from './types.ts';
 
+export { isSlug, slugify } from './slug.ts';
+
 export const TOUR_FILE = 'tour.json';
-
-/** Folder names under `tours/`: lowercase letters, digits and `-`. */
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-
-export function isSlug(value: string): boolean {
-  return SLUG.test(value);
-}
-
-/** A folder name from a tour name: "Orion Nebula tour" → "orion-nebula-tour". */
-export function slugify(name: string): string {
-  const slug = name
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64)
-    .replace(/-+$/, '');
-  return slug || 'tour';
-}
 
 /** The version of a file's contents. */
 export function versionOf(text: string): string {
