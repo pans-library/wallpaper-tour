@@ -1,0 +1,23 @@
+[
+  {
+    "fileName": "f03.png",
+    "isPrimary": false,
+    "isForLight": false,
+    "isForDark": false,
+    "time": "21:45:00"
+  },
+  {
+    "fileName": "f01.png",
+    "isPrimary": true,
+    "isForLight": false,
+    "isForDark": false,
+    "time": "08:00:00"
+  },
+  {
+    "fileName": "f02.png",
+    "isPrimary": false,
+    "isForLight": false,
+    "isForDark": false,
+    "time": "08:30:00"
+  }
+]

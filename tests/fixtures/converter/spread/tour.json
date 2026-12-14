@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "No times set: spread from 00:00",
+  "source": { "path": "sources/test.tif", "width": 20000, "height": 12000 },
+  "output": { "width": 2560, "height": 1600, "format": "png" },
+  "mode": "time",
+  "frames": [
+    { "id": "f01", "rect": { "x": 0, "y": 0, "w": 3200, "h": 2000 } },
+    { "id": "f02", "rect": { "x": 3200, "y": 0, "w": 3200, "h": 2000 }, "isPrimary": true },
+    { "id": "f03", "rect": { "x": 6400, "y": 0, "w": 3200, "h": 2000 } },
+    { "id": "f04", "rect": { "x": 9600, "y": 0, "w": 3200, "h": 2000 } }
+  ]
+}
