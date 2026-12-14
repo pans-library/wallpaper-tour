@@ -274,6 +274,16 @@ The workflow goes in a straight line: import, set the output size, place frames,
    Each tour lives at `tours/<name>/tour.json`, where the folder name comes from the tour's name when it's created and doesn't change on rename. Every save is checked against the schema, and a file that fails it is never written. Each save also names the version of the file it was edited from. If the file has changed since, for example because another tab saved it, the save is refused and the current file comes back so the user can choose (decided 2026-12-14). Saves replace the file in one step, so a crash never leaves half a file.
 8. **Export.** The server crops each frame from the original at full quality, resizes it to the output size and writes the PNGs (with the estimated total size shown before export starts) and `wallpapper.json`. Progress is shown per frame.
 
+### Web app
+
+Decided 2026-12-14, when M2 started:
+
+- **Plain TypeScript and the DOM, no UI framework.** Each screen is a function that draws into the page and is torn down through an `AbortSignal` when the user leaves it. This adds no dependency and suits OpenSeadragon's imperative API. Elements are built with a small helper (`h.div(…)`) whose tag is a property name, so the lint rule against hard-coded text still checks every text child.
+- **Hash routing** (`#/`, `#/tile/<source>`, `#/tours/<name>`, `…/review`, `…/export`). The server only serves `index.html`, and every screen survives a reload.
+- **No workspace chooser.** The workspace is set only by `WORKSPACE` (see Job runner and the user workflow), so screen 1 of the canvas becomes the Library's first-run state. When `sources/` is empty, the Library says where the workspace is, what goes in `sources/` and how to start with a different folder.
+- **Provisional tokens.** Colours, type and spacing come from the canvas as CSS variables in `src/web/tokens.css`, with system fonts rather than a web font request. The frame palette grows from the canvas's three colours to eight, leaving a gap around the accent blue and the warning amber. The design system pass reviews and adjusts them.
+- **New tour.** "New tour" in the Library, or the editor opening after a tile job, creates the tour straight away, named after the source with 5K output. The name and size can be changed in the editor. The tour's folder name comes from that first name.
+
 ### Editor layout
 
 The editor is for taking high-quality frames. Timing waits until export, and a user can stop at stills without ever making a HEIC. The image fills the whole screen, edge to edge, and every control is a small, solid, fixed element with a minimal border: the floating islands of mock 4A, with 4B's out-of-the-way placement and 4C's title and tool bar. Panels can't be hidden. The canvas's "Editor alternates" page holds the three mocks this direction comes from.
@@ -410,7 +420,7 @@ CI runs the quickstart's commands against a small test image, so a change that b
 
 ### Testing
 
-- **Playwright end-to-end tests in CI:** walk the main flow (choose workspace, open a small test image, tile, add frames, review, export stills) against the real server with a small fixture image.
+- **Playwright end-to-end tests in CI:** walk the main flow against the real server. Each test starts the app on its own temporary workspace (there's no in-app choice: the workspace comes from `WORKSPACE`), adds a small generated test image to `sources/`, then opens it, tiles it, adds frames, reviews and exports stills.
 - **Viewport matrix:** run the flow and take screenshots at 1024 × 640, 1280 × 800, 1440 × 900, 1920 × 1080 and 2560 × 1440. Bars must wrap, not squeeze, and nothing may overflow. Screenshot diffs flag layout changes in pull requests.
 - **Behaviour checks:** output mode toggle (stills is the default), frame reordering, warnings that can be dismissed, tile and export job progress (using a fake job runner for speed), and the credit and AI disclosure present on their screens.
 - **Exploratory review:** a Claude in Chrome pass on a running build, resizing the window and clicking through, to catch what scripted tests miss.

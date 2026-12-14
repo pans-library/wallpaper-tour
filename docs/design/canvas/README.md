@@ -4,7 +4,7 @@ A snapshot of the six Workflow screens from the design canvas, ["Wallpaper creat
 
 | # | Screen | File |
 | --- | --- | --- |
-| 1 | First run: choose a workspace | [`Main.dc.html`](Main.dc.html) |
+| 1 | First run: choose a workspace (superseded: the app has no chooser, and this is the Library's first-run state; see design.md, "Web app") | [`Main.dc.html`](Main.dc.html) |
 | 2 | Library: page with a sources table (2B) | [`LibraryPage.dc.html`](LibraryPage.dc.html) |
 | 3 | Tile job running: page with a side panel (3A) | [`TileSplit2.dc.html`](TileSplit2.dc.html) |
 | 4 | Tour editor (v2) | [`EditorV2.dc.html`](EditorV2.dc.html) |

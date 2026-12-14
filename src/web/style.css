@@ -1,16 +1,114 @@
-/* Placeholder until the design system pass lands tokens (Design wrap-up milestone). */
-:root {
-  color-scheme: dark;
-  --bg: #0b0d12;
-  --text: #e6e8ee;
-  --accent: #6ea8fe;
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
+
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, sans-serif;
+  font: var(--text-md) / 1.5 var(--font);
 }
-main {
-  padding: 48px;
+
+#app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Top bar shared by the page screens (Library, tile job, review). Wraps rather than squeezes. */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+  background: var(--panel);
+}
+.topbar-name {
+  font-weight: 600;
+}
+.topbar-detail {
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.back {
+  text-decoration: none;
+}
+.back::before {
+  content: '←';
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+.page h1 {
+  font-size: var(--text-xl);
+}
+.lead {
+  color: var(--text-muted);
+  max-width: 60ch;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+.button-quiet {
+  background: transparent;
+  color: var(--accent);
+  border: var(--border);
+}
+.button-quiet:hover {
+  background: var(--panel-hover);
+  color: var(--accent-hover);
 }
