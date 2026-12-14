@@ -9,23 +9,23 @@ It stays an artifact while design work continues; decisions are recorded in [des
 
 **Workflow** (the current flow)
 
-| #   | Screen                        | Status        |
-| --- | ----------------------------- | ------------- |
-| 1   | First run: choose a workspace | Settled       |
-| 2   | Library                       | Pick 2A or 2B |
-| 3   | Tile job running              | Pick 3A or 3B |
-| 4   | Tour editor (v2)              | Settled       |
-| 5   | Review frames                 | Settled       |
-| 6   | Export                        | Pick 6A or 6B |
+| #   | Screen                                                                 | Artboard                |
+| --- | ---------------------------------------------------------------------- | ----------------------- |
+| 1   | First run: choose a workspace                                          | `Main.dc.html`          |
+| 2   | Library: page with a sources table (2B)                                | `LibraryPage.dc.html`   |
+| 3   | Tile job running: page with a side panel (3A)                          | `TileSplit2.dc.html`    |
+| 4   | Tour editor (v2)                                                       | `EditorV2.dc.html`      |
+| 5   | Review frames                                                          | `Review.dc.html`        |
+| 6   | Export: dialog over review (6B), with ready, exporting and done states | `ExportOverlay.dc.html` |
 
-**Refresh options** — the open picks:
+**Archive**: earlier alternates (sidebar editor, 4A islands, 4B HUD, 4C tool dock, 3A carousel, 3B side panel, frame-click popover vs metadata label), the first-style Library, Tile job and Export screens, and the refresh alternates not picked (2A, 3B, 6A).
 
-- 2A Library: islands on dark · 2B Library: page in v2 colours
-- 3A Tile job: side panel, restyled · 3B Tile job: islands
-- 6A Export: its own page · 6B Export: overlay on review
+## Decisions
 
-**Archive** — earlier alternates (sidebar editor, 4A islands, 4B HUD, 4C tool dock, 3A carousel, 3B side panel, frame-click popover vs metadata label).
+Picked on 2026-12-14:
 
-## Settled
+- **Library 2B.** A table shows pixel size, file size and tile-cache status side by side, which is what matters with multi-GB sources. 2A's cards relied on image previews, which are parked.
+- **Tile job 3A.** It keeps the app's own machine use low while tiling runs: a static page with no image preview, so CPU and memory go to the job. The islands layout (3B) also waited on the smallest zoom levels, which libvips writes last.
+- **Export 6B.** A dialog over review instead of another page. Review stays visible and can't be edited while the export job reads `tour.json`.
 
-Full-bleed v2 editor with solid islands, tool bar, minimap top right, filmstrip with Present and Review; option B metadata label on frame click; review storyboard with Stills only as default; dark theme, `#6EA8FE` accent kept apart from the frame palette. Mocks are drawn at 1280 × 800; target range 1024 × 640 to 4K.
+Also settled: full-bleed v2 editor with solid islands, tool bar, minimap top right, filmstrip with Present and Review; option B metadata label on frame click; review storyboard with Stills only as default; dark theme, `#6EA8FE` accent kept apart from the frame palette. Mocks are drawn at 1280 × 800; target range 1024 × 640 to 4K.
