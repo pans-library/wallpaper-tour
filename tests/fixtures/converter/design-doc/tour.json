@@ -13,7 +13,7 @@
   "frames": [
     {
       "id": "f01",
-      "label": "Trapezium cluster",
+      "label": "frame_1",
       "rect": { "x": 12000, "y": 8000, "w": 6400, "h": 3600 },
       "time": "06:00:00",
       "isPrimary": true

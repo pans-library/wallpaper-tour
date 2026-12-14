@@ -8,7 +8,7 @@
     { "id": "f03", "rect": { "x": 0, "y": 0, "w": 6400, "h": 3600 }, "time": "21:45:00" },
     {
       "id": "f01",
-      "label": "Backfilled from the spread: 08:00",
+      "label": "frame_2",
       "rect": { "x": 6400, "y": 0, "w": 6400, "h": 3601 },
       "isPrimary": true
     },
