@@ -12,3 +12,9 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `app.tagline` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 14df5194 |
 | `app.title` | app | Reviewed | blackpan2 | #79 | 1c6a0ee | 8c2a65e0 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
+| `tour.issue.aspect` | tour ⚑ | Awaiting merge | blackpan2 | #87 |  | 13b15988 |
+| `tour.issue.duplicateId` | tour | Awaiting merge | blackpan2 | #87 |  | 92aec6ce |
+| `tour.issue.enlarged` | tour ⚑ | Awaiting merge | blackpan2 | #87 |  | 1064e6af |
+| `tour.issue.outsideSource` | tour | Awaiting merge | blackpan2 | #87 |  | cd4a558a |
+| `tour.issue.primaryCount` | tour | Awaiting merge | blackpan2 | #87 |  | bf7b069a |
+| `tour.issue.schema` | tour | Awaiting merge | blackpan2 | #87 |  | 59602284 |
