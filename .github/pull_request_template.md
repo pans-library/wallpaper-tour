@@ -4,7 +4,12 @@ Closes #
 
 ## Screenshots
 
-<!-- UI changes: drag screenshots in here (the viewport matrix sizes help, e.g. 1280 × 800 and 1024 × 640). Delete this section when nothing visible changed. -->
+<!-- UI changes only; delete this section when nothing visible changed. One row per screen or state.
+Drag each image into its cell, then shorten it to a link: [screenshot](https://github.com/user-attachments/assets/…) -->
+
+| Screen | 1280 × 800 | 1024 × 640 |
+| --- | --- | --- |
+|  | [screenshot]() | [screenshot]() |
 
 ## How it was tested
 
