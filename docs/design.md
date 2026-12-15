@@ -177,7 +177,7 @@ flowchart LR
 
 The browser draws the UI and only ever loads tiles. The server does all the pixel work with sharp (libvips), which streams the huge file instead of loading it into memory.
 
-The server itself never does heavy pixel work. Tiling and export run as jobs: the server's job runner starts each one as a child process, which uses sharp, reports progress and exits when done. The tile job writes the pyramid to disk once: a `.dzi` description file plus a folder of JPEG tiles, one subfolder per zoom level. From then on the server serves those as plain static files (via `@fastify/static`), and OpenSeadragon requests each tile by URL as the user pans and zooms. The export job crops full-quality frames from the original.
+The server itself never does heavy pixel work. Tiling and export run as jobs: the server's job runner starts each one as a child process, which uses sharp, reports progress and exits when done. The tile job writes the pyramid to disk once: a `.dzi` description file plus a folder of JPEG tiles, one subfolder per zoom level. From then on the server serves those as plain files with an ETag, and OpenSeadragon requests each tile by URL as the user pans and zooms. A rebuild swaps the new cache in with two renames, the old folder aside and the new one in; the tile route opens each file before sending it and, between the renames, takes it from the folder moved aside, so a viewer open during a rebuild never gets a missing tile. The export job crops full-quality frames from the original.
 
 ### Job runner and the user workflow
 

@@ -8,16 +8,17 @@
  * (src/jobs/tile-cli.ts) both call `buildTileCache`, so the app and the command build caches
  * the same way.
  */
-import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import {
+  asideDir,
   cacheDir,
   cacheName,
   DZI_FILE,
   MANIFEST_FILE,
   TILES_FOLDER,
+  tempCacheDir,
 } from '../shared/tiles/cache.ts';
 import { TILE_SETTINGS, type TileManifest, type TileSettings } from '../shared/tiles/manifest.ts';
 import { currentTileVersions } from '../shared/tiles/check.ts';
@@ -108,7 +109,7 @@ export async function buildTileCache(options: TileJobOptions): Promise<TileJobRe
   const total = tileCount(width, height, settings.size);
   const name = cacheName(sourcePath, width, height);
   const finalDir = cacheDir(ws, sourcePath, width, height);
-  const tmpDir = join(ws.tiles, `.tmp-${name}-${randomBytes(4).toString('hex')}`);
+  const tmpDir = tempCacheDir(ws, name);
   await mkdir(tmpDir, { recursive: true });
   onTempDir?.(tmpDir);
 
@@ -157,8 +158,9 @@ export async function buildTileCache(options: TileJobOptions): Promise<TileJobRe
     };
     await writeFile(join(tmpDir, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
 
-    // Swap into place. An old cache is moved aside first and removed after.
-    const oldDir = `${tmpDir}-old`;
+    // Swap into place. An old cache is moved aside first and removed after. Between the two
+    // renames there is no cache at `finalDir`: the tile route serves the one moved aside then.
+    const oldDir = asideDir(tmpDir);
     const hadOld = await rename(finalDir, oldDir).then(
       () => true,
       () => false,

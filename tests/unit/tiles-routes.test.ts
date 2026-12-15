@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -70,6 +70,46 @@ describe('tile serving', () => {
       // 404, or 403 from @fastify/static for a bare folder: either way nothing is served or listed.
       expect([403, 404], url).toContain((await get(url)).statusCode);
     }
+  });
+
+  it('serves the cache a rebuild has just moved aside, until the new one is in place', async () => {
+    // The swap's first rename: the live folder goes aside, under the rebuild's temporary name.
+    const live = join(ws.tiles, 'source-600x400');
+    const aside = join(ws.tiles, '.tmp-source-600x400-0123abcd-old');
+    const url = '/tiles/source-600x400/image_files/10/1_0.jpeg';
+    const before = (await get(url)).rawPayload;
+    await rename(live, aside);
+    try {
+      const tile = await get(url);
+      expect(tile.statusCode).toBe(200);
+      expect(tile.rawPayload.equals(before)).toBe(true);
+      expect((await get('/tiles/source-600x400/image.dzi')).statusCode).toBe(200);
+      expect((await get('/tiles/source-600x400/image_files/10/9_9.jpeg')).statusCode).toBe(404);
+      // Never by its own name.
+      expect((await get('/tiles/.tmp-source-600x400-0123abcd-old/image.dzi')).statusCode).toBe(404);
+    } finally {
+      await rename(aside, live);
+    }
+  });
+
+  it('answers every tile request while the cache is rebuilt and swapped', async () => {
+    const urls = ['image.dzi', 'image_files/10/0_0.jpeg', 'image_files/10/1_0.jpeg'].map(
+      (f) => `/tiles/source-600x400/${f}`,
+    );
+    const statuses = new Map<number, number>();
+    let building = true;
+    const requests = async () => {
+      for (let i = 0; building; i++) {
+        const { statusCode } = await get(urls[i % urls.length]!);
+        statuses.set(statusCode, (statuses.get(statusCode) ?? 0) + 1);
+      }
+    };
+    const build = buildTileCache({ workspace: ws, sourcePath: 'sources/source.tif' }).finally(
+      () => (building = false),
+    );
+    // Several at once, so some are always in flight when the folders are renamed.
+    await Promise.all([build, ...Array.from({ length: 8 }, requests)]);
+    expect([...statuses.keys()]).toEqual([200]);
   });
 
   it('lists caches with their state and where to load them', async () => {
