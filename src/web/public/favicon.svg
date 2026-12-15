@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- From src/web/tokens.css: --bg behind, --accent for the frame and the ridge in it. -->
+  <!-- Colours from src/web/tokens.css: the page background behind, the accent for the frame. -->
   <rect width="64" height="64" rx="14" fill="#0a0d12"/>
   <rect x="12" y="16" width="40" height="32" rx="4" fill="none" stroke="#6ea8fe" stroke-width="4"/>
   <path d="M16 44 L28 30 L35 37 L40 32 L48 44 Z" fill="#6ea8fe"/>

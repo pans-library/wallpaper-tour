@@ -80,5 +80,13 @@ test('the tab icon is an SVG, and /favicon.ico answers with it', async ({ page }
     expect(res.headers()['content-type'], url).toContain('image/svg+xml');
     expect(await res.text(), url).toContain('<svg');
   }
+  // The browser can draw it: a malformed SVG still answers 200 but decodes to nothing.
+  const drawn = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode().catch(() => {});
+    return img.naturalWidth > 0;
+  }, href);
+  expect(drawn, 'icon decodes').toBe(true);
   expect(missing, 'requests that 404').toEqual([]);
 });
