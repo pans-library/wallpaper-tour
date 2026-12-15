@@ -28,10 +28,17 @@ describe('library', () => {
     await writeFile(join(ws.sources, 'broken.jpg'), 'not an image');
     await writeFile(join(ws.sources, 'notes.txt'), 'ignored');
     await solid(5, 5).png().toFile(join(ws.sources, '.hidden.png'));
-    // Linked in from elsewhere: a file, and a folder that also links back to itself
+    // Linked in from elsewhere: a file is listed. Folders are not followed: one outside the
+    // workspace, one that links back into sources/ (a loop), and a link to a missing file.
     await solid(8, 8).jpeg().toFile(join(dir, 'outside.jpg'));
     await symlink(join(dir, 'outside.jpg'), join(ws.sources, 'linked.jpg'));
+    await mkdir(join(dir, 'elsewhere'));
+    await solid(6, 6)
+      .png()
+      .toFile(join(dir, 'elsewhere', 'frame_1.png'));
+    await symlink(join(dir, 'elsewhere'), join(ws.sources, 'linked-folder'));
     await symlink(join(ws.sources, 'nested'), join(ws.sources, 'nested', 'loop'));
+    await symlink(join(dir, 'missing.png'), join(ws.sources, 'dangling.png'));
     // A finished cache for b.tif
     await buildTileCache({ workspace: ws, sourcePath: 'sources/nested/deeper/b.tif' });
   });

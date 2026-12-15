@@ -55,7 +55,7 @@
       "workspace": "Workspace",
       "sources": "Put images in",
       "sourcesFolder": "{workspace}/sources",
-      "formats": "TIFF, PNG, JPEG and WebP files work, in any subfolder. Large files can be linked in rather than copied.",
+      "formats": "TIFF, PNG, JPEG and WebP files work, in any subfolder. A large image can be a link to a file elsewhere rather than a copy; links to folders aren't followed.",
       "otherFolder": "To use another folder, stop the app and start it again with WORKSPACE=<folder> npm start."
     },
     "tours": {
