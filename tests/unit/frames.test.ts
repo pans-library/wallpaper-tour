@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   centreOf,
+  frameAt,
   maxWidth,
   nextFrameId,
   rectAround,
@@ -95,5 +96,27 @@ describe('frame geometry', () => {
     expect(nextFrameId([])).toBe('f01');
     expect(nextFrameId([{ id: 'f01' }, { id: 'f07' }, { id: 'custom' }])).toBe('f08');
     expect(nextFrameId([{ id: 'f99' }])).toBe('f100');
+  });
+});
+
+describe('frameAt', () => {
+  const frames = [
+    { id: 'f01', rect: { x: 0, y: 0, w: 100, h: 50 } },
+    { id: 'f02', rect: { x: 80, y: 40, w: 100, h: 50 } },
+  ];
+
+  it('finds the frame under a point, edges included', () => {
+    expect(frameAt(frames, { x: 10, y: 10 })?.id).toBe('f01');
+    expect(frameAt(frames, { x: 100, y: 0 })?.id).toBe('f01');
+    expect(frameAt(frames, { x: 180, y: 90 })?.id).toBe('f02');
+  });
+
+  it('picks the later frame where two overlap, since it is drawn on top', () => {
+    expect(frameAt(frames, { x: 90, y: 45 })?.id).toBe('f02');
+  });
+
+  it('finds nothing outside every frame', () => {
+    expect(frameAt(frames, { x: 150, y: 10 })).toBeUndefined();
+    expect(frameAt([], { x: 0, y: 0 })).toBeUndefined();
   });
 });

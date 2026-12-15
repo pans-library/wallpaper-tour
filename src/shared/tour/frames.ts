@@ -87,3 +87,25 @@ export function nextFrameId(frames: readonly Pick<Frame, 'id'>[]): string {
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
+
+/**
+ * The frame under `point` (source pixels), or undefined. Later frames are drawn on top, so
+ * where frames overlap the last one in the list wins.
+ */
+export function frameAt<F extends Pick<Frame, 'rect'>>(
+  frames: readonly F[],
+  point: Point,
+): F | undefined {
+  for (let i = frames.length - 1; i >= 0; i--) {
+    const { rect } = frames[i]!;
+    if (
+      point.x >= rect.x &&
+      point.x <= rect.x + rect.w &&
+      point.y >= rect.y &&
+      point.y <= rect.y + rect.h
+    ) {
+      return frames[i];
+    }
+  }
+  return undefined;
+}

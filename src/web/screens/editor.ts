@@ -7,6 +7,8 @@ import { api, ApiError, type LibrarySource, type LoadedTour } from '../api.ts';
 import type { I18n, ScreenContext, Screens } from '../app.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
+import { ADD_FRAME, FrameTool, PAN, type Tool } from '../editor/frame-tool.ts';
+import { FramesLayer } from '../editor/frames-layer.ts';
 import { icon } from '../editor/icons.ts';
 import { TourSession } from '../editor/session.ts';
 import { titleIsland } from '../editor/title.ts';
@@ -19,6 +21,7 @@ type Ctx = ScreenContext<{ screen: 'editor'; slug: string }>;
 export interface EditorHandle {
   viewer: Viewer;
   session: TourSession;
+  frames: FrameTool;
 }
 
 declare global {
@@ -78,26 +81,31 @@ export const editor: Screens['editor'] = async (ctx) => {
     role: 'img',
     'aria-label': i18n.t('editor.minimap'),
   });
+  const tools = h.nav({ class: 'island tools', 'aria-label': i18n.t('editor.tools.label') });
   root.append(
     h.div(
       { class: 'editor' },
       stage,
       titleIsland(i18n, session, signal),
       conflictBanner(ctx, session),
-      toolBar(i18n),
+      tools,
       minimap,
       filmstrip(ctx),
     ),
   );
 
   const viewer = createViewer(stage, minimap, cache.dzi);
-  window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session } };
+  const frames = new FrameTool(viewer, session, new FramesLayer(viewer, stage, minimap), stage);
+  toolBar(i18n, tools, frames);
+  shortcuts(frames, signal);
+  window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session, frames } };
   // Unsaved changes go out when the user leaves the editor or the page.
   addEventListener('pagehide', () => void session.flush(), { signal });
   signal.addEventListener(
     'abort',
     () => {
       void session.flush();
+      frames.destroy();
       viewer.destroy();
       if (window.wallpaperTour?.editor?.viewer === viewer) delete window.wallpaperTour.editor;
     },
@@ -105,19 +113,76 @@ export const editor: Screens['editor'] = async (ctx) => {
   );
 };
 
-function toolBar(i18n: I18n): HTMLElement {
-  return h.nav(
-    { class: 'island tools', 'aria-label': i18n.t('editor.tools.label') },
+/** Pan and Add Frame, one of them on at a time; then edge panning, on or off. */
+function toolBar(i18n: I18n, bar: HTMLElement, frames: FrameTool) {
+  const toolButton = (tool: Tool, glyph: SVGSVGElement, label: string, hint: string) =>
     h.button(
       {
         class: 'tool',
         type: 'button',
-        'aria-pressed': 'true',
-        'aria-label': i18n.t('editor.tools.pan'),
-        title: i18n.t('editor.tools.panHint'),
+        'aria-label': label,
+        title: hint,
+        on: { click: () => frames.setTool(tool) },
       },
-      icon('pan'),
-    ),
+      glyph,
+    );
+  const pan = toolButton(
+    PAN,
+    icon('pan'),
+    i18n.t('editor.tools.pan'),
+    i18n.t('editor.tools.panHint'),
+  );
+  const add = toolButton(
+    ADD_FRAME,
+    icon('addFrame'),
+    i18n.t('editor.tools.addFrame'),
+    i18n.t('editor.tools.addFrameHint'),
+  );
+  const edge = h.button(
+    {
+      class: 'tool',
+      type: 'button',
+      'aria-label': i18n.t('editor.tools.edgePan'),
+      title: i18n.t('editor.tools.edgePanHint'),
+      on: { click: () => frames.setEdgePan(!frames.edgePan) },
+    },
+    icon('edgePan'),
+  );
+  bar.replaceChildren(pan, add, h.span({ class: 'tools-rule', 'aria-hidden': 'true' }), edge);
+  const sync = () => {
+    pan.setAttribute('aria-pressed', String(frames.tool === PAN));
+    add.setAttribute('aria-pressed', String(frames.tool === ADD_FRAME));
+    edge.setAttribute('aria-pressed', String(frames.edgePan));
+  };
+  frames.onChange(sync);
+  sync();
+}
+
+/** V pan, F add frame, [ and ] previous and next frame, Esc stops drawing or deselects. */
+function shortcuts(frames: FrameTool, signal: AbortSignal) {
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'v') frames.setTool(PAN);
+      else if (key === 'f') frames.setTool(ADD_FRAME);
+      else if (key === '[') frames.step(-1);
+      else if (key === ']') frames.step(1);
+      else if (key === 'escape') {
+        if (!frames.cancel()) frames.select(null);
+      } else return;
+      e.preventDefault();
+    },
+    { signal },
+  );
+}
+
+/** Shortcuts never fire while typing in a field. */
+function typing(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.matches('input, textarea, select'))
   );
 }
 
