@@ -62,6 +62,8 @@ export default tseslint.config(
               'id',
               'for',
               'type',
+              // Tagged unions' tags.
+              'kind',
               'role',
               'href',
               'rel',

@@ -6,7 +6,7 @@
 import type { Page } from '@playwright/test';
 import { heightForWidth } from '../../src/shared/tour/rules.ts';
 import type { Frame, Rect } from '../../src/shared/tour/types.ts';
-import { expect, test } from './fixtures/app.ts';
+import { expect, test, type AppFixture } from './fixtures/app.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
 
 const editor = { tag: '@editor' };
@@ -242,6 +242,8 @@ test(
 
     await edgeButton.click();
     await expect(edgeButton).toHaveAttribute('aria-pressed', 'false');
+    // Deselect, or the next press would grab the new frame rather than draw another.
+    await page.keyboard.press('Escape');
     const still = await centre(page);
     await page.mouse.move(mid.x, mid.y + 60);
     await page.mouse.down();
@@ -254,5 +256,123 @@ test(
     expect((await centre(page)).x).toBeCloseTo(still.x, 6);
     await page.mouse.up();
     expect(await frames(page)).toHaveLength(2);
+  },
+);
+
+const SEEDED: Frame[] = [
+  { id: 'f01', rect: { x: 800, y: 600, w: 1280, h: 720 } },
+  { id: 'f02', rect: { x: 2400, y: 1800, w: 1280, h: 720 } },
+];
+
+/** Opens a tour with two frames and selects the first; returns where it sits on the page. */
+async function withSelected(page: Page, app: AppFixture) {
+  const slug = await app.tourOn('frame_1', W, H, { frames: SEEDED });
+  const box = await open(page, slug, app.origin);
+  await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
+  return { slug, box, first: await onScreen(page, SEEDED[0]!.rect) };
+}
+
+test(
+  'dragging the selected frame moves it, with either tool, and saves once',
+  editor,
+  async ({ page, app }) => {
+    const { slug, first } = await withSelected(page, app);
+    const scale = first.width / SEEDED[0]!.rect.w;
+    const inside = { x: first.x + first.width / 2, y: first.y + first.height / 2 };
+    const puts: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'PUT') puts.push(r.url());
+    });
+
+    await page.mouse.move(inside.x, inside.y);
+    await expect(page.locator('.editor-stage')).toHaveClass(/over-selected/);
+    const before = await centre(page);
+    await drag(page, inside, { x: inside.x + 60, y: inside.y + 30 });
+    // The view didn't pan; the frame moved by the drag, in source pixels, and kept its size.
+    expect((await centre(page)).x).toBeCloseTo(before.x, 6);
+    let [moved] = await frames(page);
+    expect(Math.abs(moved!.rect.x - (800 + 60 / scale))).toBeLessThanOrEqual(NEAR / scale);
+    expect(Math.abs(moved!.rect.y - (600 + 30 / scale))).toBeLessThanOrEqual(NEAR / scale);
+    expect([moved!.rect.w, moved!.rect.h]).toEqual([1280, 720]);
+    await expect.poll(() => puts.length).toBe(1);
+
+    // Add Frame on: a press on the selected frame still moves it, and draws nothing.
+    await page.keyboard.press('f');
+    const now = await onScreen(page, moved!.rect);
+    await drag(page, { x: now.x + 20, y: now.y + 20 }, { x: now.x - 20, y: now.y + 20 });
+    const all = await frames(page);
+    expect(all).toHaveLength(2);
+    [moved] = all;
+    expect(moved!.rect.x).toBeLessThan(800 + 60 / scale - NEAR / scale);
+
+    // Dragged far past the image, it stops at the edge.
+    const last = await onScreen(page, moved!.rect);
+    await drag(page, { x: last.x + 20, y: last.y + 20 }, { x: last.x - 900, y: last.y - 900 });
+    [moved] = await frames(page);
+    expect([moved!.rect.x, moved!.rect.y]).toEqual([0, 0]);
+
+    const saved = await page.request.get(`${app.origin}/api/tours/${slug}`);
+    await expect
+      .poll(async () => ((await saved.json()) as { tour: { frames: Frame[] } }).tour.frames.length)
+      .toBe(2);
+  },
+);
+
+test(
+  'dragging a corner resizes the selected frame, the opposite corner or (Shift) the centre fixed',
+  editor,
+  async ({ page, app }) => {
+    const { first } = await withSelected(page, app);
+    await expect(page.locator('.editor-stage .frame.selected .frame-handle')).toHaveCount(4);
+    const bottomRight = { x: first.x + first.width, y: first.y + first.height };
+
+    await page.mouse.move(bottomRight.x, bottomRight.y);
+    await expect(page.locator('.editor-stage')).toHaveClass(/over-corner-nwse/);
+    await screen(page, 'Editor, a selected frame with corner handles');
+    await drag(page, bottomRight, { x: bottomRight.x + 80, y: bottomRight.y + 10 });
+    let [frame] = await frames(page);
+    expectOutputAspect(frame!.rect);
+    expect(frame!.rect.w).toBeGreaterThan(1280);
+    // The top left corner stayed where it was.
+    expect(Math.abs(frame!.rect.x - 800)).toBeLessThanOrEqual(1);
+    expect(Math.abs(frame!.rect.y - 600)).toBeLessThanOrEqual(1);
+
+    // Shift: the centre stays put and the frame shrinks from the top left corner.
+    const now = await onScreen(page, frame!.rect);
+    const c = { x: frame!.rect.x + frame!.rect.w / 2, y: frame!.rect.y + frame!.rect.h / 2 };
+    await page.keyboard.down('Shift');
+    await drag(page, { x: now.x, y: now.y }, { x: now.x + 40, y: now.y + 30 });
+    await page.keyboard.up('Shift');
+    [frame] = await frames(page);
+    expectOutputAspect(frame!.rect);
+    expect(frame!.rect.w).toBeLessThan(1280 + 80);
+    expect(Math.abs(frame!.rect.x + frame!.rect.w / 2 - c.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(frame!.rect.y + frame!.rect.h / 2 - c.y)).toBeLessThanOrEqual(1);
+
+    // Esc mid-drag leaves the frame as it was.
+    const kept = frame!.rect;
+    const at = await onScreen(page, kept);
+    await page.mouse.move(at.x + at.width, at.y + at.height);
+    await page.mouse.down();
+    await page.mouse.move(at.x + at.width + 100, at.y + at.height + 50, { steps: 5 });
+    await screen(page, 'Editor, resizing a frame from a corner');
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    expect((await frames(page))[0]!.rect).toEqual(kept);
+  },
+);
+
+test(
+  'a Pan drag starting on a frame that is not selected pans the view',
+  editor,
+  async ({ page, app }) => {
+    const { box } = await withSelected(page, app);
+    const second = await onScreen(page, SEEDED[1]!.rect);
+    const inside = { x: second.x + 20, y: second.y + 20 };
+    const before = await centre(page);
+    await drag(page, inside, { x: inside.x - 100, y: inside.y - 50 });
+    await expect.poll(async () => (await centre(page)).x).not.toBeCloseTo(before.x, 3);
+    expect((await frames(page)).map((f) => f.rect)).toEqual(SEEDED.map((f) => f.rect));
+    expect(box.width).toBeGreaterThan(0);
   },
 );

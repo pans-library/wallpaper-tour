@@ -109,3 +109,24 @@ export function frameAt<F extends Pick<Frame, 'rect'>>(
   }
   return undefined;
 }
+
+/** The frame moved by (`dx`, `dy`) source pixels, its size kept, stopped at the source's edges. */
+export function moveRect(rect: Rect, dx: number, dy: number, source: Bounds): Rect {
+  return {
+    ...rect,
+    x: clamp(Math.round(rect.x + dx), 0, source.width - rect.w),
+    y: clamp(Math.round(rect.y + dy), 0, source.height - rect.h),
+  };
+}
+
+/** A frame's corners, clockwise from top left. Corner `i`'s opposite is `(i + 2) % 4`. */
+export function corners(rect: Rect): [Point, Point, Point, Point] {
+  const right = rect.x + rect.w;
+  const bottom = rect.y + rect.h;
+  return [
+    { x: rect.x, y: rect.y },
+    { x: right, y: rect.y },
+    { x: right, y: bottom },
+    { x: rect.x, y: bottom },
+  ];
+}
