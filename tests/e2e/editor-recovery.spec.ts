@@ -13,10 +13,13 @@ const FRAMES: Frame[] = [
   { id: 'f02', rect: { x: 3000, y: 2000, w: 1280, h: 720 } },
 ];
 
+/**
+ * Waits until the editor has opened the image (its view and selection are restored then).
+ * Not until every tile has drawn: at large sizes on a slow machine, that takes most of a
+ * test's time after each refresh, and nothing here looks at the pixels.
+ */
 async function ready(page: Page) {
-  await page.waitForFunction(
-    () => window.wallpaperTour?.editor?.viewer.world.getItemAt(0)?.getFullyLoaded() === true,
-  );
+  await page.waitForFunction(() => window.wallpaperTour?.editor?.viewer.world.getItemAt(0));
 }
 
 const editor = {
