@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_LABEL,
   commentMarkdown,
+  earlierVersions,
   COMMENT_MARKER,
   escapeCell,
   galleryHtml,
@@ -184,6 +185,61 @@ it('opens the CI run in a new tab', () => {
     runUrl: 'https://github.com/o/r/actions/runs/1',
   });
   expect(html).toContain('target="_blank" rel="noopener">CI run</a>');
+});
+
+describe('earlier commits', () => {
+  const manifest: Manifest = { complete: true, shots: [shot()] };
+  const all = rows(manifest, new Map(), []);
+  const run = (n: number) => `https://github.com/o/r/actions/runs/${n}`;
+  const gallery = (n: number) => `https://github.com/o/r/actions/runs/${n}/artifacts/${n}`;
+  const sha = (c: string) => c.repeat(40);
+
+  /** The comment as CI posts it: placeholder filled in. */
+  const posted = (head: string, n: number, earlier = '') =>
+    commentMarkdown(all, manifest, {
+      head,
+      runUrl: run(n),
+      earlier: earlier ? earlierVersions(earlier, head) : [],
+    }).replaceAll(GALLERY_PLACEHOLDER, gallery(n));
+
+  it('lists each replaced commit, newest first, and says the comment was updated', () => {
+    const first = posted(sha('a'), 1);
+    expect(first).not.toContain('Edit');
+    expect(first).not.toContain('Earlier commits');
+    const second = posted(sha('b'), 2, first);
+    const third = posted(sha('c'), 3, second);
+    expect(third).toContain('**Edit:** updated for `ccccccc` (previously `bbbbbbb`).');
+    expect(third).toContain('<details><summary>Earlier commits (2)</summary>');
+    expect(third.indexOf('`bbbbbbb`')).toBeLessThan(third.lastIndexOf('`aaaaaaa`'));
+    expect(third).toContain(`| \`aaaaaaa\` | [gallery](${gallery(1)}) | [run](${run(1)}) |`);
+  });
+
+  it('replaces the entry when the same commit runs again', () => {
+    const second = posted(sha('b'), 2, posted(sha('a'), 1));
+    expect(earlierVersions(second, sha('b')).map((v) => v.head)).toEqual([sha('a')]);
+  });
+
+  it('reads a comment written before the hidden history line', () => {
+    const old = `<!-- screenshots -->\nTaken by the e2e tests from \`aaaaaaa\` in [this run](${run(1)}). The [gallery](${gallery(1)}) has all 6.`;
+    expect(earlierVersions(old, sha('b'))).toEqual([
+      { head: 'aaaaaaa', run: run(1), gallery: gallery(1) },
+    ]);
+  });
+
+  it('drops anything that is not a commit and GitHub links', () => {
+    const bad = `<!-- screenshots-data ${JSON.stringify({
+      head: 'abc1234',
+      run: 'https://evil.example/x',
+      gallery: gallery(1),
+      earlier: [
+        { head: 'zz', run: run(1), gallery: gallery(1) },
+        { head: 'abc1235', run: `${run(1)} -->`, gallery: gallery(1) },
+      ],
+    })} -->`;
+    expect(earlierVersions(bad, sha('b'))).toEqual([]);
+    expect(earlierVersions('no data', sha('b'))).toEqual([]);
+    expect(earlierVersions('<!-- screenshots-data {not json -->', sha('b'))).toEqual([]);
+  });
 });
 
 describe('parseArgs', () => {

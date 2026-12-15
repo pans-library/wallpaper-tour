@@ -47,7 +47,12 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name')
-          node scripts/screens.ts --base HEAD^1 --head "$HEAD_SHA" --run-url "$RUN_URL" --label "$labels"
+          # The comment this run replaces: its commit goes under "Earlier commits".
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- screenshots -->"))) | .body' \
+            > "$RUNNER_TEMP/previous-comment.md"
+          node scripts/screens.ts --base HEAD^1 --head "$HEAD_SHA" --run-url "$RUN_URL" --label "$labels" \
+            --previous "$RUNNER_TEMP/previous-comment.md"
       # One self-contained page, uploaded unzipped so a signed-in browser opens it from the link.
       - id: gallery
         if: ${{ !cancelled() && hashFiles('screens/screenshots.html') != '' }}

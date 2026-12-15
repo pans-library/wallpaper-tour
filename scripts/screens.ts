@@ -4,6 +4,7 @@
  * change is about.
  *
  *   node scripts/screens.ts [--base <ref>] [--label <name>]... [--head <sha>] [--run-url <url>]
+ *                           [--previous <comment file>]
  *
  * A screenshot is highlighted when:
  * - its test is new or changed: a line between the test's start and the next test's changed;
@@ -11,6 +12,9 @@
  * - shared interface code changed (anything else in `src/web/`, or `locales/*.json`): all of them;
  * - the PR has the `screenshots:all` label: all of them.
  * With the `no-screenshots` label, no comment is written.
+ *
+ * `--previous` is the comment this one replaces: its commit and the ones it listed go under
+ * "Earlier commits", and the comment says it was updated.
  *
  * `--base` defaults to `origin/main`; the diff runs from where this branch left it to the working
  * tree, so uncommitted changes count. Writes `screens/screenshots.html` and, unless skipped,
@@ -182,6 +186,59 @@ export interface Context {
   head?: string;
   /** Link to the CI run. */
   runUrl?: string;
+  /** Earlier commits' screenshots in this PR, newest first (from the comment being replaced). */
+  earlier?: Version[];
+}
+
+/** One commit's screenshots, as the PR comment remembers them. */
+export interface Version {
+  head: string;
+  run: string;
+  gallery: string;
+}
+
+/** The comment carries its own history in a hidden line, so each update can list the earlier ones. */
+export const DATA_PREFIX = '<!-- screenshots-data ';
+const DATA_SUFFIX = ' -->';
+/** Earlier commits listed; their galleries expire after 90 days anyway. */
+const MAX_EARLIER = 30;
+
+const isVersion = (v: unknown): v is Version => {
+  const { head, run, gallery } = (v ?? {}) as Record<string, unknown>;
+  // Strict shapes: the values go back into the comment, inside an HTML comment and links.
+  const url = (u: unknown) => typeof u === 'string' && /^https:\/\/github\.com\/[\w./#-]+$/.test(u);
+  return typeof head === 'string' && /^[0-9a-f]{7,40}$/.test(head) && url(run) && url(gallery);
+};
+
+/**
+ * The versions listed under "Earlier commits" when the comment is replaced: the one it showed,
+ * then the ones it listed. A re-run of the same commit replaces that commit's entry.
+ */
+export function earlierVersions(previousComment: string, head: string): Version[] {
+  const line = previousComment.split('\n').find((l) => l.startsWith(DATA_PREFIX));
+  if (!line?.endsWith(DATA_SUFFIX)) {
+    // A comment from before the hidden line: read its sentence instead.
+    const m = /from `([0-9a-f]+)` in \[this run\]\(([^)\s]+)\)\. The \[gallery\]\(([^)\s]+)\)/.exec(
+      previousComment,
+    );
+    const version = m ? { head: m[1], run: m[2], gallery: m[3] } : null;
+    return isVersion(version) && version.head !== head.slice(0, version.head.length)
+      ? [version]
+      : [];
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(line.slice(DATA_PREFIX.length, -DATA_SUFFIX.length));
+  } catch {
+    return [];
+  }
+  const { earlier, ...current } = (data ?? {}) as { earlier?: unknown };
+  const all = [current, ...(Array.isArray(earlier) ? earlier : [])].filter(isVersion);
+  const seen = new Set([head]);
+  return all
+    .filter((v) => !seen.has(v.head) && seen.add(v.head))
+    .slice(0, MAX_EARLIER)
+    .map(({ head, run, gallery }) => ({ head, run, gallery }));
 }
 
 /** The gallery: one self-contained page, images inline, so it opens straight from CI. */
@@ -281,10 +338,21 @@ export function commentMarkdown(all: Row[], manifest: Manifest, context: Context
     row.bySize.has(size)
       ? `[${row.kind === 'flow' ? 'animation' : 'screenshot'}](${GALLERY_PLACEHOLDER}#${anchor(row.title, size)})`
       : '';
-  const lines = [
-    COMMENT_MARKER,
-    '### Screenshots',
-    '',
+  const earlier = context.earlier ?? [];
+  const short = (sha: string) => `\`${sha.slice(0, 7)}\``;
+  const lines = [COMMENT_MARKER];
+  if (context.head && context.runUrl) {
+    const data = { head: context.head, run: context.runUrl, gallery: GALLERY_PLACEHOLDER, earlier };
+    lines.push(`${DATA_PREFIX}${JSON.stringify(data)}${DATA_SUFFIX}`);
+  }
+  lines.push('### Screenshots', '');
+  if (context.head && earlier[0]) {
+    lines.push(
+      `**Edit:** updated for ${short(context.head)} (previously ${short(earlier[0].head)}).`,
+      '',
+    );
+  }
+  lines.push(
     [
       'Taken by the e2e tests',
       context.head ? ` from \`${context.head.slice(0, 7)}\`` : '',
@@ -292,7 +360,7 @@ export function commentMarkdown(all: Row[], manifest: Manifest, context: Context
       `. The [gallery](${GALLERY_PLACEHOLDER}) has all ${all.length}; opening it needs a GitHub sign-in, and CI keeps it 90 days.`,
     ].join(''),
     '',
-  ];
+  );
   if (!manifest.complete) {
     lines.push('Some e2e tests failed, so some screenshots may be missing.', '');
   }
@@ -308,6 +376,20 @@ export function commentMarkdown(all: Row[], manifest: Manifest, context: Context
       ),
     );
   }
+  if (earlier.length > 0) {
+    lines.push(
+      '',
+      `<details><summary>Earlier commits (${earlier.length})</summary>`,
+      '',
+      '| Commit | Gallery | Run |',
+      '| ------ | ------- | --- |',
+      ...earlier.map((v) => `| ${short(v.head)} | [gallery](${v.gallery}) | [run](${v.run}) |`),
+      '',
+      'Galleries expire 90 days after their run.',
+      '',
+      '</details>',
+    );
+  }
   return `${lines.join('\n')}\n`;
 }
 
@@ -316,7 +398,13 @@ function git(args: string[]): string {
 }
 
 export function parseArgs(argv: string[]) {
-  const options: { base: string; labels: string[]; head?: string; runUrl?: string } = {
+  const options: {
+    base: string;
+    labels: string[];
+    head?: string;
+    runUrl?: string;
+    previous?: string;
+  } = {
     base: 'origin/main',
     labels: [],
   };
@@ -325,7 +413,7 @@ export function parseArgs(argv: string[]) {
     const flag = argv[i];
     if (value === undefined || !flag?.startsWith('--')) {
       throw new Error(
-        `Usage: node scripts/screens.ts [--base <ref>] [--label <name>]... [--head <sha>] [--run-url <url>]`,
+        `Usage: node scripts/screens.ts [--base <ref>] [--label <name>]... [--head <sha>] [--run-url <url>] [--previous <comment file>]`,
       );
     }
     if (flag === '--base') options.base = value;
@@ -338,6 +426,7 @@ export function parseArgs(argv: string[]) {
       );
     else if (flag === '--head') options.head = value;
     else if (flag === '--run-url') options.runUrl = value;
+    else if (flag === '--previous') options.previous = value;
     else throw new Error(`Unknown option ${flag}`);
     i++;
   }
@@ -359,6 +448,9 @@ function main() {
   const context: Context = {
     ...(options.head ? { head: options.head } : {}),
     ...(options.runUrl ? { runUrl: options.runUrl } : {}),
+    ...(options.head && options.previous && existsSync(options.previous)
+      ? { earlier: earlierVersions(readFileSync(options.previous, 'utf8'), options.head) }
+      : {}),
   };
   const gallery = join(dir, 'screenshots.html');
   writeFileSync(
