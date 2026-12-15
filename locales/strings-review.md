@@ -99,7 +99,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.error.body` | library | Awaiting merge | blackpan2 | #111 |  | f238c051 |
 | `library.error.title` | library | Awaiting merge | blackpan2 | #111 |  | 3e714c61 |
 | `library.firstRun.body` | library | Awaiting merge | blackpan2 | #111 |  | 4063166c |
-| `library.firstRun.formats` | library | Draft |  |  |  | 5f6cfabe |
+| `library.firstRun.formats` | library | Awaiting merge | blackpan2 | #111 |  | 5f6cfabe |
 | `library.firstRun.kicker` | library | Awaiting merge | blackpan2 | #111 |  | 4f35f7ed |
 | `library.firstRun.otherFolder` | library | Awaiting merge | blackpan2 | #111 |  | d8cc6071 |
 | `library.firstRun.sources` | library | Awaiting merge | blackpan2 | #111 |  | 64c3b7fc |
