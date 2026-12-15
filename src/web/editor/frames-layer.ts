@@ -36,6 +36,7 @@ export class FramesLayer {
   readonly #viewer: Viewer;
   readonly #main: SVGSVGElement;
   readonly #mini: SVGSVGElement;
+  readonly #drawn = new Set<() => void>();
   #state: LayerState = {
     frames: [],
     selected: null,
@@ -55,6 +56,22 @@ export class FramesLayer {
     viewer.navigator?.addHandler('update-viewport', () => this.#drawMini());
   }
 
+  get state(): LayerState {
+    return this.#state;
+  }
+
+  /** Called after each redraw over the image: the view moved or the frames changed. */
+  onDraw(listener: () => void): () => void {
+    this.#drawn.add(listener);
+    return () => this.#drawn.delete(listener);
+  }
+
+  /** Where a frame is drawn: its rect, or where a move or resize in progress would put it. */
+  rectOf(frame: Frame): Rect {
+    const { preview } = this.#state;
+    return preview?.id === frame.id ? preview.rect : frame.rect;
+  }
+
   set(state: Partial<LayerState>): void {
     this.#state = { ...this.#state, ...state };
     this.render();
@@ -68,7 +85,7 @@ export class FramesLayer {
   #drawMain() {
     const { frames, selected, hovered, draft } = this.#state;
     const nodes: SVGElement[] = frames.map((frame, i) =>
-      outline(this.#viewer, this.#rectOf(frame), paletteSlot(i), {
+      outline(this.#viewer, this.rectOf(frame), paletteSlot(i), {
         id: frame.id,
         number: i + 1,
         selected: frame.id === selected,
@@ -80,11 +97,7 @@ export class FramesLayer {
     if (draft)
       nodes.push(outline(this.#viewer, draft, paletteSlot(frames.length), { draft: true }));
     this.#main.replaceChildren(...nodes);
-  }
-
-  #rectOf(frame: Frame): Rect {
-    const { preview } = this.#state;
-    return preview?.id === frame.id ? preview.rect : frame.rect;
+    for (const listener of this.#drawn) listener();
   }
 
   #drawMini() {
@@ -93,7 +106,7 @@ export class FramesLayer {
     const { frames, selected } = this.#state;
     this.#mini.replaceChildren(
       ...frames.map((frame, i) =>
-        outline(navigator, this.#rectOf(frame), paletteSlot(i), {
+        outline(navigator, this.rectOf(frame), paletteSlot(i), {
           id: frame.id,
           selected: frame.id === selected,
         }),

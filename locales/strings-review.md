@@ -81,6 +81,15 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.filmstrip.empty` | editor | Reviewed | blackpan2 | #113 | 858faf9 | bc193450 |
 | `editor.filmstrip.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | d9b59126 |
 | `editor.filmstrip.review` | editor | Reviewed | blackpan2 | #113 | 858faf9 | af788df6 |
+| `editor.frame.actions` | editor | Draft |  |  |  | 97711388 |
+| `editor.frame.nameLabel` | editor | Draft |  |  |  | 2d86985e |
+| `editor.frame.number` | editor | Draft |  |  |  | faa4f896 |
+| `editor.frame.position` | editor | Draft |  |  |  | e7dbc7f6 |
+| `editor.frame.remove` | editor | Draft |  |  |  | b82cd84f |
+| `editor.frame.rename` | editor | Draft |  |  |  | 3064d79a |
+| `editor.frame.scale` | editor | Draft |  |  |  | 1337ede7 |
+| `editor.frame.size` | editor | Draft |  |  |  | 643f9bb6 |
+| `editor.frame.zoomToFit` | editor | Draft |  |  |  | 543f1a82 |
 | `editor.image` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ba0b6b59 |
 | `editor.loadFailed.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f2a3abf2 |
 | `editor.loadFailed.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 0267fc56 |

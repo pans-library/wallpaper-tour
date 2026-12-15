@@ -7,6 +7,28 @@ import OpenSeadragon from 'openseadragon';
 export type Viewer = OpenSeadragon.Viewer;
 export { OpenSeadragon };
 
+/**
+ * Pans and zooms so the frame `rect` (source pixels) fills about `fill` of the window in its
+ * tighter direction, centred. The same every time, whatever the view was.
+ */
+export function fitFrame(
+  viewer: Viewer,
+  rect: { x: number; y: number; w: number; h: number },
+  fill = 0.8,
+): void {
+  const vp = viewer.viewport;
+  const r = vp.imageToViewportRectangle(rect.x, rect.y, rect.w, rect.h);
+  const grow = 1 / fill;
+  vp.fitBounds(
+    new OpenSeadragon.Rect(
+      r.x - (r.width * (grow - 1)) / 2,
+      r.y - (r.height * (grow - 1)) / 2,
+      r.width * grow,
+      r.height * grow,
+    ),
+  );
+}
+
 export function createViewer(element: HTMLElement, minimap: HTMLElement, dzi: string): Viewer {
   return OpenSeadragon({
     element,

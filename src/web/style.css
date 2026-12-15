@@ -488,6 +488,56 @@ a.tour:hover {
   stroke-width: 3;
   filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
 }
+.frame-label,
+.frame-actions {
+  position: absolute;
+  z-index: 1;
+  background: var(--panel);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.frame-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px var(--space-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.frame-label-name {
+  color: var(--text);
+  font-weight: 600;
+}
+.frame-label-input {
+  width: 12em;
+  font: inherit;
+  color: var(--text);
+}
+.frame-label-scale.warn {
+  color: var(--warn);
+}
+.frame-actions {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+}
+.frame-action {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.frame-action:hover {
+  background: var(--panel-hover);
+}
 .frame-handle {
   fill: var(--bg);
   stroke: var(--frame);
