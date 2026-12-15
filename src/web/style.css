@@ -838,7 +838,9 @@ a.tour:hover {
   overflow: hidden;
 }
 .thumb[aria-current='true'] {
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--frame);
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--frame);
 }
 .thumb-image {
   display: block;
