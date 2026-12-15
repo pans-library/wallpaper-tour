@@ -38,6 +38,7 @@
     },
     "action": {
       "newTour": "New tour",
+      "openTour": "Open tour",
       "open": "Open",
       "rebuild": "Rebuild tiles",
       "follow": "Show progress"

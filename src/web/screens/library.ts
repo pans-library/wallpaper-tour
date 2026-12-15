@@ -196,7 +196,7 @@ function sourcesSection(ctx: ScreenContext, data: LibraryData): HTMLElement {
       h.td({ class: 'num' }, pixels),
       h.td({ class: 'num' }, formatBytes(source.fileSize, i18n.language)),
       h.td({}, cacheCell(i18n, source, cacheBytes, tiling === source.path ? running : null)),
-      h.td({ class: 'action' }, sourceAction(ctx, source, tiling)),
+      h.td({ class: 'action' }, sourceAction(ctx, source, tiling, tourFor(data.tours, source))),
     );
   });
 
@@ -276,10 +276,19 @@ function cacheCell(
   }
 }
 
+/**
+ * The tour to open from a source's row: the most recently saved one that can be opened. The
+ * server lists tours newest first.
+ */
+function tourFor(tours: TourSummary[], source: LibrarySource): TourSummary | undefined {
+  return tours.find((tour) => tour.valid && tour.sourcePath === source.path);
+}
+
 function sourceAction(
   ctx: ScreenContext,
   source: LibrarySource,
   tiling: string | null,
+  tour: TourSummary | undefined,
 ): Node | null {
   const { i18n } = ctx;
   const cache = source.cache;
@@ -299,6 +308,12 @@ function sourceAction(
     return h.a(
       { class: 'button', href: tileHash, 'data-key': key },
       i18n.t('library.action.rebuild'),
+    );
+  }
+  if (tour) {
+    return h.a(
+      { class: 'button', href: toHash({ screen: 'editor', slug: tour.slug }), 'data-key': key },
+      i18n.t('library.action.openTour'),
     );
   }
   const button = h.button(

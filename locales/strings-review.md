@@ -96,6 +96,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
 | `library.action.open` | library | Reviewed | blackpan2 | #111 | 38cfb76 | ed077f3d |
+| `library.action.openTour` | library | Draft |  |  |  | 87cfc5f5 |
 | `library.action.rebuild` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 37686b70 |
 | `library.addHint` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 2312160b |
 | `library.cache.estimate` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 1b6b3f16 |
