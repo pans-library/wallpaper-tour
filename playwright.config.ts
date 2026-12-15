@@ -13,7 +13,13 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: [
+    ...(process.env.CI
+      ? ([['github'], ['html', { open: 'never' }]] as const)
+      : ([['list']] as const)),
+    // Screenshots for PR review (tests/e2e/fixtures/screen.ts); npm run screens, or CI on PRs.
+    ...(process.env.SCREENS ? ([['./tests/e2e/screens-reporter.ts']] as const) : []),
+  ],
   use: { baseURL: 'http://127.0.0.1:4317' },
   projects: [
     ...viewports.map(([width, height]) => ({
