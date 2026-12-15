@@ -214,6 +214,11 @@ describe('earlier commits', () => {
     expect(third).toContain(`| \`aaaaaaa\` | [gallery](${gallery(1)}) | [run](${run(1)}) |`);
   });
 
+  it('keeps 64-digit SHA-256 commit hashes', () => {
+    const long = 'd'.repeat(64);
+    expect(earlierVersions(posted(long, 1), sha('b')).map((v) => v.head)).toEqual([long]);
+  });
+
   it('replaces the entry when the same commit runs again', () => {
     const second = posted(sha('b'), 2, posted(sha('a'), 1));
     expect(earlierVersions(second, sha('b')).map((v) => v.head)).toEqual([sha('a')]);

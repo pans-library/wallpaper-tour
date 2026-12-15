@@ -206,8 +206,9 @@ const MAX_EARLIER = 30;
 const isVersion = (v: unknown): v is Version => {
   const { head, run, gallery } = (v ?? {}) as Record<string, unknown>;
   // Strict shapes: the values go back into the comment, inside an HTML comment and links.
+  // Commit hashes are 40 hex digits, or 64 in a SHA-256 repository like this one.
   const url = (u: unknown) => typeof u === 'string' && /^https:\/\/github\.com\/[\w./#-]+$/.test(u);
-  return typeof head === 'string' && /^[0-9a-f]{7,40}$/.test(head) && url(run) && url(gallery);
+  return typeof head === 'string' && /^[0-9a-f]{7,64}$/.test(head) && url(run) && url(gallery);
 };
 
 /**
