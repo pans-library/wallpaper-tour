@@ -1,0 +1,360 @@
+/**
+ * Turns the screenshots the e2e tests took (`screens/manifest.json`, written by
+ * tests/e2e/screens-reporter.ts) into a gallery page and a PR comment, highlighting the ones this
+ * change is about.
+ *
+ *   node scripts/screens.ts [--base <ref>] [--label <name>]... [--head <sha>] [--run-url <url>]
+ *
+ * A screenshot is highlighted when:
+ * - its test is new or changed: a line between the test's start and the next test's changed;
+ * - its screen's code changed: `src/web/screens/<name>…` highlights tests tagged `@<name>`;
+ * - shared interface code changed (anything else in `src/web/`, or `locales/*.json`): all of them;
+ * - the PR has the `screenshots:all` label: all of them.
+ * With the `no-screenshots` label, no comment is written.
+ *
+ * `--base` defaults to `origin/main`; the diff runs from where this branch left it to the working
+ * tree, so uncommitted changes count. Writes `screens/screenshots.html` and, unless skipped,
+ * `screens/comment.md`. The comment has a `{{GALLERY_URL}}` placeholder: the gallery's address is
+ * known only once CI has uploaded it.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export interface ShotTest {
+  /** Spec file, relative to the repository root. */
+  file: string;
+  line: number;
+  /** Last line before the next test in the file; absent for the file's last test. */
+  endLine?: number;
+  title: string;
+  tags: string[];
+}
+
+interface ShotBase {
+  title: string;
+  /** `1280x800` or `1024x640`. */
+  size: string;
+  /** File name in `screens/`. */
+  image: string;
+  test: ShotTest;
+}
+
+export type Shot =
+  | (ShotBase & { kind: 'screen' })
+  | (ShotBase & { kind: 'flow'; steps: { caption: string; image: string }[] });
+
+export interface Manifest {
+  /** False when some tests failed, so some screenshots may be missing. */
+  complete: boolean;
+  shots: Shot[];
+}
+
+/** Changed lines per file (new-side line numbers); `'all'` for a new or rewritten file. */
+export type Changes = Map<string, Set<number> | 'all'>;
+
+export const ALL_LABEL = 'screenshots:all';
+export const SKIP_LABEL = 'no-screenshots';
+export const COMMENT_MARKER = '<!-- screenshots -->';
+export const GALLERY_PLACEHOLDER = '{{GALLERY_URL}}';
+export const SIZES = ['1280x800', '1024x640'] as const;
+/** Gallery images are drawn at this fraction of their window size. */
+const GALLERY_SCALE = 0.5;
+
+export function slugify(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'screen'
+  );
+}
+
+/** Reads `git diff -U0` output into the lines it adds or changes, per file. */
+export function parseDiff(diff: string): Changes {
+  const changes: Changes = new Map();
+  let file: string | null = null;
+  let isNew = false;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('diff --git ')) {
+      file = null;
+      isNew = false;
+    } else if (line.startsWith('new file mode')) {
+      isNew = true;
+    } else if (line.startsWith('+++ ')) {
+      const path = line.slice(4);
+      file = path === '/dev/null' ? null : path.replace(/^b\//, '');
+      if (file) changes.set(file, isNew ? 'all' : new Set());
+    } else if (line.startsWith('--- ')) {
+      // The old side: a deleted file still counts as a change to it.
+      const path = line.slice(4);
+      if (path !== '/dev/null') changes.set(path.replace(/^a\//, ''), new Set());
+    } else if (file && line.startsWith('@@')) {
+      const match = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+      if (!match) continue;
+      const start = Number(match[1]);
+      const count = match[2] === undefined ? 1 : Number(match[2]);
+      const lines = changes.get(file);
+      if (lines === 'all' || !lines) continue;
+      // A pure deletion (count 0) still touches the line it was removed after.
+      if (count === 0) lines.add(start);
+      for (let n = start; n < start + count; n++) lines.add(n);
+    }
+  }
+  return changes;
+}
+
+/** Why a screenshot is highlighted, or null. */
+export function reasonFor(shot: Shot, changes: Changes, labels: string[]): string | null {
+  if (labels.includes(ALL_LABEL)) return `\`${ALL_LABEL}\` label`;
+  const spec = changes.get(shot.test.file);
+  if (spec === 'all') return 'new test';
+  if (spec) {
+    const end = shot.test.endLine ?? Number.POSITIVE_INFINITY;
+    for (const line of spec) if (line >= shot.test.line && line <= end) return 'test changed';
+  }
+  let shared: string | null = null;
+  for (const file of changes.keys()) {
+    const screenFile = /^src\/web\/screens\/([a-z0-9-]+)(?:\.ts|\/)/.exec(file);
+    if (screenFile) {
+      if (shot.test.tags.includes(`@${screenFile[1]}`)) return `\`${file}\` changed`;
+    } else if (file.startsWith('src/web/') || /^locales\/[^/]+\.json$/.test(file)) {
+      shared ??= `\`${file}\` changed (shared)`;
+    }
+  }
+  return shared;
+}
+
+export interface Row {
+  title: string;
+  kind: Shot['kind'];
+  reason: string | null;
+  test: ShotTest;
+  bySize: Map<string, Shot>;
+}
+
+/** One row per title, sizes side by side; highlighted rows first, both in title order. */
+export function rows(manifest: Manifest, changes: Changes, labels: string[]): Row[] {
+  const byTitle = new Map<string, Row>();
+  for (const shot of manifest.shots) {
+    const row = byTitle.get(shot.title) ?? {
+      title: shot.title,
+      kind: shot.kind,
+      reason: reasonFor(shot, changes, labels),
+      test: shot.test,
+      bySize: new Map(),
+    };
+    row.bySize.set(shot.size, shot);
+    byTitle.set(shot.title, row);
+  }
+  return [...byTitle.values()].sort(
+    (a, b) => Number(!a.reason) - Number(!b.reason) || a.title.localeCompare(b.title),
+  );
+}
+
+export function anchor(title: string, size?: string): string {
+  return size ? `${slugify(title)}-${size}` : slugify(title);
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
+}
+
+/** Markdown table cell text: no pipes, no HTML, no line breaks. */
+export function escapeCell(text: string): string {
+  return text
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[\\|`*_[\]<>]/g, (c) => `\\${c}`)
+    .trim();
+}
+
+function sizeLabel(size: string) {
+  return size.replace('x', ' × ');
+}
+
+export interface Context {
+  /** Commit the screenshots were taken from. */
+  head?: string;
+  /** Link to the CI run. */
+  runUrl?: string;
+}
+
+/** The gallery: one self-contained page, images inline, so it opens straight from CI. */
+export function galleryHtml(
+  all: Row[],
+  manifest: Manifest,
+  readImage: (file: string) => Buffer,
+  context: Context,
+): string {
+  const src = (file: string) =>
+    `data:image/${file.endsWith('.webp') ? 'webp' : 'png'};base64,${readImage(file).toString('base64')}`;
+  const figure = (row: Row) =>
+    SIZES.map((size) => {
+      const shot = row.bySize.get(size);
+      if (!shot) return '';
+      const steps =
+        shot.kind === 'flow'
+          ? `<ol class="steps">${shot.steps
+              .map(
+                (step) =>
+                  `<li><img loading="lazy" src="${src(step.image)}" alt=""><span>${escapeHtml(step.caption)}</span></li>`,
+              )
+              .join('')}</ol>`
+          : '';
+      // Both sizes at the same scale, so the narrower window looks narrower.
+      const width = Math.round(Number(size.split('x')[0]) * GALLERY_SCALE);
+      return `<figure id="${anchor(row.title, size)}" style="width:${width}px"><figcaption>${sizeLabel(size)}</figcaption><img loading="lazy" src="${src(shot.image)}" alt="${escapeHtml(row.title)}, ${sizeLabel(size)}">${steps}</figure>`;
+    }).join('');
+  const section = (row: Row) =>
+    `<section id="${anchor(row.title)}"><h3>${escapeHtml(row.title)}${row.kind === 'flow' ? ' <small>(animation)</small>' : ''}</h3><p class="meta">${row.reason ? `${escapeHtml(row.reason.replaceAll('`', ''))} · ` : ''}${escapeHtml(row.test.file)}:${row.test.line} — ${escapeHtml(row.test.title)}</p><div class="sizes">${figure(row)}</div></section>`;
+  const highlighted = all.filter((row) => row.reason);
+  const rest = all.filter((row) => !row.reason);
+  const source = [
+    context.head ? `Commit ${escapeHtml(context.head.slice(0, 7))}` : 'Local run',
+    context.runUrl ? `<a href="${escapeHtml(context.runUrl)}">CI run</a>` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Screenshots${context.head ? ` · ${escapeHtml(context.head.slice(0, 7))}` : ''}</title>
+<style>
+  :root { color-scheme: dark light; font: 14px/1.4 system-ui, sans-serif; }
+  body { margin: 24px; }
+  section { margin: 0 0 32px; }
+  h3 { margin: 0 0 4px; }
+  .meta { margin: 0 0 8px; opacity: 0.7; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  figure { margin: 0; }
+  figure { max-width: 100%; }
+  figure > img { display: block; width: 100%; border: 1px solid #8884; }
+  figcaption { opacity: 0.7; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+  .steps img { display: block; width: 200px; border: 1px solid #8884; }
+  .warning { padding: 8px 12px; border: 1px solid #c90; }
+</style>
+</head>
+<body>
+<h1>Screenshots</h1>
+<p>${source}</p>
+${manifest.complete ? '' : '<p class="warning">Some e2e tests failed, so some screenshots may be missing.</p>'}
+<h2>This change (${highlighted.length})</h2>
+${highlighted.length ? highlighted.map(section).join('\n') : '<p>No screens changed.</p>'}
+<details${highlighted.length ? '' : ' open'}>
+<summary><h2 style="display:inline">Everything else (${rest.length})</h2></summary>
+${rest.map(section).join('\n')}
+</details>
+</body>
+</html>
+`;
+}
+
+/** The PR comment: the highlighted screenshots as a table of links into the gallery. */
+export function commentMarkdown(all: Row[], manifest: Manifest, context: Context): string {
+  const highlighted = all.filter((row) => row.reason);
+  const link = (row: Row, size: string) =>
+    row.bySize.has(size)
+      ? `[${row.kind === 'flow' ? 'animation' : 'screenshot'}](${GALLERY_PLACEHOLDER}#${anchor(row.title, size)})`
+      : '';
+  const lines = [
+    COMMENT_MARKER,
+    '### Screenshots',
+    '',
+    [
+      'Taken by the e2e tests',
+      context.head ? ` from \`${context.head.slice(0, 7)}\`` : '',
+      context.runUrl ? ` in [this run](${context.runUrl})` : '',
+      `. The [gallery](${GALLERY_PLACEHOLDER}) has all ${all.length}; opening it needs a GitHub sign-in, and CI keeps it 90 days.`,
+    ].join(''),
+    '',
+  ];
+  if (!manifest.complete) {
+    lines.push('Some e2e tests failed, so some screenshots may be missing.', '');
+  }
+  if (highlighted.length === 0) {
+    lines.push('No screens changed in this PR.');
+  } else {
+    lines.push(
+      '| Screen | 1280 × 800 | 1024 × 640 | Why |',
+      '| ------ | ---------- | ---------- | --- |',
+      ...highlighted.map(
+        (row) =>
+          `| ${escapeCell(row.title)} | ${link(row, '1280x800')} | ${link(row, '1024x640')} | ${row.reason} |`,
+      ),
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+function git(args: string[]): string {
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+
+export function parseArgs(argv: string[]) {
+  const options: { base: string; labels: string[]; head?: string; runUrl?: string } = {
+    base: 'origin/main',
+    labels: [],
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const value = argv[i + 1];
+    const flag = argv[i];
+    if (value === undefined || !flag?.startsWith('--')) {
+      throw new Error(
+        `Usage: node scripts/screens.ts [--base <ref>] [--label <name>]... [--head <sha>] [--run-url <url>]`,
+      );
+    }
+    if (flag === '--base') options.base = value;
+    else if (flag === '--label')
+      options.labels.push(
+        ...value
+          .split(/[\n,]/)
+          .map((l) => l.trim())
+          .filter(Boolean),
+      );
+    else if (flag === '--head') options.head = value;
+    else if (flag === '--run-url') options.runUrl = value;
+    else throw new Error(`Unknown option ${flag}`);
+    i++;
+  }
+  return options;
+}
+
+function main() {
+  const options = parseArgs(process.argv.slice(2));
+  const dir = 'screens';
+  const manifestPath = join(dir, 'manifest.json');
+  if (!existsSync(manifestPath)) {
+    console.error(`No ${manifestPath}: run the e2e tests with SCREENS=1 first (npm run screens).`);
+    process.exit(1);
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Manifest;
+  const since = git(['merge-base', options.base, 'HEAD']).trim();
+  const changes = parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', since]));
+  const all = rows(manifest, changes, options.labels);
+  const context: Context = {
+    ...(options.head ? { head: options.head } : {}),
+    ...(options.runUrl ? { runUrl: options.runUrl } : {}),
+  };
+  const gallery = join(dir, 'screenshots.html');
+  writeFileSync(
+    gallery,
+    galleryHtml(all, manifest, (file) => readFileSync(join(dir, file)), context),
+  );
+  const highlighted = all.filter((row) => row.reason).length;
+  console.log(`${gallery}: ${all.length} screens, ${highlighted} highlighted`);
+  if (options.labels.includes(SKIP_LABEL)) {
+    console.log(`\`${SKIP_LABEL}\` label: no comment.`);
+    return;
+  }
+  writeFileSync(join(dir, 'comment.md'), commentMarkdown(all, manifest, context));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

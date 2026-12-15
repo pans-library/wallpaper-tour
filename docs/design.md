@@ -421,7 +421,7 @@ CI runs the quickstart's commands against a small test image, so a change that b
 ### Testing
 
 - **Playwright end-to-end tests in CI:** walk the main flow against the real server. Each test starts the app on its own temporary workspace (there's no in-app choice: the workspace comes from `WORKSPACE`), adds a small generated test image to `sources/`, then opens it, tiles it, adds frames, reviews and exports stills.
-- **Viewport matrix:** run the flow and take screenshots at 1024 × 640, 1280 × 800, 1440 × 900, 1920 × 1080 and 2560 × 1440. Bars must wrap, not squeeze, and nothing may overflow. Screenshot diffs flag layout changes in pull requests.
+- **Viewport matrix:** run the flow and take screenshots at 1024 × 640, 1280 × 800, 1440 × 900, 1920 × 1080 and 2560 × 1440. Bars must wrap, not squeeze, and nothing may overflow. Tests take review screenshots at 1280 × 800 and 1024 × 640 at states they have checked; on a pull request CI uploads them as a gallery and comments a table of the ones the change touches (see CONTRIBUTING.md). They are for review, not compared against a baseline.
 - **Behaviour checks:** output mode toggle (stills is the default), frame reordering, warnings that can be dismissed, tile and export job progress (using a fake job runner for speed), and the credit and AI disclosure present on their screens.
 - **Exploratory review:** a Claude in Chrome pass on a running build, resizing the window and clicking through, to catch what scripted tests miss.
 

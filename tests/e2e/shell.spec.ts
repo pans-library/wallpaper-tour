@@ -4,6 +4,7 @@
  * there. The Library is a page and may scroll down; the other screens fit the window.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { screen as takeScreen } from './fixtures/screen.ts';
 
 async function overflow(page: Page) {
   return page.evaluate(() => {
@@ -21,13 +22,17 @@ const screens = [
 ] as const;
 
 for (const [hash, screen] of screens) {
-  test(`${screen} screen opens at its address and fits the window`, async ({ page }) => {
+  // Screens not built yet draw src/web/screens/not-built.ts.
+  const tag = screen === 'library' ? ['@library'] : [`@${screen}`, '@not-built'];
+  test(`${screen} screen opens at its address and fits the window`, { tag }, async ({ page }) => {
     await page.goto(`/${hash}`);
     await expect(page.locator('#app')).toHaveAttribute('data-screen', screen);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const { x, y } = await overflow(page);
     expect(x, 'scrolls sideways').toBe(false);
     if (screen !== 'library') expect(y, 'scrolls down').toBe(false);
+    // The Library has its own screenshots in library.spec.ts, with images in it.
+    if (screen !== 'library') await takeScreen(page, `Shell, ${screen} screen`);
   });
 }
 

@@ -3,6 +3,8 @@ dist/
 coverage/
 test-results/
 playwright-report/
+# PR screenshots from npm run screens (tests/e2e/screens-reporter.ts)
+screens/
 .env*
 .DS_Store
 # local workspace data: sources, tile caches and exports never go in git

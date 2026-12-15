@@ -4,17 +4,13 @@ Closes #
 
 ## Screenshots
 
-<!-- UI changes only; delete this section when nothing visible changed. One row per screen or state.
-Drag each image into its cell, then shorten it to a link: [screenshot](https://github.com/user-attachments/assets/…) -->
-
-| Screen | 1280 × 800 | 1024 × 640 |
-| ------ | ---------- | ---------- |
-|        |            |            |
+<!-- UI changes only; delete this section when nothing visible changed.
+CI posts the screenshots as a comment: the e2e tests take them with screen() and screenFlow() (tests/e2e/fixtures/screen.ts), so a UI change adds or updates those calls in its tests. Note here what to look at. -->
 
 ## How it was tested
 
 - [ ] `npm run typecheck && npm run lint && npm test`
-- [ ] `npm run e2e` (UI changes)
+- [ ] `npm run e2e` (UI changes; `npm run screens` for the screenshots)
 
 ## Checklist
 

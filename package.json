@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "screens": "SCREENS=1 playwright test --project chromium-1280x800 --project chromium-1024x640; node scripts/screens.ts",
     "review": "node scripts/review-pr.ts",
     "strings": "node scripts/strings-review.ts",
     "strings:check": "node scripts/strings-review.ts --check",
