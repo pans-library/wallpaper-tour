@@ -62,6 +62,9 @@ export function buildApp({
 
   if (existsSync(webRoot)) {
     app.register(fastifyStatic, { root: webRoot });
+    // index.html links favicon.svg, but some browsers still ask for /favicon.ico on their own.
+    // They read the type from the response, so the SVG answers there too.
+    app.get('/favicon.ico', (_req, reply) => reply.sendFile('favicon.svg'));
   }
 
   return app;

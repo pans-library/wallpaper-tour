@@ -62,3 +62,23 @@ test('the back link returns to the Library, and browser Back returns again', asy
   await page.goBack();
   await expect(page.locator('#app')).toHaveAttribute('data-screen', 'editor');
 });
+
+test('the tab icon is an SVG, and /favicon.ico answers with it', async ({ page }) => {
+  const missing: string[] = [];
+  page.on('response', (res) => {
+    if (res.status() === 404) missing.push(res.url());
+  });
+  await page.goto('/#/');
+  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'library');
+
+  const href = await page
+    .locator('link[rel="icon"]')
+    .evaluate((el) => (el as HTMLLinkElement).href);
+  for (const url of [href, '/favicon.ico']) {
+    const res = await page.request.get(url);
+    expect(res.status(), url).toBe(200);
+    expect(res.headers()['content-type'], url).toContain('image/svg+xml');
+    expect(await res.text(), url).toContain('<svg');
+  }
+  expect(missing, 'requests that 404').toEqual([]);
+});
