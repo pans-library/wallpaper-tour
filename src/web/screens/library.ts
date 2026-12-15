@@ -8,6 +8,8 @@ import { formatBytes } from '../../shared/format.ts';
 import { sourceRelativePath, sourceTitle } from '../../shared/source-name.ts';
 import {
   api,
+  ApiError,
+  clearCache,
   type CacheInfo,
   type JobList,
   type LibrarySource,
@@ -196,7 +198,11 @@ function sourcesSection(ctx: ScreenContext, data: LibraryData): HTMLElement {
       h.td({ class: 'num' }, pixels),
       h.td({ class: 'num' }, formatBytes(source.fileSize, i18n.language)),
       h.td({}, cacheCell(i18n, source, cacheBytes, tiling === source.path ? running : null)),
-      h.td({ class: 'action' }, sourceAction(ctx, source, tiling, tourFor(data.tours, source))),
+      h.td(
+        { class: 'action' },
+        tiling !== source.path && clearAction(ctx, source, cacheBytes),
+        sourceAction(ctx, source, tiling, tourFor(data.tours, source)),
+      ),
     );
   });
 
@@ -326,6 +332,81 @@ function sourceAction(
     i18n.t('library.action.newTour'),
   );
   return button;
+}
+
+/** Clear tiles, for a row with a cache on disk. Asks first, in a dialog showing its size. */
+function clearAction(
+  ctx: ScreenContext,
+  source: LibrarySource,
+  cacheBytes: Map<string, number>,
+): HTMLElement | null {
+  const cache = source.cache;
+  if (!cache || cache.status === 'none') return null;
+  const { i18n } = ctx;
+  return h.button(
+    {
+      class: 'button button-quiet',
+      type: 'button',
+      'data-key': `clear:${source.path}`,
+      on: { click: () => confirmClear(ctx, source, cacheBytes.get(cache.name)) },
+    },
+    i18n.t('library.action.clear'),
+  );
+}
+
+function confirmClear(ctx: ScreenContext, source: LibrarySource, bytes: number | undefined) {
+  const { i18n, signal, go, root } = ctx;
+  const name = source.cache!.name;
+  const size = bytes === undefined ? null : formatBytes(bytes, i18n.language);
+  const error = h.p({ class: 'error', role: 'alert', hidden: true });
+  const cancel = h.button(
+    { class: 'button button-quiet', type: 'button', on: { click: () => dialog.close() } },
+    i18n.t('library.clear.cancel'),
+  );
+  const confirm = h.button(
+    { class: 'button button-danger', type: 'button', on: { click: () => void run() } },
+    i18n.t('library.clear.confirm'),
+  );
+  const dialog = h.dialog(
+    {
+      class: 'dialog',
+      'aria-labelledby': 'clear-title',
+      on: { close: () => dialog.remove() },
+    },
+    h.h2(
+      { id: 'clear-title' },
+      i18n.t('library.clear.title', { source: sourceTitle(source.path) }),
+    ),
+    h.p(
+      {},
+      size === null ? i18n.t('library.clear.bodyNoSize') : i18n.t('library.clear.body', { size }),
+    ),
+    error,
+    h.div({ class: 'dialog-actions' }, cancel, confirm),
+  );
+  signal.addEventListener('abort', () => dialog.close());
+  root.append(dialog);
+  dialog.showModal();
+  cancel.focus();
+
+  async function run() {
+    confirm.disabled = true;
+    cancel.disabled = true;
+    try {
+      await clearCache(name, signal);
+      dialog.close();
+      go({ screen: 'library' });
+    } catch (err) {
+      if (signal.aborted) return;
+      confirm.disabled = false;
+      cancel.disabled = false;
+      error.hidden = false;
+      error.textContent =
+        err instanceof ApiError && err.status === 409
+          ? i18n.t('library.clear.busy')
+          : i18n.t('library.clear.failed', { message: (err as Error).message });
+    }
+  }
 }
 
 async function newTour(ctx: ScreenContext, source: LibrarySource, button: HTMLButtonElement) {

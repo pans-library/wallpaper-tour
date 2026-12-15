@@ -41,7 +41,17 @@
       "openTour": "Open tour",
       "open": "Open",
       "rebuild": "Rebuild tiles",
-      "follow": "Show progress"
+      "follow": "Show progress",
+      "clear": "Clear tiles"
+    },
+    "clear": {
+      "title": "Clear the tiles for {source}?",
+      "body": "This deletes {size} of tiles from the workspace. The image itself stays, and you can build its tiles again at any time.",
+      "bodyNoSize": "This deletes its tiles from the workspace. The image itself stays, and you can build its tiles again at any time.",
+      "cancel": "Cancel",
+      "confirm": "Clear tiles",
+      "busy": "A tile job is writing these tiles. Try again when it has finished.",
+      "failed": "Couldn't clear the tiles: {message}"
     },
     "newTourName": "{source} tour",
     "newTourFailed": "Couldn't create the tour: {message}",

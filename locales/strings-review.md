@@ -124,6 +124,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
+| `library.action.clear` | library | Draft |  |  |  | b40670ed |
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
 | `library.action.open` | library | Reviewed | blackpan2 | #111 | 38cfb76 | ed077f3d |
@@ -139,6 +140,13 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.cache.staleHint` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 0d7a9df8 |
 | `library.cache.tiling` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 1fc97c4c |
 | `library.checkAgain` | library | Reviewed | blackpan2 | #111 | 38cfb76 | fb7099ad |
+| `library.clear.body` | library | Draft |  |  |  | c956be93 |
+| `library.clear.bodyNoSize` | library | Draft |  |  |  | 1b83c8c0 |
+| `library.clear.busy` | library | Draft |  |  |  | 48fce01b |
+| `library.clear.cancel` | library | Draft |  |  |  | 19766ed6 |
+| `library.clear.confirm` | library | Draft |  |  |  | b40670ed |
+| `library.clear.failed` | library | Draft |  |  |  | 6de187c9 |
+| `library.clear.title` | library | Draft |  |  |  | 31817605 |
 | `library.column.action` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 64cff131 |
 | `library.column.cache` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 09cb0a99 |
 | `library.column.file` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 50009ce1 |

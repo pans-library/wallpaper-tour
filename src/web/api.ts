@@ -80,3 +80,11 @@ export function createTour(tour: Tour, signal?: AbortSignal) {
     ...(signal ? { signal } : {}),
   });
 }
+
+/** DELETE /api/caches/<name>: clears one tile cache; 409 while a tile job writes it. */
+export function clearCache(name: string, signal?: AbortSignal) {
+  return api<{ name: string; bytes: number }>(`/api/caches/${encodeURIComponent(name)}`, {
+    method: 'DELETE',
+    ...(signal ? { signal } : {}),
+  });
+}

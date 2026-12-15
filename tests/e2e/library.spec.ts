@@ -110,6 +110,51 @@ test(
 );
 
 test(
+  'clearing a cache asks first, then the row offers tiling again',
+  library,
+  async ({ page, app }) => {
+    const cleared = await app.addSource('frame_1', 900, 600);
+    await app.tile(cleared);
+    await app.tile(await app.addSource('frame_2', 600, 400));
+    await page.goto(`${app.origin}/#/`);
+
+    const first = page.getByRole('row', { name: /Frame 1/ });
+    const second = page.getByRole('row', { name: /Frame 2/ });
+    const usage = page.getByText(/in tile caches/);
+    const size = async (row: typeof first) =>
+      (await row.getByRole('cell').nth(2).innerText()).match(/· (.+)$/)![1]!;
+    await expect(first).toContainText('Ready');
+    await expect(second).toContainText('Ready');
+    const firstSize = await size(first);
+    const secondSize = await size(second);
+    const usageBefore = await usage.innerText();
+
+    // Cancel changes nothing.
+    await first.getByRole('button', { name: 'Clear tiles' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Clear the tiles for Frame 1?' });
+    await expect(dialog).toContainText(firstSize);
+    await screen(page, 'Library, clear tiles asks first');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(first).toContainText('Ready');
+
+    await first.getByRole('button', { name: 'Clear tiles' }).click();
+    await dialog.getByRole('button', { name: 'Clear tiles' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(first).toContainText('Not tiled');
+    await expect(first.getByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      `#/tile/${encodeURIComponent(cleared)}`,
+    );
+    await expect(first.getByRole('button', { name: 'Clear tiles' })).toHaveCount(0);
+    await expect(second).toContainText('Ready');
+    await expect(usage).not.toHaveText(usageBefore);
+    await expect(usage).toContainText(`${secondSize} in tile caches`);
+    await noOverflow(page);
+  },
+);
+
+test(
   'an open Library notices images added and tile caches removed, without a reload',
   library,
   async ({ page, app }) => {

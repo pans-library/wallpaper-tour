@@ -8,6 +8,9 @@
  *     Every cache in `tiles/` with its state (ready, stale, source changed, source missing or
  *     half-written), what differs, and its size: what the cache panel shows, and where it
  *     offers a rebuild (a tile job, POST /api/jobs). Jobs' `.tmp-*` folders are left out.
+ *   DELETE /api/caches/<cache>
+ *     Clears one cache: 200 { name, bytes }, 404 if there is none, 409 { error, running } while
+ *     a tile job may be writing it. Only `tiles/` is touched, never the source.
  *
  * A rebuild swaps a cache with two renames: the old folder is moved aside, the new one is moved
  * in, then the old one is removed. Each file is opened before anything is read from it, from
@@ -18,9 +21,13 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { open, readdir, type FileHandle } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { cacheStatus, isAsideOf } from '../shared/tiles/cache.ts';
+import sharp from 'sharp';
+import type { JobInfo } from '../shared/jobs.ts';
+import { cacheName, cacheStatus, isAsideOf } from '../shared/tiles/cache.ts';
+import { clearCache, isCacheName } from '../shared/tiles/clear.ts';
 import { listCaches } from '../shared/tiles/inventory.ts';
-import type { Workspace } from '../shared/workspace.ts';
+import { resolveInWorkspace, type Workspace } from '../shared/workspace.ts';
+import type { JobRunner } from './job-runner.ts';
 import { dziUrl } from './library.ts';
 
 const TYPES: Record<string, string> = {
@@ -29,7 +36,7 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
 };
 
-export function tileRoutes(app: FastifyInstance, workspace: Workspace) {
+export function tileRoutes(app: FastifyInstance, workspace: Workspace, runner: JobRunner) {
   app.get('/tiles/*', async (req, reply) => {
     const parts = (req.params as { '*': string })['*'].split('/');
     // A cache name and a file inside it; no `.`/`..`, dotfiles or `.tmp-*` folders anywhere.
@@ -53,6 +60,44 @@ export function tileRoutes(app: FastifyInstance, workspace: Workspace) {
         dzi: c.manifest ? dziUrl(c.name) : null,
       })),
   }));
+
+  app.delete<{ Params: { name: string } }>('/api/caches/:name', async (req, reply) => {
+    const { name } = req.params;
+    if (!isCacheName(name)) return reply.code(404).send({ error: 'not-found' });
+    const bytes = (await listCaches(workspace)).find((c) => c.name === name)?.bytes ?? 0;
+    const job = runner.running;
+    const jobCache = job ? await tileJobCache(workspace, job) : null;
+    // Busy if the job measured above writes this cache, or if another job has started since.
+    const busy = () => {
+      const now = runner.running;
+      if (!now) return false;
+      return now !== job || jobCache === undefined || jobCache === name;
+    };
+    const result = await clearCache(workspace, name, busy);
+    if (result === 'busy') {
+      return reply.code(409).send({ error: 'job-running', running: runner.running });
+    }
+    if (result === 'missing') return reply.code(404).send({ error: 'not-found' });
+    return { name, bytes };
+  });
+}
+
+/**
+ * The cache a running job writes: null for a job that writes no cache, undefined when the
+ * source can't be read (then it might be any cache).
+ */
+async function tileJobCache(ws: Workspace, job: JobInfo): Promise<string | null | undefined> {
+  if (job.kind !== 'tile') return null;
+  const source = (job.params as { source: string }).source;
+  const file = resolveInWorkspace(ws, source);
+  if (!file) return undefined;
+  try {
+    // Sources are far past sharp's default pixel limit; metadata reads only the header.
+    const { width, height } = await sharp(file, { limitInputPixels: false }).metadata();
+    return width && height ? cacheName(source, width, height) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Opens `<cache>/<path…>` from the cache, or from the folder a rebuild has just moved aside. */
