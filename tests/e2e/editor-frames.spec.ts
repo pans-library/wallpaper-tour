@@ -50,6 +50,22 @@ async function onScreen(page: Page, rect: Rect): Promise<Box> {
   }, rect);
 }
 
+/** Waits until the view has stopped moving: no zoom or pan animation left. */
+async function settled(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const vp = window.wallpaperTour!.editor!.viewer.viewport;
+        const [c, t] = [vp.getCenter(true), vp.getCenter(false)];
+        return (
+          Math.abs(vp.getZoom(true) / vp.getZoom(false) - 1) < 1e-6 &&
+          Math.hypot(c.x - t.x, c.y - t.y) < 1e-6
+        );
+      }),
+    )
+    .toBe(true);
+}
+
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -115,6 +131,8 @@ test('Pan drags move the view and add nothing; Shift draws from the centre', asy
   await drag(page, mid, { x: mid.x - 150, y: mid.y - 80 });
   await expect.poll(async () => (await centre(page)).x).not.toBeCloseTo(before.x, 3);
   expect(await frames(page)).toEqual([]);
+  // The pan glides on after the drag; draw once the view is still, or it moves under the frame.
+  await settled(page);
 
   await page.getByRole('button', { name: 'Add frame' }).click();
   await page.keyboard.down('Shift');
