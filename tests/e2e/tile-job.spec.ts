@@ -8,6 +8,9 @@
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
+import { screen, screenFlow } from './fixtures/screen.ts';
+
+const tileJob = { tag: '@tile-job' };
 
 const SLOW_WORKER = fileURLToPath(new URL('../fixtures/workers/slow.ts', import.meta.url));
 
@@ -52,7 +55,7 @@ test.describe('a real tile build', () => {
   // Report progress as often as possible, so a small source still sends several events.
   test.use({ jobs: { progressThrottleMs: 0, workerProgressMs: 10 } });
 
-  test('streams progress, ends once, and opens the editor', async ({ page, app }) => {
+  test('streams progress, ends once, and opens the editor', tileJob, async ({ page, app }) => {
     const source = await app.addSource('frame_1', 3000, 2000);
     const streams = await recordStreams(page);
     await page.goto(`${app.origin}/#/`);
@@ -88,9 +91,10 @@ test.describe('a job that waits', () => {
   // Reports 3 of 10, then waits until it is stopped.
   test.use({ jobs: { workerPath: SLOW_WORKER, progressThrottleMs: 0 } });
 
-  test('shows its progress and can be cancelled', async ({ page, app }) => {
+  test('shows its progress and can be cancelled', tileJob, async ({ page, app }) => {
     const source = await app.addSource('frame_1', 600, 400);
     const streams = await recordStreams(page);
+    const flow = screenFlow(page, 'Tile job, building then cancelled');
     await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -102,18 +106,21 @@ test.describe('a job that waits', () => {
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     );
     expect(noScroll, 'no sideways scroll').toBe(true);
+    await flow.step('Building, 3 of 10 tiles');
 
     // Meanwhile, the Library shows the job's progress and links back to it.
     const library = await page.context().newPage();
     await library.goto(`${app.origin}/#/`);
     const row = library.getByRole('row', { name: /Frame 1/ });
     await expect(row).toContainText('Tiling: 30%');
+    await screen(library, 'Library, an image being tiled');
     await row.getByRole('link', { name: 'Show progress' }).click();
     await expect(library.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
     await library.close();
 
     await page.getByRole('button', { name: 'Cancel job' }).click();
     await expect(page.getByRole('heading', { name: 'Tiling stopped' })).toBeVisible();
+    await flow.step('Cancelled');
     const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
     expect(jobs.running).toBeNull();
     expect(jobs.jobs[0].state).toBe('cancelled');
@@ -124,45 +131,52 @@ test.describe('a job that waits', () => {
     expect(log.closed).toBe(log.opened);
   });
 
-  test('a second image waits for the running job and links to it', async ({ page, app }) => {
-    const first = await app.addSource('frame_1', 600, 400);
-    const second = await app.addSource('frame_2', 600, 400);
-    const started = await page.request.post(`${app.origin}/api/jobs`, {
-      data: { kind: 'tile', source: first },
-    });
-    expect(started.status()).toBe(202);
+  test(
+    'a second image waits for the running job and links to it',
+    tileJob,
+    async ({ page, app }) => {
+      const first = await app.addSource('frame_1', 600, 400);
+      const second = await app.addSource('frame_2', 600, 400);
+      const started = await page.request.post(`${app.origin}/api/jobs`, {
+        data: { kind: 'tile', source: first },
+      });
+      expect(started.status()).toBe(202);
 
-    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(second)}`);
-    await expect(page.getByRole('heading', { name: 'Another job is running' })).toBeVisible();
-    await page.getByRole('link', { name: 'Show the running job' }).click();
-    await expect(page).toHaveURL(new RegExp(`#/tile/${encodeURIComponent(first)}$`));
-    await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
-  });
+      await page.goto(`${app.origin}/#/tile/${encodeURIComponent(second)}`);
+      await expect(page.getByRole('heading', { name: 'Another job is running' })).toBeVisible();
+      await screen(page, 'Tile job, another job is running');
+      await page.getByRole('link', { name: 'Show the running job' }).click();
+      await expect(page).toHaveURL(new RegExp(`#/tile/${encodeURIComponent(first)}$`));
+      await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+    },
+  );
 });
 
-test('a ready cache offers a tour instead of a rebuild', async ({ page, app }) => {
+test('a ready cache offers a tour instead of a rebuild', tileJob, async ({ page, app }) => {
   const source = await app.addSource('frame_1', 600, 400);
   await app.tile(source);
   await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
   await expect(page.getByRole('heading', { name: 'Tiles are ready' })).toBeVisible();
+  await screen(page, 'Tile job, tiles are ready');
   await page.getByRole('button', { name: 'New tour' }).click();
   await expect(page).toHaveURL(/#\/tours\/frame-1-tour$/);
 });
 
-test('the side panel credits what tiling is built on and discloses AI use', async ({
-  page,
-  app,
-}) => {
-  const source = await app.addSource('frame_1', 600, 400);
-  await app.tile(source);
-  await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
-  const panel = page.getByRole('complementary', { name: 'How tiling works' });
-  for (const name of ['OpenSeadragon', 'sharp', 'libvips', 'wallpapper', 'Roman first images']) {
-    await expect(panel.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute(
-      'target',
-      '_blank',
-    );
-  }
-  await expect(panel).toContainText('AI disclosure:');
-  await expect(panel).toContainText('Claude');
-});
+test(
+  'the side panel credits what tiling is built on and discloses AI use',
+  tileJob,
+  async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await app.tile(source);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    const panel = page.getByRole('complementary', { name: 'How tiling works' });
+    for (const name of ['OpenSeadragon', 'sharp', 'libvips', 'wallpapper', 'Roman first images']) {
+      await expect(panel.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute(
+        'target',
+        '_blank',
+      );
+    }
+    await expect(panel).toContainText('AI disclosure:');
+    await expect(panel).toContainText('Claude');
+  },
+);
