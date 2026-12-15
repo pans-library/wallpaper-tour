@@ -170,7 +170,10 @@
     "filmstrip": {
       "label": "Filmstrip",
       "empty": "Frames you add appear here, in tour order.",
-      "review": "Review frames →"
+      "review": "Review frames →",
+      "frames": "Frames in tour order",
+      "namedFrame": "Frame {number}: {name}",
+      "hint": "Click to zoom to this frame. Drag, or press Alt with an arrow key, to reorder"
     },
     "notFound": {
       "title": "Tour not found",

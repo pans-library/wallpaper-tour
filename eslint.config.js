@@ -39,6 +39,7 @@ export default tseslint.config(
               'startsWith',
               'querySelector(All)?',
               'createElement(NS)?',
+              'getContext',
               'closest',
               'matches',
               '(get|set|remove|has|toggle)Attribute',
