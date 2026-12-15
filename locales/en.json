@@ -185,7 +185,9 @@
         "5k": "5K display",
         "4k": "4K display",
         "mbp16": "16-inch MacBook Pro",
-        "mbp14": "14-inch MacBook Pro"
+        "mbp14": "14-inch MacBook Pro",
+        "qhd": "1440p display",
+        "fhd": "1080p display"
       },
       "custom": "Custom",
       "width": "Width in pixels",

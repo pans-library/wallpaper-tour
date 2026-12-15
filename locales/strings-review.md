@@ -104,8 +104,10 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.size.invalid` | editor | Draft |  |  |  | afb10908 |
 | `editor.size.preset.4k` | editor | Draft |  |  |  | 285df1de |
 | `editor.size.preset.5k` | editor | Draft |  |  |  | 01513c56 |
+| `editor.size.preset.fhd` | editor | Draft |  |  |  | c23b053b |
 | `editor.size.preset.mbp14` | editor | Draft |  |  |  | c3fa1a38 |
 | `editor.size.preset.mbp16` | editor | Draft |  |  |  | e5d8daab |
+| `editor.size.preset.qhd` | editor | Draft |  |  |  | 98eb058b |
 | `editor.size.title` | editor | Draft |  |  |  | 9a297409 |
 | `editor.size.width` | editor | Draft |  |  |  | b3f8f713 |
 | `editor.title.nameLabel` | editor | Draft |  |  |  | e076c9a3 |
