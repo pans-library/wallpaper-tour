@@ -6,6 +6,7 @@
  * `manifest.json`. The tiler writes into a temporary folder and renames it into place, so only
  * a folder with a manifest counts as a cache.
  */
+import { randomBytes } from 'node:crypto';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Workspace } from '../workspace.ts';
@@ -46,4 +47,23 @@ export async function cacheStatus(dir: string): Promise<CacheStatus> {
   } catch {
     return 'none';
   }
+}
+
+/** A fresh temporary folder for a build of the cache `name`: `tiles/.tmp-<name>-<8 hex>`. */
+export function tempCacheDir(ws: Workspace, name: string): string {
+  return join(ws.tiles, `.tmp-${name}-${randomBytes(4).toString('hex')}`);
+}
+
+/**
+ * Where a rebuild moves the cache it replaces, next to its temporary folder. Two renames swap
+ * the new cache in, so between them the cache is only here; the tile route looks here then.
+ */
+export function asideDir(tempDir: string): string {
+  return `${tempDir}-old`;
+}
+
+/** Whether a folder in `tiles/` is the cache `name`, moved aside by a rebuild's swap. */
+export function isAsideOf(folder: string, name: string): boolean {
+  const prefix = `.tmp-${name}-`;
+  return folder.startsWith(prefix) && /^[0-9a-f]{8}-old$/.test(folder.slice(prefix.length));
 }
