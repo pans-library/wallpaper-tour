@@ -197,18 +197,20 @@ export function galleryHtml(
     SIZES.map((size) => {
       const shot = row.bySize.get(size);
       if (!shot) return '';
+      const [w, h] = size.split('x');
+      const dims = `width="${w}" height="${h}"`;
       const steps =
         shot.kind === 'flow'
           ? `<ol class="steps">${shot.steps
               .map(
                 (step) =>
-                  `<li><img loading="lazy" src="${src(step.image)}" alt=""><span>${escapeHtml(step.caption)}</span></li>`,
+                  `<li><img ${dims} src="${src(step.image)}" alt=""><span>${escapeHtml(step.caption)}</span></li>`,
               )
               .join('')}</ol>`
           : '';
       // Both sizes at the same scale, so the narrower window looks narrower.
-      const width = Math.round(Number(size.split('x')[0]) * GALLERY_SCALE);
-      return `<figure id="${anchor(row.title, size)}" style="width:${width}px"><figcaption>${sizeLabel(size)}</figcaption><img loading="lazy" src="${src(shot.image)}" alt="${escapeHtml(row.title)}, ${sizeLabel(size)}">${steps}</figure>`;
+      const width = Math.round(Number(w) * GALLERY_SCALE);
+      return `<figure id="${anchor(row.title, size)}" style="width:${width}px"><figcaption>${sizeLabel(size)}</figcaption><img ${dims} src="${src(shot.image)}" alt="${escapeHtml(row.title)}, ${sizeLabel(size)}">${steps}</figure>`;
     }).join('');
   const section = (row: Row) =>
     `<section id="${anchor(row.title)}"><h3>${escapeHtml(row.title)}${row.kind === 'flow' ? ' <small>(animation)</small>' : ''}</h3><p class="meta">${row.reason ? `${escapeHtml(row.reason.replaceAll('`', ''))} · ` : ''}${escapeHtml(row.test.file)}:${row.test.line} — ${escapeHtml(row.test.title)}</p><div class="sizes">${figure(row)}</div></section>`;
@@ -216,7 +218,9 @@ export function galleryHtml(
   const rest = all.filter((row) => !row.reason);
   const source = [
     context.head ? `Commit ${escapeHtml(context.head.slice(0, 7))}` : 'Local run',
-    context.runUrl ? `<a href="${escapeHtml(context.runUrl)}">CI run</a>` : '',
+    context.runUrl
+      ? `<a href="${escapeHtml(context.runUrl)}" target="_blank" rel="noopener">CI run</a>`
+      : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -235,10 +239,10 @@ export function galleryHtml(
   .sizes { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
   figure { margin: 0; }
   figure { max-width: 100%; }
-  figure > img { display: block; width: 100%; border: 1px solid #8884; }
+  figure > img { display: block; width: 100%; height: auto; border: 1px solid #8884; }
   figcaption { opacity: 0.7; }
   .steps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-  .steps img { display: block; width: 200px; border: 1px solid #8884; }
+  .steps img { display: block; width: 200px; height: auto; border: 1px solid #8884; }
   .warning { padding: 8px 12px; border: 1px solid #c90; }
 </style>
 </head>
@@ -252,6 +256,19 @@ ${highlighted.length ? highlighted.map(section).join('\n') : '<p>No screens chan
 <summary><h2 style="display:inline">Everything else (${rest.length})</h2></summary>
 ${rest.map(section).join('\n')}
 </details>
+<script>
+  // Comment links point at one screenshot (#name-1280x800). Open "Everything else" if it is
+  // in there, and scroll again once the images are in, in case anything moved.
+  function show() {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    const details = target.closest('details');
+    if (details) details.open = true;
+    target.scrollIntoView();
+  }
+  addEventListener('hashchange', show);
+  addEventListener('load', show);
+</script>
 </body>
 </html>
 `;

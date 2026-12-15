@@ -173,7 +173,17 @@ describe('rows, comment and gallery', () => {
     expect(html).not.toContain('<b>');
     expect(html).toContain('id="library-first-run-1024x640"');
     expect(html).toContain('data:image/png;base64,');
+    // Sized up front, so a #fragment link lands on its image after the images decode.
+    expect(html).toContain('width="1280" height="800"');
+    expect(html).not.toContain('loading="lazy"');
   });
+});
+
+it('opens the CI run in a new tab', () => {
+  const html = galleryHtml([], { complete: true, shots: [] }, () => Buffer.from(''), {
+    runUrl: 'https://github.com/o/r/actions/runs/1',
+  });
+  expect(html).toContain('target="_blank" rel="noopener">CI run</a>');
 });
 
 describe('parseArgs', () => {
