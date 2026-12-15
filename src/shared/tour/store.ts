@@ -59,6 +59,8 @@ export interface TourSummary {
   name: string;
   sourcePath: string;
   frames: number;
+  /** The output size, or null when the file doesn't say. */
+  output: { width: number; height: number } | null;
   /** ISO 8601, of tour.json. */
   modified: string;
   /** False when tour.json doesn't match the schema; it can't be opened until fixed. */
@@ -110,6 +112,10 @@ export async function listProjects(ws: Workspace): Promise<TourSummary[]> {
       name: typeof data?.name === 'string' ? data.name : entry.name,
       sourcePath: typeof data?.source?.path === 'string' ? data.source.path : '',
       frames: Array.isArray(data?.frames) ? data.frames.length : 0,
+      output:
+        typeof data?.output?.width === 'number' && typeof data.output.height === 'number'
+          ? { width: data.output.width, height: data.output.height }
+          : null,
       modified: info.mtime.toISOString(),
       valid,
     });

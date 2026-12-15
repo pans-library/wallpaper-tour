@@ -1,6 +1,7 @@
 /**
- * The app shell at every size in the viewport matrix: each screen's address opens a page that
- * fits the window, unknown addresses land on the Library, and the back link returns there.
+ * The app shell at every size in the viewport matrix: each screen's address opens its screen
+ * without sideways scrolling, unknown addresses land on the Library, and the back link returns
+ * there. The Library is a page and may scroll down; the other screens fit the window.
  */
 import { expect, test, type Page } from '@playwright/test';
 
@@ -24,7 +25,9 @@ for (const [hash, screen] of screens) {
     await page.goto(`/${hash}`);
     await expect(page.locator('#app')).toHaveAttribute('data-screen', screen);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    expect(await overflow(page)).toEqual({ x: false, y: false });
+    const { x, y } = await overflow(page);
+    expect(x, 'scrolls sideways').toBe(false);
+    if (screen !== 'library') expect(y, 'scrolls down').toBe(false);
   });
 }
 

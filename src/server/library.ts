@@ -3,7 +3,7 @@
  * See docs/design.md, "Job runner and the user workflow".
  */
 import type { Dirent } from 'node:fs';
-import { readdir, realpath, stat } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import sharp from 'sharp';
 import { cacheDir, cacheName, DZI_FILE } from '../shared/tiles/cache.ts';
@@ -52,13 +52,14 @@ export async function listSources(ws: Workspace): Promise<LibrarySource[]> {
   return sources.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
-/** Walks `dir`, following symlinks (a 5 GB source is often linked in, not copied). */
-async function findImages(dir: string, seen = new Set<string>()): Promise<string[]> {
+/**
+ * Walks `dir` for images. Links to image files are followed: a 5 GB source is often linked in
+ * rather than copied. Links to folders are not, so the Library never walks outside `sources/`
+ * (a link to `/` would otherwise list the whole disk). Decided 2026-12-14.
+ */
+async function findImages(dir: string): Promise<string[]> {
   let entries: Dirent[];
   try {
-    const real = await realpath(dir);
-    if (seen.has(real)) return [];
-    seen.add(real);
     entries = await readdir(dir, { withFileTypes: true });
   } catch {
     return [];
@@ -67,15 +68,15 @@ async function findImages(dir: string, seen = new Set<string>()): Promise<string
   for (const entry of entries) {
     if (entry.name.startsWith('.')) continue;
     const full = join(dir, entry.name);
-    let isDir = entry.isDirectory();
-    let isFile = entry.isFile();
-    if (entry.isSymbolicLink()) {
-      const target = await stat(full).catch(() => null);
-      isDir = target?.isDirectory() ?? false;
-      isFile = target?.isFile() ?? false;
+    if (entry.isDirectory()) {
+      found.push(...(await findImages(full)));
+      continue;
     }
-    if (isDir) found.push(...(await findImages(full, seen)));
-    else if (isFile && SOURCE_EXTENSIONS.has(extname(entry.name).toLowerCase())) found.push(full);
+    if (!SOURCE_EXTENSIONS.has(extname(entry.name).toLowerCase())) continue;
+    const isFile =
+      entry.isFile() ||
+      (entry.isSymbolicLink() && ((await stat(full).catch(() => null))?.isFile() ?? false));
+    if (isFile) found.push(full);
   }
   return found;
 }

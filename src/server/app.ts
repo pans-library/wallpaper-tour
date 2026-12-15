@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { statfs } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
@@ -45,7 +46,11 @@ export function buildApp({
 
   app.get('/api/health', async () => ({ ok: true }));
 
-  app.get('/api/workspace', async () => ({ path: workspace.root }));
+  // Free space is what the Library header shows next to the tile caches' size.
+  app.get('/api/workspace', async () => {
+    const fs = await statfs(workspace.root).catch(() => null);
+    return { path: workspace.root, freeBytes: fs ? fs.bavail * fs.bsize : null };
+  });
 
   app.get('/api/library', async () => ({ sources: await listSources(workspace) }));
 

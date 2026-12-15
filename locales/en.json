@@ -10,6 +10,62 @@
       "body": "This screen comes in a later version of the app."
     }
   },
+  "library": {
+    "title": "Source images",
+    "addHint": "Add large images to the sources folder in your workspace.",
+    "checkAgain": "Check again",
+    "separator": " · ",
+    "pixels": "{width, number, ::group-off} × {height, number, ::group-off}",
+    "unreadable": "Can't read this image",
+    "usage": "{tiles} in tile caches · {free} free",
+    "usageTilesOnly": "{tiles} in tile caches",
+    "column": {
+      "image": "Image",
+      "pixels": "Pixels",
+      "file": "File",
+      "cache": "Tile cache",
+      "action": "Action"
+    },
+    "cache": {
+      "ready": "Ready",
+      "stale": "Out of date",
+      "staleHint": "Built with other tile settings or library versions. It still works; rebuilding brings it up to date.",
+      "sourceChanged": "Source changed: rebuild needed",
+      "none": "Not tiled",
+      "size": "· {size}",
+      "estimate": "· about {size} to build",
+      "tiling": "Tiling: {percent, number, percent}"
+    },
+    "action": {
+      "newTour": "New tour",
+      "open": "Open",
+      "rebuild": "Rebuild tiles",
+      "follow": "Show progress"
+    },
+    "newTourName": "{source} tour",
+    "newTourFailed": "Couldn't create the tour: {message}",
+    "error": {
+      "title": "The Library didn't load",
+      "body": "The server didn't answer as expected ({message}). Check that it's still running, then try again."
+    },
+    "firstRun": {
+      "kicker": "First run",
+      "title": "Add your first image",
+      "body": "Everything lives in one workspace folder: the large images you download, their tile caches, your tours and your exports. The app only sees inside it.",
+      "workspace": "Workspace",
+      "sources": "Put images in",
+      "sourcesFolder": "{workspace}/sources",
+      "formats": "TIFF, PNG, JPEG and WebP files work, in any subfolder. A large image can be a link to a file elsewhere rather than a copy; links to folders aren't followed.",
+      "otherFolder": "To use another folder, stop the app and start it again with WORKSPACE=<folder> npm start."
+    },
+    "tours": {
+      "title": "Tours",
+      "empty": "No tours yet. Start one with New tour on a tiled image.",
+      "frames": "{count, plural, =0 {No frames} one {# frame} other {# frames}}",
+      "saved": "saved {date}",
+      "invalid": "This tour file doesn't match the schema, so it can't be opened. Run npm run doctor for details."
+    }
+  },
   "credits": {
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
   },
