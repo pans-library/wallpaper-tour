@@ -456,7 +456,8 @@ a.tour:hover {
 }
 .tour-credit {
   flex: 0 100 auto;
-  min-width: 0;
+  /* Never shrinks to nothing, which would leave its divider standing alone. */
+  min-width: 5em;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 11px;
