@@ -2,6 +2,7 @@ import { createI18n } from '../shared/i18n.ts';
 import { startApp } from './app.ts';
 import { library } from './screens/library.ts';
 import { notBuilt } from './screens/not-built.ts';
+import { tileJob } from './screens/tile-job.ts';
 
 const i18n = await createI18n(navigator.language);
 document.documentElement.lang = i18n.language;
@@ -10,7 +11,7 @@ const root = document.querySelector<HTMLElement>('#app');
 if (root) {
   startApp(root, i18n, {
     library,
-    tile: notBuilt,
+    tile: tileJob,
     editor: notBuilt,
     review: notBuilt,
     export: notBuilt,

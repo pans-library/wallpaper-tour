@@ -66,6 +66,84 @@
       "invalid": "This tour file doesn't match the schema, so it can't be opened. Run npm run doctor for details."
     }
   },
+  "tileJob": {
+    "topbar": "Tiling {file}",
+    "kicker": "Tile job · once per image",
+    "title": "Building tiles for {file}",
+    "starting": "Starting…",
+    "progressLabel": "Tile job progress",
+    "progress": "{percent, number, percent} · {done, number} of {total, number} tiles",
+    "eta": "About {time} left",
+    "etaUnknown": "Working out the time left…",
+    "stats": {
+      "tiles": "Tiles written",
+      "elapsed": "Time so far"
+    },
+    "note": "When the tiles are ready, the editor opens on its own. You can leave this page meanwhile: the job keeps running and the Library shows its progress. When it finishes, the job exits and its memory is freed.",
+    "cancel": "Cancel job",
+    "cancelling": "Stopping…",
+    "done": "Tiles are ready. Opening the editor…",
+    "startAgain": "Start again",
+    "tryAgain": "Try again",
+    "cancelled": {
+      "title": "Tiling stopped",
+      "body": "The half-built tiles were removed. You can start again at any time."
+    },
+    "failed": {
+      "title": "Tiling didn't finish",
+      "body": "Something went wrong: {reason}"
+    },
+    "lost": {
+      "title": "Tiling was interrupted",
+      "body": "The server stopped sending progress, probably because it was stopped or restarted. Tiling can't resume, so it starts over. Make sure the app is running, then start over.",
+      "action": "Start over"
+    },
+    "busy": {
+      "title": "Another job is running",
+      "body": "One job runs at a time, so this image can be tiled when that one finishes.",
+      "follow": "Show the running job"
+    },
+    "ready": {
+      "title": "Tiles are ready",
+      "body": "{file} already has a tile cache."
+    },
+    "stale": {
+      "title": "Tiles are out of date",
+      "body": "{file} has a tile cache built with other settings or library versions. It still works, and a rebuild brings it up to date."
+    },
+    "missing": {
+      "title": "Image not found",
+      "body": "There's no {file} in the workspace's sources folder."
+    },
+    "how": {
+      "title": "How tiling works",
+      "body": "A deep-zoom viewer never loads the whole image. The tiler cuts the source into 512-pixel tiles, then halves the image and tiles it again, level by level, until it fits in a single tile. The editor then fetches only the tiles for the area and zoom you're looking at, so a billion-pixel image pans as smoothly as a photo."
+    },
+    "builtOn": {
+      "title": "Built on",
+      "openseadragon": {
+        "name": "OpenSeadragon",
+        "description": "The deep-zoom viewer that shows these tiles in the editor."
+      },
+      "sharp": {
+        "name": "sharp",
+        "description": "The Node image library that writes the tiles and crops your export frames."
+      },
+      "libvips": {
+        "name": "libvips",
+        "description": "The engine under sharp. It streams huge files in strips."
+      },
+      "wallpapper": {
+        "name": "wallpapper",
+        "description": "Turns your exported frames into a dynamic HEIC on your Mac."
+      },
+      "roman": {
+        "name": "Roman first images",
+        "description": "NASA's source images. Credit: NASA, STScI, Caltech/IPAC."
+      }
+    },
+    "aiLabel": "AI disclosure:"
+  },
   "credits": {
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
   },

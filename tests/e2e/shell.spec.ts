@@ -1,7 +1,8 @@
 /**
  * The app shell at every size in the viewport matrix: each screen's address opens its screen
  * without sideways scrolling, unknown addresses land on the Library, and the back link returns
- * there. The Library is a page and may scroll down; the other screens fit the window.
+ * there. The Library and the tile job are pages and may scroll down; the full-window screens
+ * (editor, review, export) fit the window.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { screen as takeScreen } from './fixtures/screen.ts';
@@ -21,18 +22,28 @@ const screens = [
   ['#/tours/frame-tour/export', 'export'],
 ] as const;
 
+/** Screens that are pages and may scroll down. */
+const pages = new Set<string>(['library', 'tile']);
+/**
+ * Screens built so far, tagged by their file in src/web/screens/. The others draw
+ * src/web/screens/not-built.ts.
+ */
+const built = new Map<string, string>([
+  ['library', '@library'],
+  ['tile', '@tile-job'],
+]);
+
 for (const [hash, screen] of screens) {
-  // Screens not built yet draw src/web/screens/not-built.ts.
-  const tag = screen === 'library' ? ['@library'] : [`@${screen}`, '@not-built'];
+  const tag = [built.get(screen) ?? `@${screen}`, ...(built.has(screen) ? [] : ['@not-built'])];
   test(`${screen} screen opens at its address and fits the window`, { tag }, async ({ page }) => {
     await page.goto(`/${hash}`);
     await expect(page.locator('#app')).toHaveAttribute('data-screen', screen);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const { x, y } = await overflow(page);
     expect(x, 'scrolls sideways').toBe(false);
-    if (screen !== 'library') expect(y, 'scrolls down').toBe(false);
-    // The Library has its own screenshots in library.spec.ts, with images in it.
-    if (screen !== 'library') await takeScreen(page, `Shell, ${screen} screen`);
+    if (!pages.has(screen)) expect(y, 'scrolls down').toBe(false);
+    // Built screens have their own screenshots in their specs, with images in them.
+    if (!built.has(screen)) await takeScreen(page, `Shell, ${screen} screen`);
   });
 }
 

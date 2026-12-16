@@ -122,6 +122,52 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.notBuilt.body` | shell | Reviewed | blackpan2 | #110 | 83af318 | d4f5e0f6 |
 | `shell.notBuilt.title` | shell | Reviewed | blackpan2 | #110 | 83af318 | 45ecacee |
+| `tileJob.aiLabel` | tileJob ⚑ | Awaiting merge | blackpan2 | #112 |  | b5dcc7c8 |
+| `tileJob.builtOn.libvips.description` | tileJob | Awaiting merge | blackpan2 | #112 |  | aa5140c5 |
+| `tileJob.builtOn.libvips.name` | tileJob | Awaiting merge | blackpan2 | #112 |  | 06423e0a |
+| `tileJob.builtOn.openseadragon.description` | tileJob | Awaiting merge | blackpan2 | #112 |  | d1f04dfd |
+| `tileJob.builtOn.openseadragon.name` | tileJob | Awaiting merge | blackpan2 | #112 |  | 975b0e40 |
+| `tileJob.builtOn.roman.description` | tileJob ⚑ | Awaiting merge | blackpan2 | #112 |  | 22a08641 |
+| `tileJob.builtOn.roman.name` | tileJob | Awaiting merge | blackpan2 | #112 |  | fdad83f8 |
+| `tileJob.builtOn.sharp.description` | tileJob | Awaiting merge | blackpan2 | #112 |  | 0fe81c91 |
+| `tileJob.builtOn.sharp.name` | tileJob | Awaiting merge | blackpan2 | #112 |  | 632e9302 |
+| `tileJob.builtOn.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | 1f05a310 |
+| `tileJob.builtOn.wallpapper.description` | tileJob | Awaiting merge | blackpan2 | #112 |  | 6d090a0c |
+| `tileJob.builtOn.wallpapper.name` | tileJob | Awaiting merge | blackpan2 | #112 |  | 62fc0c38 |
+| `tileJob.busy.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | 2ae9b991 |
+| `tileJob.busy.follow` | tileJob | Awaiting merge | blackpan2 | #112 |  | 6b0bd43c |
+| `tileJob.busy.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | f5f195ba |
+| `tileJob.cancel` | tileJob | Awaiting merge | blackpan2 | #112 |  | a5032d26 |
+| `tileJob.cancelled.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | 5cdf9b40 |
+| `tileJob.cancelled.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | 59ccf2fb |
+| `tileJob.cancelling` | tileJob | Awaiting merge | blackpan2 | #112 |  | bbe85741 |
+| `tileJob.done` | tileJob | Awaiting merge | blackpan2 | #112 |  | 01caa6a1 |
+| `tileJob.eta` | tileJob | Awaiting merge | blackpan2 | #112 |  | fb8476b3 |
+| `tileJob.etaUnknown` | tileJob | Awaiting merge | blackpan2 | #112 |  | d795ab3a |
+| `tileJob.failed.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | c1d2ee29 |
+| `tileJob.failed.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | b78e9d13 |
+| `tileJob.how.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | 0194253f |
+| `tileJob.how.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | 7ed4abbf |
+| `tileJob.kicker` | tileJob | Awaiting merge | blackpan2 | #112 |  | cbb51cce |
+| `tileJob.lost.action` | tileJob | Awaiting merge | blackpan2 | #112 |  | 5eed7e9f |
+| `tileJob.lost.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | 0be7aca1 |
+| `tileJob.lost.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | 5e20f295 |
+| `tileJob.missing.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | a938f952 |
+| `tileJob.missing.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | c8370390 |
+| `tileJob.note` | tileJob | Awaiting merge | blackpan2 | #112 |  | c174cb8c |
+| `tileJob.progress` | tileJob | Awaiting merge | blackpan2 | #112 |  | deb164d2 |
+| `tileJob.progressLabel` | tileJob | Awaiting merge | blackpan2 | #112 |  | 121a11e1 |
+| `tileJob.ready.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | fa559c28 |
+| `tileJob.ready.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | 5b3c62b1 |
+| `tileJob.stale.body` | tileJob | Awaiting merge | blackpan2 | #112 |  | 2f88e69f |
+| `tileJob.stale.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | 3505f295 |
+| `tileJob.startAgain` | tileJob | Awaiting merge | blackpan2 | #112 |  | 962e64b7 |
+| `tileJob.starting` | tileJob | Awaiting merge | blackpan2 | #112 |  | bbe5fc3b |
+| `tileJob.stats.elapsed` | tileJob | Awaiting merge | blackpan2 | #112 |  | 99409db6 |
+| `tileJob.stats.tiles` | tileJob | Awaiting merge | blackpan2 | #112 |  | f10a8ec7 |
+| `tileJob.title` | tileJob | Awaiting merge | blackpan2 | #112 |  | aa17f35d |
+| `tileJob.topbar` | tileJob | Awaiting merge | blackpan2 | #112 |  | a2ac6661 |
+| `tileJob.tryAgain` | tileJob | Awaiting merge | blackpan2 | #112 |  | d8b8392e |
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
 | `tour.issue.enlarged` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 1064e6af |

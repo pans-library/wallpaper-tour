@@ -7,6 +7,8 @@
     "tour.issue.sameHour",
     "tour.issue.manyFrames",
     "export.credits.credit",
-    "export.credits.noCredit"
+    "export.credits.noCredit",
+    "tileJob.builtOn.roman.description",
+    "tileJob.aiLabel"
   ]
 }

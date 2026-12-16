@@ -39,7 +39,9 @@ export function buildApp({
   jobs,
   logger = process.env.NODE_ENV !== 'test',
 }: AppOptions) {
-  const app = Fastify({ logger });
+  // A local app has no clients to drain politely: closing it ends every connection, including
+  // keep-alive ones a browser tab still holds, so stopping the server never waits on a tab.
+  const app = Fastify({ logger, forceCloseConnections: true });
   registerRequestGuard(app, { port, extraOriginPorts: dev ? [DEV_PORT] : [] });
   const runner = new JobRunner({ workspace, ...jobs });
   app.addHook('onClose', () => runner.close());

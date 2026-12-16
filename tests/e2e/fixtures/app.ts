@@ -11,8 +11,9 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base } from '@playwright/test';
+import type { FastifyInstance } from 'fastify';
 import { buildTileCache } from '../../../src/jobs/tile.ts';
-import { buildApp, HOST } from '../../../src/server/app.ts';
+import { buildApp, HOST, type AppOptions } from '../../../src/server/app.ts';
 import {
   ensureWorkspace,
   resolveWorkspace,
@@ -27,6 +28,18 @@ export interface AppFixture {
   addSource(folder: string, width: number, height: number): Promise<string>;
   /** Builds a tile cache for a source in the workspace. */
   tile(sourcePath: string): Promise<void>;
+  /**
+   * Stops the server, as if it had been quit: requests are refused until `start`. A running
+   * job stops with it. Does nothing if it is already stopped.
+   */
+  stop(): Promise<void>;
+  /**
+   * Starts a new server on the same port and workspace. Does nothing if one is running. The
+   * job list starts empty, as after a real restart.
+   */
+  start(): Promise<void>;
+  /** `stop` then `start`. */
+  restart(): Promise<void>;
 }
 
 async function freePort(): Promise<number> {
@@ -40,16 +53,26 @@ async function freePort(): Promise<number> {
   });
 }
 
-export const test = base.extend<{ app: AppFixture }>({
-  // Playwright reads a fixture's dependencies from this pattern, so it must be written out.
-  // eslint-disable-next-line no-empty-pattern
-  app: async ({}, use) => {
+export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
+  /** Job runner settings for the app, e.g. a stand-in worker: `test.use({ jobs: { … } })`. */
+  jobs: [{}, { option: true }],
+  app: async ({ jobs }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'wt-e2e-'));
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
     const port = await freePort();
-    const app = buildApp({ workspace, port, logger: false });
-    await app.listen({ host: HOST, port });
+    let app: FastifyInstance | null = null;
+    const start = async () => {
+      if (app) return;
+      app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
+      await app.listen({ host: HOST, port });
+    };
+    const stop = async () => {
+      const running = app;
+      app = null;
+      await running?.close();
+    };
+    await start();
     try {
       await use({
         origin: `http://${HOST}:${port}`,
@@ -63,9 +86,15 @@ export const test = base.extend<{ app: AppFixture }>({
         async tile(sourcePath) {
           await buildTileCache({ workspace, sourcePath });
         },
+        stop,
+        start,
+        async restart() {
+          await stop();
+          await start();
+        },
       });
     } finally {
-      await app.close();
+      await stop();
       await rm(dir, { recursive: true, force: true });
     }
   },

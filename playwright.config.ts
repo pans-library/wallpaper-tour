@@ -24,7 +24,9 @@ export default defineConfig({
   projects: [
     ...viewports.map(([width, height]) => ({
       name: `chromium-${width}x${height}`,
-      testIgnore: /tile-|request-guard/,
+      // The tile and server specs run once in their own projects below. Named one by one, so
+      // a new spec that merely starts with "tile-" (like the tile job screen's) still runs here.
+      testIgnore: /tile-(render|rebuild|perf)\.spec|request-guard\.spec/,
       use: { ...devices['Desktop Chrome'], viewport: { width, height } },
     })),
     // Tile caches in OpenSeadragon: once, at the mocks' laptop size (fewer tiles per screen
