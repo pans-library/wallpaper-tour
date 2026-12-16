@@ -5,4 +5,4 @@ package-lock.json
 docs/design/canvas/
 # Claude Code worktrees of other sessions, inside this checkout
 .claude/worktrees/
-screens/
+/screens/
