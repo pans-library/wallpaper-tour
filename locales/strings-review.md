@@ -149,8 +149,9 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `tileJob.how.body` | tileJob | Draft |  |  |  | 0194253f |
 | `tileJob.how.title` | tileJob | Draft |  |  |  | 7ed4abbf |
 | `tileJob.kicker` | tileJob | Draft |  |  |  | cbb51cce |
-| `tileJob.lost.body` | tileJob | Draft |  |  |  | 97d48715 |
-| `tileJob.lost.title` | tileJob | Draft |  |  |  | 1a7990c7 |
+| `tileJob.lost.action` | tileJob | Draft |  |  |  | 5eed7e9f |
+| `tileJob.lost.body` | tileJob | Draft |  |  |  | 0be7aca1 |
+| `tileJob.lost.title` | tileJob | Draft |  |  |  | 5e20f295 |
 | `tileJob.missing.body` | tileJob | Draft |  |  |  | a938f952 |
 | `tileJob.missing.title` | tileJob | Draft |  |  |  | c8370390 |
 | `tileJob.note` | tileJob | Draft |  |  |  | c174cb8c |

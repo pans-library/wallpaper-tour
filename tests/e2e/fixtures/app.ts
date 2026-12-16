@@ -27,6 +27,11 @@ export interface AppFixture {
   addSource(folder: string, width: number, height: number): Promise<string>;
   /** Builds a tile cache for a source in the workspace. */
   tile(sourcePath: string): Promise<void>;
+  /**
+   * Stops the server and starts a new one on the same port and workspace, as if it had been
+   * stopped and started again. Running jobs and the job list do not survive it.
+   */
+  restart(): Promise<void>;
 }
 
 async function freePort(): Promise<number> {
@@ -48,8 +53,12 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
     const port = await freePort();
-    const app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
-    await app.listen({ host: HOST, port });
+    const start = async () => {
+      const app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
+      await app.listen({ host: HOST, port });
+      return app;
+    };
+    let app = await start();
     try {
       await use({
         origin: `http://${HOST}:${port}`,
@@ -62,6 +71,10 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
         },
         async tile(sourcePath) {
           await buildTileCache({ workspace, sourcePath });
+        },
+        async restart() {
+          await app.close();
+          app = await start();
         },
       });
     } finally {

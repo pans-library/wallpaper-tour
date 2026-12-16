@@ -94,8 +94,9 @@
       "body": "Something went wrong: {reason}"
     },
     "lost": {
-      "title": "Lost track of the job",
-      "body": "The server stopped sending progress, perhaps because it restarted. Try again to see where things stand."
+      "title": "Tiling was interrupted",
+      "body": "The server stopped sending progress, probably because it was stopped or restarted. Tiling can't resume, so it starts over. Make sure the app is running, then start over.",
+      "action": "Start over"
     },
     "busy": {
       "title": "Another job is running",

@@ -229,7 +229,7 @@ function watch(ctx: Ctx, panel: HTMLElement, file: string, source: LibrarySource
       clearInterval(tick);
       panel.replaceChildren(
         ...message(i18n.t('tileJob.lost.title'), i18n.t('tileJob.lost.body')),
-        button(i18n.t('tileJob.tryAgain'), () => void begin(ctx, panel, file)),
+        button(i18n.t('tileJob.lost.action'), () => void begin(ctx, panel, file)),
       );
     },
   });

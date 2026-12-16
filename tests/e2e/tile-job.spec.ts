@@ -132,6 +132,35 @@ test.describe('a job that waits', () => {
   });
 
   test(
+    'a job lost to a server restart says so and can start over',
+    tileJob,
+    async ({ page, app }) => {
+      const source = await app.addSource('frame_1', 600, 400);
+      const streams = await recordStreams(page);
+      await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+      await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+
+      // The new server has never heard of the job, so the page's stream gives up on it.
+      await app.restart();
+      await expect(page.getByRole('heading', { name: 'Tiling was interrupted' })).toBeVisible({
+        timeout: 15_000,
+      });
+      await screen(page, 'Tile job, interrupted');
+      const log = await streams();
+      expect(
+        log.named.filter((e) => e.state !== 'running'),
+        'no final state arrived',
+      ).toEqual([]);
+
+      // Start over looks afresh: the source still has no cache, so a new job starts.
+      await page.getByRole('button', { name: 'Start over' }).click();
+      await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+      const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
+      expect(jobs.running).toMatchObject({ kind: 'tile', params: { source } });
+    },
+  );
+
+  test(
     'an open Library follows a job started and cancelled elsewhere',
     tileJob,
     async ({ page, app }) => {
