@@ -12,7 +12,8 @@ if (root) {
   startApp(root, i18n, {
     library,
     tile: tileJob,
-    editor: notBuilt,
+    // OpenSeadragon is most of the bundle; the pages that don't show the image never load it.
+    editor: async (ctx) => (await import('./screens/editor.ts')).editor(ctx),
     review: notBuilt,
     export: notBuilt,
   });

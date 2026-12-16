@@ -43,6 +43,8 @@ export default tseslint.config(
               'classList\\.(add|remove|toggle|contains)',
               // The JSON API client: its first argument is a URL.
               'api',
+              // Tool bar icons, by name.
+              'icon',
             ],
           },
           // Element props and route fields that are plumbing, never shown as text. Props that
@@ -72,6 +74,8 @@ export default tseslint.config(
               'dateStyle',
               'timeStyle',
               'content-type',
+              // OpenSeadragon's minimap colours.
+              'navigator[A-Za-z]+',
               'data-[a-z-]+',
               'aria-(hidden|current|pressed|expanded|controls|describedby|labelledby|live|haspopup|busy)',
             ],

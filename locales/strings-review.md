@@ -72,6 +72,22 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
+| `editor.filmstrip.empty` | editor | Awaiting merge | blackpan2 | #113 |  | bc193450 |
+| `editor.filmstrip.label` | editor | Awaiting merge | blackpan2 | #113 |  | d9b59126 |
+| `editor.filmstrip.review` | editor | Awaiting merge | blackpan2 | #113 |  | af788df6 |
+| `editor.image` | editor | Awaiting merge | blackpan2 | #113 |  | ba0b6b59 |
+| `editor.loadFailed.body` | editor | Awaiting merge | blackpan2 | #113 |  | f2a3abf2 |
+| `editor.loadFailed.title` | editor | Awaiting merge | blackpan2 | #113 |  | 0267fc56 |
+| `editor.minimap` | editor | Awaiting merge | blackpan2 | #113 |  | c7626da9 |
+| `editor.noSource.body` | editor | Awaiting merge | blackpan2 | #113 |  | be1ab40c |
+| `editor.notFound.body` | editor | Awaiting merge | blackpan2 | #113 |  | 4dbe8c61 |
+| `editor.notFound.title` | editor | Awaiting merge | blackpan2 | #113 |  | 56aaf6ef |
+| `editor.noTiles.body` | editor | Awaiting merge | blackpan2 | #113 |  | 1d82c243 |
+| `editor.noTiles.build` | editor | Awaiting merge | blackpan2 | #113 |  | e3991b65 |
+| `editor.noTiles.title` | editor | Awaiting merge | blackpan2 | #113 |  | b6995b7d |
+| `editor.tools.label` | editor | Awaiting merge | blackpan2 | #113 |  | ea93d6a2 |
+| `editor.tools.pan` | editor | Awaiting merge | blackpan2 | #113 |  | fd92d952 |
+| `editor.tools.panHint` | editor | Awaiting merge | blackpan2 | #113 |  | f43aa166 |
 | `export.credits.credit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | d69a38a9 |
 | `export.credits.file` | export | Reviewed | blackpan2 | #106 | d06b07a | 3e13b953 |
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |

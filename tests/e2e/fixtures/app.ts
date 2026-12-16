@@ -21,6 +21,8 @@ import {
   resolveWorkspace,
   type Workspace,
 } from '../../../src/shared/workspace.ts';
+import { createTour } from '../../../src/shared/tour/store.ts';
+import type { Tour } from '../../../src/shared/tour/types.ts';
 import { makeSourceImage } from '../../helpers/source-image.ts';
 
 export interface AppFixture {
@@ -48,6 +50,8 @@ export interface AppFixture {
   start(): Promise<void>;
   /** `stop` then `start`. */
   restart(): Promise<void>;
+  /** A tiled gradient source with a tour on it, ready for the editor; returns the tour's slug. */
+  tourOn(folder: string, width: number, height: number, tour?: Partial<Tour>): Promise<string>;
 }
 
 async function freePort(): Promise<number> {
@@ -113,6 +117,20 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
         async restart() {
           await stop();
           await start();
+        },
+        async tourOn(folder, width, height, tour = {}) {
+          const path = await this.addSource(folder, width, height);
+          await this.tile(path);
+          const created = await createTour(workspace, {
+            schemaVersion: 1,
+            name: `${folder} tour`,
+            source: { path, width, height },
+            output: { width: 5120, height: 2880, format: 'png' },
+            mode: 'time',
+            frames: [],
+            ...tour,
+          });
+          return created.slug;
         },
       });
     } finally {
