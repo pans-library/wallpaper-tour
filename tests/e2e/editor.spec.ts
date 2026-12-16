@@ -11,6 +11,9 @@ import type { Page } from '@playwright/test';
 import sharp from 'sharp';
 import { closeTo, expectedColour } from '../helpers/source-image.ts';
 import { expect, test } from './fixtures/app.ts';
+import { screen } from './fixtures/screen.ts';
+
+const editor = { tag: '@editor' };
 
 const W = 4000;
 const H = 3000;
@@ -23,67 +26,71 @@ async function fullyLoaded(page: Page) {
   });
 }
 
-test('at 1:1 the screen shows the source pixels at the right place', async ({ page, app }) => {
-  const slug = await app.tourOn('frame_1', W, H);
-  const failed: string[] = [];
-  page.on('response', (r) => {
-    if (r.url().includes('/tiles/') && !r.ok()) failed.push(r.url());
-  });
-  await page.goto(`${app.origin}/#/tours/${slug}`);
-  await fullyLoaded(page);
-
-  // Centre on a point off the middle, so a mirrored or offset image would show.
-  const centre = { x: 2600, y: 1100 };
-  await page.evaluate(({ x, y }) => {
-    const viewer = window.wallpaperTour!.editor!.viewer;
-    const vp = viewer.viewport;
-    vp.panTo(vp.imageToViewportCoordinates(x, y), true);
-    vp.zoomTo(vp.imageToViewportZoom(1), undefined, true);
-  }, centre);
-  await fullyLoaded(page);
-
-  const zoom = await page.evaluate(() => {
-    const vp = window.wallpaperTour!.editor!.viewer.viewport;
-    return vp.viewportToImageZoom(vp.getZoom(true));
-  });
-  expect(zoom).toBeCloseTo(1, 2);
-
-  // A 3 × 3 grid of source points around the centre, 150 px apart, and where each one is drawn.
-  const points = [-150, 0, 150].flatMap((dy) =>
-    [-150, 0, 150].map((dx) => ({ x: centre.x + dx, y: centre.y + dy })),
-  );
-  const onScreen = await page.evaluate((pts) => {
-    const viewer = window.wallpaperTour!.editor!.viewer;
-    const box = viewer.element.getBoundingClientRect();
-    return pts.map((p) => {
-      const at = viewer.viewport.viewportToViewerElementCoordinates(
-        viewer.viewport.imageToViewportCoordinates(p.x, p.y),
-      );
-      return { x: Math.round(box.left + at.x), y: Math.round(box.top + at.y) };
+test(
+  'at 1:1 the screen shows the source pixels at the right place',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H);
+    const failed: string[] = [];
+    page.on('response', (r) => {
+      if (r.url().includes('/tiles/') && !r.ok()) failed.push(r.url());
     });
-  }, points);
+    await page.goto(`${app.origin}/#/tours/${slug}`);
+    await fullyLoaded(page);
 
-  // Hide the islands, so only the image is in the screenshot.
-  await page.addStyleTag({ content: '.island { visibility: hidden !important; }' });
-  const shot = await page.screenshot();
-  const { data, info } = await sharp(shot)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  for (const [i, point] of points.entries()) {
-    const { x, y } = onScreen[i]!;
-    expect(x >= 0 && y >= 0 && x < info.width && y < info.height, 'point on screen').toBe(true);
-    const at = (y * info.width + x) * 3;
-    const actual = [data[at]!, data[at + 1]!, data[at + 2]!];
-    const expected = expectedColour(point.x, point.y, W, H);
-    expect(closeTo(actual, expected), `${JSON.stringify(point)}: ${actual} vs ${expected}`).toBe(
-      true,
+    // Centre on a point off the middle, so a mirrored or offset image would show.
+    const centre = { x: 2600, y: 1100 };
+    await page.evaluate(({ x, y }) => {
+      const viewer = window.wallpaperTour!.editor!.viewer;
+      const vp = viewer.viewport;
+      vp.panTo(vp.imageToViewportCoordinates(x, y), true);
+      vp.zoomTo(vp.imageToViewportZoom(1), undefined, true);
+    }, centre);
+    await fullyLoaded(page);
+
+    const zoom = await page.evaluate(() => {
+      const vp = window.wallpaperTour!.editor!.viewer.viewport;
+      return vp.viewportToImageZoom(vp.getZoom(true));
+    });
+    expect(zoom).toBeCloseTo(1, 2);
+
+    // A 3 × 3 grid of source points around the centre, 150 px apart, and where each one is drawn.
+    const points = [-150, 0, 150].flatMap((dy) =>
+      [-150, 0, 150].map((dx) => ({ x: centre.x + dx, y: centre.y + dy })),
     );
-  }
-  expect(failed).toEqual([]);
-});
+    const onScreen = await page.evaluate((pts) => {
+      const viewer = window.wallpaperTour!.editor!.viewer;
+      const box = viewer.element.getBoundingClientRect();
+      return pts.map((p) => {
+        const at = viewer.viewport.viewportToViewerElementCoordinates(
+          viewer.viewport.imageToViewportCoordinates(p.x, p.y),
+        );
+        return { x: Math.round(box.left + at.x), y: Math.round(box.top + at.y) };
+      });
+    }, points);
 
-test('the islands fit the window without overlapping', async ({ page, app }) => {
+    // Hide the islands, so only the image is in the screenshot.
+    await page.addStyleTag({ content: '.island { visibility: hidden !important; }' });
+    const shot = await page.screenshot();
+    const { data, info } = await sharp(shot)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    for (const [i, point] of points.entries()) {
+      const { x, y } = onScreen[i]!;
+      expect(x >= 0 && y >= 0 && x < info.width && y < info.height, 'point on screen').toBe(true);
+      const at = (y * info.width + x) * 3;
+      const actual = [data[at]!, data[at + 1]!, data[at + 2]!];
+      const expected = expectedColour(point.x, point.y, W, H);
+      expect(closeTo(actual, expected), `${JSON.stringify(point)}: ${actual} vs ${expected}`).toBe(
+        true,
+      );
+    }
+    expect(failed).toEqual([]);
+  },
+);
+
+test('the islands fit the window without overlapping', editor, async ({ page, app }) => {
   const slug = await app.tourOn('frame_1', 1200, 800, {
     name: 'A tour with a fairly long name to test how the title island fits',
     source: {
@@ -135,9 +142,10 @@ test('the islands fit the window without overlapping', async ({ page, app }) => 
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/A tour with a fairly long/);
   await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
+  await screen(page, 'Editor, a tour with no frames yet');
 });
 
-test('a tour whose image has no tiles points to the tile job', async ({ page, app }) => {
+test('a tour whose image has no tiles points to the tile job', editor, async ({ page, app }) => {
   const source = await app.addSource('frame_1', 600, 400);
   const res = await page.request.post(`${app.origin}/api/tours`, {
     data: {
@@ -156,9 +164,10 @@ test('a tour whose image has no tiles points to the tile job', async ({ page, ap
     'href',
     `#/tile/${encodeURIComponent(source)}`,
   );
+  await screen(page, 'Editor, image needs tiles first');
 });
 
-test('leaving the editor tears the viewer down', async ({ page, app }) => {
+test('leaving the editor tears the viewer down', editor, async ({ page, app }) => {
   const slug = await app.tourOn('frame_1', 1200, 800);
   await page.goto(`${app.origin}/#/tours/${slug}`);
   await fullyLoaded(page);

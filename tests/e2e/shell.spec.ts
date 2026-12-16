@@ -31,6 +31,7 @@ const pages = new Set<string>(['library', 'tile']);
 const built = new Map<string, string>([
   ['library', '@library'],
   ['tile', '@tile-job'],
+  ['editor', '@editor'],
 ]);
 
 for (const [hash, screen] of screens) {
