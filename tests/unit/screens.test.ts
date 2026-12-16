@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createI18n } from '../../src/shared/i18n.ts';
+import {
+  clearShownStrings,
+  recordShownStrings,
+  SHOWN_STRINGS,
+} from '../../src/web/shown-strings.ts';
 import {
   ALL_LABEL,
+  changedKeys,
   commentMarkdown,
   earlierVersions,
   COMMENT_MARKER,
@@ -11,6 +18,8 @@ import {
   parseDiff,
   reasonFor,
   rows,
+  stringChanges,
+  webKeyMatcher,
   type Changes,
   type Manifest,
   type Shot,
@@ -125,6 +134,173 @@ describe('reasonFor', () => {
 
   it('highlights everything with the label', () => {
     expect(reasonFor(shot(), new Map(), [ALL_LABEL])).toMatch(ALL_LABEL);
+  });
+});
+
+describe('recording the strings a page draws', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const browser = (webdriver: boolean) => {
+    const window: Partial<Window> = {};
+    vi.stubGlobal('navigator', { webdriver });
+    vi.stubGlobal('window', window);
+    return window;
+  };
+
+  it('records each key asked for, under test automation, until the next screen', async () => {
+    const window = browser(true);
+    const i18n = await createI18n();
+    recordShownStrings(i18n);
+    expect(i18n.t('library.pixels', { width: 2, height: 1 })).toBe('2 × 1');
+    i18n.t(['tileJob.title', 'app.title']);
+    expect([...window[SHOWN_STRINGS]!]).toEqual(['library.pixels', 'tileJob.title', 'app.title']);
+    clearShownStrings();
+    expect(window[SHOWN_STRINGS]!.size).toBe(0);
+  });
+
+  it('records nothing for a real user', async () => {
+    const window = browser(false);
+    const i18n = await createI18n();
+    const t = i18n.t;
+    recordShownStrings(i18n);
+    expect(i18n.t).toBe(t);
+    expect(window[SHOWN_STRINGS]).toBeUndefined();
+  });
+});
+
+describe('changed strings', () => {
+  const en = (messages: object) => JSON.stringify(messages, null, 2);
+  const base = en({
+    library: { title: 'Source images', unreadable: "Can't read this image" },
+    tileJob: { ready: { title: 'Tiles are ready' }, done: 'Done' },
+    cli: { doctor: { title: 'Doctor' } },
+  });
+
+  it('reads the keys added, edited and removed, nested or not', () => {
+    const head = en({
+      library: { title: 'Sources', unreadable: "Can't read this image" },
+      tileJob: { ready: { title: 'Tiles are ready', body: 'New' } },
+      cli: { doctor: { title: 'Doctor' } },
+    });
+    expect(changedKeys(base, head)).toEqual([
+      'library.title',
+      'tileJob.done',
+      'tileJob.ready.body',
+    ]);
+  });
+
+  it('finds no change when only the layout or order changes', () => {
+    const reordered = JSON.stringify({ cli: { doctor: { title: 'Doctor' } }, ...JSON.parse(base) });
+    expect(changedKeys(base, reordered)).toEqual([]);
+  });
+
+  it('treats a missing file as having no keys', () => {
+    expect(changedKeys(null, en({ a: { b: 'x' } }))).toEqual(['a.b']);
+    expect(changedKeys(en({ a: { b: 'x' } }), null)).toEqual(['a.b']);
+  });
+
+  it('gives up on anything but nested strings', () => {
+    expect(changedKeys(base, '{ not json')).toBe('unreadable');
+    expect(changedKeys('[]', base)).toBe('unreadable');
+    expect(changedKeys(base, en({ a: { b: 1 } }))).toBe('unreadable');
+    expect(changedKeys(base, en({ a: ['x'] }))).toBe('unreadable');
+  });
+
+  it("sees the keys the web app's source names, literally or by a template's start", () => {
+    const named = webKeyMatcher([
+      "h.p(i18n.t('library.title'));",
+      'i18n.t("tileJob.ready.title")',
+      'i18n.t(`tileJob.builtOn.${key}.name`)',
+      'const label = `${count} items`;',
+    ]);
+    expect(named('library.title')).toBe(true);
+    expect(named('tileJob.ready.title')).toBe(true);
+    expect(named('tileJob.builtOn.sharp.name')).toBe(true);
+    expect(named('tileJob.ready.body')).toBe(false);
+    expect(named('cli.doctor.title')).toBe(false);
+  });
+
+  const tiled = (title: string, strings?: string[]): Shot => ({
+    ...shot({ tags: ['@tile-job'] }, title),
+    ...(strings ? { strings } : {}),
+  });
+  const manifest: Manifest = {
+    complete: true,
+    shots: [
+      tiled('Tile job, tiles are ready', ['app.title', 'tileJob.ready.title']),
+      tiled("Tile job, can't read the image", ['app.title', 'library.unreadable']),
+      { ...shot(), strings: ['app.title', 'library.title', 'library.unreadable'] },
+    ],
+  };
+  const enChanged = changed([['locales/en.json', [4]]]);
+  const web = (key: string) => !key.startsWith('cli.');
+  const reasons = (keys: string[] | 'unreadable', m = manifest) =>
+    rows(m, enChanged, [], stringChanges(keys, m, web)).map((row) => [row.title, row.reason]);
+
+  it('highlights only the screenshots that show a changed key, naming it', () => {
+    expect(reasons(['library.unreadable'])).toEqual([
+      ['Library, first run', '`library.unreadable` changed'],
+      ["Tile job, can't read the image", '`library.unreadable` changed'],
+      ['Tile job, tiles are ready', null],
+    ]);
+  });
+
+  it('names at most three keys', () => {
+    const many = ['a.a', 'a.b', 'a.c', 'a.d', 'a.e'];
+    const m: Manifest = { complete: true, shots: [{ ...shot(), strings: many }] };
+    expect(reasons(many.slice(0, 3), m)[0]![1]).toBe('`a.a`, `a.b`, `a.c` changed');
+    expect(reasons(many, m)[0]![1]).toBe('`a.a`, `a.b`, `a.c` and 2 more changed');
+  });
+
+  it('highlights nothing for strings no screen uses', () => {
+    expect(reasons(['cli.doctor.title']).every(([, reason]) => reason === null)).toBe(true);
+    expect(reasons([]).every(([, reason]) => reason === null)).toBe(true);
+  });
+
+  it('falls back to everything for a key the web app uses that no screenshot shows', () => {
+    expect(reasons(['tileJob.done', 'tileJob.ready.title'])).toEqual([
+      ['Library, first run', '`tileJob.done` changed, in no screenshot (shared)'],
+      ["Tile job, can't read the image", '`tileJob.done` changed, in no screenshot (shared)'],
+      ['Tile job, tiles are ready', '`tileJob.ready.title` changed'],
+    ]);
+  });
+
+  it('falls back to everything when the file is not a map of strings', () => {
+    expect(reasons('unreadable').map(([, reason]) => reason)).toEqual([
+      '`locales/en.json` changed (shared)',
+      '`locales/en.json` changed (shared)',
+      '`locales/en.json` changed (shared)',
+    ]);
+  });
+
+  it('falls back to everything for screenshots from before keys were recorded', () => {
+    const old: Manifest = {
+      complete: true,
+      shots: manifest.shots.map((s) => {
+        const copy = { ...s };
+        delete copy.strings;
+        return copy;
+      }),
+    };
+    expect(reasons(['library.unreadable'], old).map(([, reason]) => reason)).toEqual([
+      '`library.unreadable` changed, in no screenshot (shared)',
+      '`library.unreadable` changed, in no screenshot (shared)',
+      '`library.unreadable` changed, in no screenshot (shared)',
+    ]);
+  });
+
+  it("puts a screen's own code before its strings, and its strings before shared code", () => {
+    const strings = stringChanges(['library.unreadable'], manifest, web);
+    const both = changed([
+      ['src/web/style.css', [1]],
+      ['locales/en.json', [4]],
+      ['src/web/screens/tile-job.ts', [1]],
+    ]);
+    const library = manifest.shots[2]!;
+    const tile = manifest.shots[1]!;
+    expect(reasonFor(tile, both, [], strings)).toBe('`src/web/screens/tile-job.ts` changed');
+    expect(reasonFor(library, both, [], strings)).toBe('`library.unreadable` changed');
+    const other = { ...shot({ tags: [] }, 'Other'), strings: ['app.title'] };
+    expect(reasonFor(other, both, [], strings)).toBe('`src/web/style.css` changed (shared)');
   });
 });
 

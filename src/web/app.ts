@@ -7,6 +7,7 @@
  */
 import type { createI18n } from '../shared/i18n.ts';
 import { parseHash, toHash, type Route, type ScreenName } from './routes.ts';
+import { clearShownStrings } from './shown-strings.ts';
 
 export type I18n = Awaited<ReturnType<typeof createI18n>>;
 
@@ -45,6 +46,7 @@ export function startApp(root: HTMLElement, i18n: I18n, screens: Screens): void 
     current = controller;
     root.replaceChildren();
     root.dataset.screen = route.screen;
+    clearShownStrings();
     document.title = i18n.t('app.title');
     const screen = screens[route.screen] as (ctx: ScreenContext) => void | Promise<void>;
     Promise.resolve(screen({ root, i18n, route, go, signal: controller.signal })).catch(

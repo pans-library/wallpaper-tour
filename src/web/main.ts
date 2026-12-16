@@ -3,8 +3,10 @@ import { startApp } from './app.ts';
 import { library } from './screens/library.ts';
 import { notBuilt } from './screens/not-built.ts';
 import { tileJob } from './screens/tile-job.ts';
+import { recordShownStrings } from './shown-strings.ts';
 
 const i18n = await createI18n(navigator.language);
+recordShownStrings(i18n);
 document.documentElement.lang = i18n.language;
 const root = document.querySelector<HTMLElement>('#app');
 
