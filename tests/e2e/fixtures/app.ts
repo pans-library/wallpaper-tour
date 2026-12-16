@@ -11,6 +11,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base } from '@playwright/test';
+import type { FastifyInstance } from 'fastify';
 import { buildTileCache } from '../../../src/jobs/tile.ts';
 import { buildApp, HOST, type AppOptions } from '../../../src/server/app.ts';
 import {
@@ -28,9 +29,16 @@ export interface AppFixture {
   /** Builds a tile cache for a source in the workspace. */
   tile(sourcePath: string): Promise<void>;
   /**
-   * Stops the server and starts a new one on the same port and workspace, as if it had been
-   * stopped and started again. Running jobs and the job list do not survive it.
+   * Stops the server, as if it had been quit: requests are refused until `start`. A running
+   * job stops with it. Does nothing if it is already stopped.
    */
+  stop(): Promise<void>;
+  /**
+   * Starts a new server on the same port and workspace. Does nothing if one is running. The
+   * job list starts empty, as after a real restart.
+   */
+  start(): Promise<void>;
+  /** `stop` then `start`. */
   restart(): Promise<void>;
 }
 
@@ -53,12 +61,18 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
     const port = await freePort();
+    let app: FastifyInstance | null = null;
     const start = async () => {
-      const app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
+      if (app) return;
+      app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
       await app.listen({ host: HOST, port });
-      return app;
     };
-    let app = await start();
+    const stop = async () => {
+      const running = app;
+      app = null;
+      await running?.close();
+    };
+    await start();
     try {
       await use({
         origin: `http://${HOST}:${port}`,
@@ -72,13 +86,15 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
         async tile(sourcePath) {
           await buildTileCache({ workspace, sourcePath });
         },
+        stop,
+        start,
         async restart() {
-          await app.close();
-          app = await start();
+          await stop();
+          await start();
         },
       });
     } finally {
-      await app.close();
+      await stop();
       await rm(dir, { recursive: true, force: true });
     }
   },
