@@ -171,6 +171,11 @@ function watch(ctx: Ctx, panel: HTMLElement, file: string, source: LibrarySource
 
   let smoothed: EtaState | null = null;
   const started = Date.parse(job.startedAt);
+  // `started` is the server's clock and `end` may be the browser's, so the difference can come
+  // out below zero; whole seconds keep the counter from stepping back between ticks and events.
+  const showElapsed = (end: number) => {
+    elapsed.textContent = formatDuration(Math.max(0, Math.floor((end - started) / 1000)), locale);
+  };
   const render = (info: JobInfo) => {
     const p = info.progress;
     const fraction = p && p.total > 0 ? p.done / p.total : 0;
@@ -183,15 +188,12 @@ function watch(ctx: Ctx, panel: HTMLElement, file: string, source: LibrarySource
       ? i18n.t('tileJob.eta', { time: formatDuration(Math.ceil(smoothed.seconds), locale) })
       : i18n.t('tileJob.etaUnknown');
     tiles.textContent = p ? new Intl.NumberFormat(locale).format(p.done) : '0';
-    const end = info.finishedAt ? Date.parse(info.finishedAt) : Date.now();
-    elapsed.textContent = formatDuration(Math.max(0, (end - started) / 1000), locale);
+    showElapsed(info.finishedAt ? Date.parse(info.finishedAt) : Date.now());
   };
   render(job);
   // Progress can pause for a while (libvips reads a striped TIFF from the top), so the clock
   // keeps counting between events. Once a second keeps the page light.
-  const tick = setInterval(() => {
-    elapsed.textContent = formatDuration(Math.floor((Date.now() - started) / 1000), locale);
-  }, 1000);
+  const tick = setInterval(() => showElapsed(Date.now()), 1000);
   signal.addEventListener('abort', () => clearInterval(tick), { once: true });
 
   followJob(job.id, {

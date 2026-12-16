@@ -1,0 +1,28 @@
+/**
+ * Page conditions a test can't reach by clicking: time passing, and the tab being hidden.
+ *
+ * Time is the page's clock only (`page.clock`, installed before `page.goto`); the server keeps
+ * real time, so a job's `startedAt` and time left are still the server's.
+ */
+import type { Page } from '@playwright/test';
+import { REFRESH_IDLE_MS } from '../../../src/web/screens/library.ts';
+
+/**
+ * Moves the page's clock past the Library's next check, so it checks now instead of within a
+ * few seconds. Needs `page.clock.install()`.
+ */
+export async function nextCheck(page: Page): Promise<void> {
+  await page.clock.runFor(REFRESH_IDLE_MS);
+}
+
+/** Hides or shows the tab, as switching tabs or minimizing the window would. */
+export async function setHidden(page: Page, hidden: boolean): Promise<void> {
+  await page.evaluate((hidden) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (hidden ? 'hidden' : 'visible'),
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+}

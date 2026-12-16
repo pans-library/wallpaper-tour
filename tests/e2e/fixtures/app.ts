@@ -6,7 +6,7 @@
  * from the origin the app was built for, so a page that POSTs needs that origin to be right.
  * The web app itself comes from `dist/web`, which the config's webServer builds first.
  */
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,6 +14,8 @@ import { test as base } from '@playwright/test';
 import type { FastifyInstance } from 'fastify';
 import { buildTileCache } from '../../../src/jobs/tile.ts';
 import { buildApp, HOST, type AppOptions } from '../../../src/server/app.ts';
+import { MANIFEST_FILE } from '../../../src/shared/tiles/cache.ts';
+import type { TileManifest } from '../../../src/shared/tiles/manifest.ts';
 import {
   ensureWorkspace,
   resolveWorkspace,
@@ -26,8 +28,14 @@ export interface AppFixture {
   workspace: Workspace;
   /** Writes a generated gradient source at `sources/<folder>/source.<format>`; returns its path. */
   addSource(folder: string, width: number, height: number): Promise<string>;
-  /** Builds a tile cache for a source in the workspace. */
-  tile(sourcePath: string): Promise<void>;
+  /** Writes `sources/<folder>/source.tif` holding text, not an image; returns its path. */
+  addUnreadableSource(folder: string): Promise<string>;
+  /**
+   * Builds a tile cache for a source in the workspace. `as` then edits its manifest the way a
+   * real change would leave it: `stale` as if built with another libvips, `source-changed` as
+   * if the source file had since been replaced.
+   */
+  tile(sourcePath: string, options?: { as?: 'stale' | 'source-changed' }): Promise<void>;
   /**
    * Stops the server, as if it had been quit: requests are refused until `start`. A running
    * job stops with it. Does nothing if it is already stopped.
@@ -83,8 +91,22 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
           await makeSourceImage(target, width, height, 'tif');
           return `sources/${folder}/source.tif`;
         },
-        async tile(sourcePath) {
-          await buildTileCache({ workspace, sourcePath });
+        async addUnreadableSource(folder) {
+          const target = join(workspace.sources, folder);
+          await mkdir(target, { recursive: true });
+          await writeFile(join(target, 'source.tif'), 'not an image');
+          return `sources/${folder}/source.tif`;
+        },
+        async tile(sourcePath, { as } = {}) {
+          const { dir } = await buildTileCache({ workspace, sourcePath });
+          if (!as) return;
+          const file = join(dir, MANIFEST_FILE);
+          const m = JSON.parse(await readFile(file, 'utf8')) as TileManifest;
+          const edited =
+            as === 'stale'
+              ? { ...m, versions: { ...m.versions, vips: '0.0.1' } }
+              : { ...m, source: { ...m.source, fileSize: m.source.fileSize + 1 } };
+          await writeFile(file, JSON.stringify(edited));
         },
         stop,
         start,

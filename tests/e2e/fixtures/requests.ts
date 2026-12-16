@@ -12,6 +12,8 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 export type Failure =
   /** Answer with this status and a JSON body, without asking the server. */
   | { status: number; body?: unknown }
+  /** Answer with this status and a body that isn't JSON, as a proxy's error page would. */
+  | { status: number; text: string }
   /** Drop the request, as a network error or a stopped server would. */
   | { abort: true }
   /** Hold the request until `release()`, then send it to the server. */
@@ -50,6 +52,8 @@ export async function failRequest(
       held.push(route);
     } else if ('abort' in how) {
       await route.abort('connectionrefused');
+    } else if ('text' in how) {
+      await route.fulfill({ status: how.status, contentType: 'text/html', body: how.text });
     } else {
       await route.fulfill({
         status: how.status,

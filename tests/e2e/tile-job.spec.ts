@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
 import { failRequest } from './fixtures/requests.ts';
+import { nextCheck } from './fixtures/page.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
+import { CRASH_WORKER, standIn, STUBBORN_WORKER } from './fixtures/workers.ts';
 
 const tileJob = { tag: '@tile-job' };
 
@@ -168,21 +170,26 @@ test.describe('a job that waits', () => {
     tileJob,
     async ({ page, app }) => {
       const source = await app.addSource('frame_1', 600, 400);
+      await page.clock.install();
       await page.goto(`${app.origin}/#/`);
       const row = page.getByRole('row', { name: /Frame 1/ });
       await expect(row).toContainText('Not tiled');
+      // The Library checks again on a timer; moving the page's clock on runs each check now.
+      const rowAfterCheck = async () => {
+        await nextCheck(page);
+        return row.textContent();
+      };
 
       const started = await page.request.post(`${app.origin}/api/jobs`, {
         data: { kind: 'tile', source },
       });
       expect(started.status()).toBe(202);
       const job = await started.json();
-      // The Library checks again on a timer, so the job shows up within a few seconds.
-      await expect(row).toContainText('Tiling: 30%', { timeout: 15_000 });
+      await expect.poll(rowAfterCheck).toContain('Tiling: 30%');
       await expect(row.getByRole('link', { name: 'Show progress' })).toBeVisible();
 
       expect((await page.request.delete(`${app.origin}/api/jobs/${job.id}`)).ok()).toBe(true);
-      await expect(row).toContainText('Not tiled', { timeout: 15_000 });
+      await expect.poll(rowAfterCheck).toContain('Not tiled');
       await expect(row.getByRole('link', { name: 'Open' })).toBeVisible();
     },
   );
@@ -355,4 +362,180 @@ test.describe('a job that fails', () => {
       .poll(async () => (await (await page.request.get(`${app.origin}/api/jobs`)).json()).jobs)
       .toHaveLength(2);
   });
+});
+test.describe('a job that ignores a cancel', () => {
+  // Reports 3 of 10, then ignores SIGTERM: only the runner's forced kill stops it.
+  test.use({ jobs: { workerPath: STUBBORN_WORKER, progressThrottleMs: 0, killAfterMs: 1_500 } });
+
+  test('shows Stopping… until it is killed, then stops', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+
+    await page.getByRole('button', { name: 'Cancel job' }).click();
+    const stopping = page.getByRole('button', { name: 'Stopping…' });
+    await expect(stopping).toBeDisabled();
+    await screen(page, 'Tile job, stopping');
+
+    await expect(page.getByRole('heading', { name: 'Tiling stopped' })).toBeVisible();
+    const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
+    expect(jobs.running).toBeNull();
+    expect(jobs.jobs[0].state).toBe('cancelled');
+  });
+});
+
+test.describe('a job whose worker dies', () => {
+  test.use({ jobs: { workerPath: CRASH_WORKER } });
+
+  test('says tiling did not finish and offers to try again', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByRole('heading', { name: "Tiling didn't finish" })).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('without a result');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+});
+
+test.describe('a job that has not reported progress yet', () => {
+  test.use({ jobs: standIn({ end: 'stall' }) });
+
+  test('says it is starting and is working out the time left', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByRole('button', { name: 'Cancel job' })).toBeVisible();
+    await expect(page.getByTestId('tile-progress')).toHaveText('Starting…');
+    await expect(page.getByText('Working out the time left…')).toBeVisible();
+    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', 0);
+    await screen(page, 'Tile job, starting');
+  });
+});
+
+test.describe('a job that counts no tiles', () => {
+  test.use({ jobs: standIn({ progress: [[0, 0]], end: 'stall' }) });
+
+  test('shows 0% on the tile page and in the Library', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByTestId('tile-progress')).toHaveText('0% · 0 of 0 tiles');
+    await expect(page.getByRole('progressbar')).toHaveJSProperty('value', 0);
+
+    const library = await page.context().newPage();
+    await library.goto(`${app.origin}/#/`);
+    await expect(library.getByRole('row', { name: /Frame 1/ })).toContainText('Tiling: 0%');
+    await library.close();
+  });
+});
+
+test.describe('a job that reports progress over time', () => {
+  // Two reports apart, so the server has a rate to estimate the time left from.
+  test.use({
+    jobs: standIn({
+      progress: [
+        [0, 10],
+        [1, 10],
+      ],
+      stepMs: 200,
+      end: 'stall',
+    }),
+  });
+
+  test('shows the time left once it can tell', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByTestId('tile-progress')).toHaveText('10% · 1 of 10 tiles');
+    await expect(page.getByText(/^About .+ left$/)).toBeVisible();
+    await expect(page.getByText('Working out the time left…')).toHaveCount(0);
+  });
+
+  test('keeps counting the time so far between reports', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.clock.install();
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByTestId('tile-progress')).toHaveText('10% · 1 of 10 tiles');
+
+    // No more reports come; only the page's own clock moves.
+    await page.clock.fastForward('01:30');
+    await expect(page.locator('dt:has-text("Time so far") + dd')).toContainText('1 min');
+  });
+
+  test('never counts below zero', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    // The page's clock an hour behind the server's, which stamped when the job started.
+    await page.clock.install({ time: Date.now() - 3_600_000 });
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByTestId('tile-progress')).toHaveText('10% · 1 of 10 tiles');
+
+    await page.clock.runFor(3_000);
+    await expect(page.locator('dt:has-text("Time so far") + dd')).toHaveText('0 sec');
+  });
+});
+
+test.describe('a job that finishes at once', () => {
+  test.use({
+    jobs: standIn({
+      progress: [
+        [0, 4],
+        [4, 4],
+      ],
+      end: 'done',
+    }),
+  });
+
+  test('opens the editor on a new tour', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page).toHaveURL(/#\/tours\/frame-1-tour$/);
+    const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
+    expect(jobs.jobs[0]).toMatchObject({ state: 'done', progress: { done: 4, total: 4 } });
+  });
+});
+
+test.describe('a cache that is out of date', () => {
+  test.use({ jobs: { workerPath: SLOW_WORKER, progressThrottleMs: 0 } });
+
+  test(
+    'offers a tour or a rebuild, and Rebuild tiles starts one',
+    tileJob,
+    async ({ page, app }) => {
+      const source = await app.addSource('frame_1', 600, 400);
+      await app.tile(source, { as: 'stale' });
+      await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+      await expect(page.getByRole('heading', { name: 'Tiles are out of date' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'New tour' })).toBeVisible();
+      await screen(page, 'Tile job, tiles are out of date');
+
+      await page.getByRole('button', { name: 'Rebuild tiles' }).click();
+      await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+    },
+  );
+
+  test('a changed source starts a rebuild without asking', tileJob, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await app.tile(source, { as: 'source-changed' });
+    await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+    await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+    const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
+    expect(jobs.running).toMatchObject({ kind: 'tile', params: { source } });
+  });
+});
+
+test('an image that is not in the workspace says so', tileJob, async ({ page, app }) => {
+  await page.goto(`${app.origin}/#/tile/${encodeURIComponent('sources/frame_9/source.tif')}`);
+  await expect(page.getByRole('heading', { name: 'Image not found' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('frame_9/source.tif');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Back to Library' })).toBeVisible();
+  await screen(page, 'Tile job, image not found');
+  const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
+  expect(jobs.jobs).toEqual([]);
+});
+
+test('an image that cannot be read is not tiled', tileJob, async ({ page, app }) => {
+  const source = await app.addUnreadableSource('frame_1');
+  await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+  await expect(page.getByRole('heading', { name: "Tiling didn't finish" })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText("Can't read this image");
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  await screen(page, "Tile job, can't read the image");
+  const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
+  expect(jobs.jobs).toEqual([]);
 });
