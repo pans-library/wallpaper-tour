@@ -1,11 +1,12 @@
 /**
  * The Library (screen 2) and its first-run state (screen 1), against the real server on a
- * temporary workspace.
+ * temporary workspace, including what it shows when requests fail or the server stops.
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
+import { failRequest } from './fixtures/requests.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
 
 async function noOverflow(page: Page) {
@@ -110,4 +111,94 @@ test('a broken tour file is listed but not opened', library, async ({ page, app 
   const tours = page.getByRole('region', { name: 'Tours' });
   await expect(tours).toContainText("doesn't match the schema");
   await expect(tours.getByRole('link')).toHaveCount(0);
+});
+
+// Failed requests (tests/e2e/fixtures/requests.ts) and a stopped server (the app fixture).
+test.describe('when requests fail or the server stops', () => {
+  test('says when it did not load, and Check again loads it', library, async ({ page, app }) => {
+    await app.addSource('frame_1', 600, 400);
+    await failRequest(page, 'GET', '/api/library', { status: 500 }, { times: 1 });
+    await page.goto(`${app.origin}/#/`);
+
+    await expect(page.getByRole('heading', { name: "The Library didn't load" })).toBeVisible();
+    await screen(page, "Library, didn't load");
+    await page.getByRole('button', { name: 'Check again' }).click();
+    await expect(page.getByRole('row', { name: /Frame 1/ })).toContainText('Not tiled');
+  });
+
+  test('keeps what it shows while checking again fails', library, async ({ page, app }) => {
+    await app.addSource('frame_1', 600, 400);
+    await page.goto(`${app.origin}/#/`);
+    const row = page.getByRole('row', { name: /Frame 1/ });
+    await expect(row).toContainText('Not tiled');
+
+    const failing = await failRequest(page, 'GET', '/api/library', { abort: true });
+    await app.addSource('frame_2', 600, 400);
+    await expect.poll(() => failing.hits(), { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+    await expect(row).toContainText('Not tiled');
+    await expect(page.getByRole('heading', { name: "The Library didn't load" })).toHaveCount(0);
+
+    // Once requests get through again, the next check shows the new image.
+    await failing.release();
+    await expect(page.getByRole('row', { name: /Frame 2/ })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test(
+    'keeps showing its last state while the server is stopped',
+    library,
+    async ({ page, app }) => {
+      await app.addSource('frame_1', 600, 400);
+      await page.goto(`${app.origin}/#/`);
+      const row = page.getByRole('row', { name: /Frame 1/ });
+      await expect(row).toContainText('Not tiled');
+
+      let refused = 0;
+      page.on('requestfailed', (req) => {
+        if (new URL(req.url()).pathname === '/api/library') refused++;
+      });
+      await app.stop();
+      await expect.poll(() => refused, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+      await expect(row).toContainText('Not tiled');
+
+      await app.addSource('frame_2', 600, 400);
+      await app.start();
+      await expect(page.getByRole('row', { name: /Frame 2/ })).toBeVisible({ timeout: 15_000 });
+    },
+  );
+
+  test('says when a tour could not be created', library, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await app.tile(source);
+    await failRequest(page, 'POST', '/api/tours', { status: 500 }, { times: 1 });
+    await page.goto(`${app.origin}/#/`);
+
+    const newTour = page.getByRole('button', { name: 'New tour' });
+    await newTour.click();
+    await expect(page.getByRole('alert')).toContainText("Couldn't create the tour");
+    await expect(newTour).toBeEnabled();
+    await expect(page).toHaveURL(/#\/$/);
+  });
+
+  test('does not redraw while a New tour request is in flight', library, async ({ page, app }) => {
+    const source = await app.addSource('frame_1', 600, 400);
+    await app.tile(source);
+    await page.goto(`${app.origin}/#/`);
+    const held = await failRequest(page, 'POST', '/api/tours', { hold: true });
+    const newTour = page.getByRole('button', { name: 'New tour' });
+    await newTour.click();
+    await expect(newTour).toBeDisabled();
+
+    // Something changes, and the Library checks again more than once, but holds the redraw.
+    let checks = 0;
+    page.on('requestfinished', (req) => {
+      if (new URL(req.url()).pathname === '/api/library') checks++;
+    });
+    await app.addSource('frame_2', 600, 400);
+    await expect.poll(() => checks, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+    await expect(page.getByRole('row', { name: /Frame 2/ })).toHaveCount(0);
+    await expect(newTour).toBeDisabled();
+
+    await held.release();
+    await expect(page).toHaveURL(/#\/tours\/frame-1-tour$/);
+  });
 });
