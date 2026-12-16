@@ -132,6 +132,30 @@ test.describe('a job that waits', () => {
   });
 
   test(
+    'an open Library follows a job started and cancelled elsewhere',
+    tileJob,
+    async ({ page, app }) => {
+      const source = await app.addSource('frame_1', 600, 400);
+      await page.goto(`${app.origin}/#/`);
+      const row = page.getByRole('row', { name: /Frame 1/ });
+      await expect(row).toContainText('Not tiled');
+
+      const started = await page.request.post(`${app.origin}/api/jobs`, {
+        data: { kind: 'tile', source },
+      });
+      expect(started.status()).toBe(202);
+      const job = await started.json();
+      // The Library checks again on a timer, so the job shows up within a few seconds.
+      await expect(row).toContainText('Tiling: 30%', { timeout: 15_000 });
+      await expect(row.getByRole('link', { name: 'Show progress' })).toBeVisible();
+
+      expect((await page.request.delete(`${app.origin}/api/jobs/${job.id}`)).ok()).toBe(true);
+      await expect(row).toContainText('Not tiled', { timeout: 15_000 });
+      await expect(row.getByRole('link', { name: 'Open' })).toBeVisible();
+    },
+  );
+
+  test(
     'a second image waits for the running job and links to it',
     tileJob,
     async ({ page, app }) => {

@@ -39,10 +39,16 @@ async function load(signal: AbortSignal): Promise<LibraryData> {
   return { workspace, sources, caches, tours, jobs };
 }
 
+/** How often the Library checks the workspace again: often while a job runs, else gently. */
+export const REFRESH_BUSY_MS = 2_000;
+export const REFRESH_IDLE_MS = 5_000;
+
 export const library: Screens['library'] = async (ctx) => {
   const { root, i18n, signal } = ctx;
   const main = h.main({ class: 'page library', 'aria-busy': 'true' });
   const header = topbar(i18n);
+  const details = h.span({ class: 'topbar-details' });
+  header.append(details);
   root.append(header, main);
 
   let data: LibraryData;
@@ -63,10 +69,16 @@ export const library: Screens['library'] = async (ctx) => {
   }
   if (signal.aborted) return;
   main.removeAttribute('aria-busy');
+  render(ctx, details, main, data);
+  keepFresh(ctx, details, main, data);
+};
 
+/** Draws the topbar details and the page from `data`, replacing what was there. */
+function render(ctx: ScreenContext, details: HTMLElement, main: HTMLElement, data: LibraryData) {
+  const { i18n } = ctx;
   const locale = i18n.language;
   const tileBytes = data.caches.reduce((sum, c) => sum + c.bytes, 0);
-  header.append(
+  details.replaceChildren(
     h.span({ class: 'topbar-detail', 'data-testid': 'workspace-path' }, data.workspace.path),
     h.span(
       { class: 'topbar-detail topbar-end' },
@@ -78,14 +90,68 @@ export const library: Screens['library'] = async (ctx) => {
           }),
     ),
   );
+  main.replaceChildren(
+    data.sources.length === 0 ? firstRun(ctx, data.workspace) : sourcesSection(ctx, data),
+    toursSection(i18n, data.tours),
+  );
+}
 
-  if (data.sources.length === 0) {
-    main.append(firstRun(ctx, data.workspace));
-  } else {
-    main.append(sourcesSection(ctx, data));
-  }
-  main.append(toursSection(i18n, data.tours));
-};
+/**
+ * Checks the workspace again on a timer while the Library is open, so tiling progress, images
+ * added to or removed from `sources/`, and caches deleted by hand show up without a reload.
+ * Redraws only when something changed, and never under a pointer that is pressed or while a
+ * New tour request is in flight, so a click is not lost to a redraw. Keyboard focus moves to the
+ * redrawn control with the same `data-key`. Pauses while the tab is hidden.
+ */
+function keepFresh(
+  ctx: ScreenContext,
+  details: HTMLElement,
+  main: HTMLElement,
+  first: LibraryData,
+) {
+  const { signal } = ctx;
+  let shown = JSON.stringify(first);
+  let busy = first.jobs.running !== null;
+  let pressed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const schedule = () => {
+    clearTimeout(timer);
+    if (signal.aborted || document.hidden) return;
+    timer = setTimeout(() => void tick(), busy ? REFRESH_BUSY_MS : REFRESH_IDLE_MS);
+  };
+  const tick = async () => {
+    let next: LibraryData;
+    try {
+      next = await load(signal);
+    } catch {
+      // Offline for a moment or the server restarting: keep what is shown and try again.
+      schedule();
+      return;
+    }
+    if (signal.aborted) return;
+    busy = next.jobs.running !== null;
+    const json = JSON.stringify(next);
+    if (json !== shown && !pressed && !main.querySelector('button:disabled')) {
+      shown = json;
+      const key = (document.activeElement as HTMLElement | null)?.dataset.key;
+      render(ctx, details, main, next);
+      if (key) main.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus();
+    }
+    schedule();
+  };
+
+  main.addEventListener('pointerdown', () => (pressed = true), { signal });
+  window.addEventListener('pointerup', () => (pressed = false), { signal });
+  window.addEventListener('pointercancel', () => (pressed = false), { signal });
+  document.addEventListener(
+    'visibilitychange',
+    () => (document.hidden ? clearTimeout(timer) : void tick()),
+    { signal },
+  );
+  signal.addEventListener('abort', () => clearTimeout(timer));
+  schedule();
+}
 
 function firstRun({ i18n, go }: ScreenContext, workspace: WorkspaceInfo): HTMLElement {
   return h.section(
@@ -219,19 +285,27 @@ function sourceAction(
   const cache = source.cache;
   if (!cache) return null;
   const tileHash = toHash({ screen: 'tile', source: source.path });
+  const key = source.path;
   if (tiling === source.path) {
-    return h.a({ class: 'button button-quiet', href: tileHash }, i18n.t('library.action.follow'));
+    return h.a(
+      { class: 'button button-quiet', href: tileHash, 'data-key': key },
+      i18n.t('library.action.follow'),
+    );
   }
   if (cache.status === 'none') {
-    return h.a({ class: 'button', href: tileHash }, i18n.t('library.action.open'));
+    return h.a({ class: 'button', href: tileHash, 'data-key': key }, i18n.t('library.action.open'));
   }
   if (cache.status === 'source-changed') {
-    return h.a({ class: 'button', href: tileHash }, i18n.t('library.action.rebuild'));
+    return h.a(
+      { class: 'button', href: tileHash, 'data-key': key },
+      i18n.t('library.action.rebuild'),
+    );
   }
   const button = h.button(
     {
       class: 'button',
       type: 'button',
+      'data-key': key,
       on: { click: () => void newTour(ctx, source, button) },
     },
     i18n.t('library.action.newTour'),
@@ -280,7 +354,11 @@ function toursSection(i18n: I18n, tours: TourSummary[]): HTMLElement {
               {},
               tour.valid
                 ? h.a(
-                    { class: 'tour', href: toHash({ screen: 'editor', slug: tour.slug }) },
+                    {
+                      class: 'tour',
+                      href: toHash({ screen: 'editor', slug: tour.slug }),
+                      'data-key': `tour:${tour.slug}`,
+                    },
                     ...body,
                   )
                 : h.div({ class: 'tour tour-invalid' }, ...body),

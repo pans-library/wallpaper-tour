@@ -2,7 +2,7 @@
  * The Library (screen 2) and its first-run state (screen 1), against the real server on a
  * temporary workspace.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
@@ -73,6 +73,33 @@ test(
     await expect(card).toContainText('5120 × 2880');
     await noOverflow(page);
     await screen(page, 'Library, a tiled and an untiled image and a tour');
+  },
+);
+
+test(
+  'an open Library notices images added and tile caches removed, without a reload',
+  library,
+  async ({ page, app }) => {
+    const first = await app.addSource('frame_1', 600, 400);
+    await app.tile(first);
+    await page.goto(`${app.origin}/#/`);
+    const row1 = page.getByRole('row', { name: /Frame 1/ });
+    await expect(row1).toContainText('Ready');
+    const newTour = row1.getByRole('button', { name: 'New tour' });
+    await newTour.focus();
+
+    // The Library checks again on a timer, so these show up within a few seconds.
+    await app.addSource('frame_2', 600, 400);
+    await expect(page.getByRole('row', { name: /Frame 2/ })).toContainText('Not tiled', {
+      timeout: 15_000,
+    });
+    await expect(newTour, 'focus stays on the same control after a redraw').toBeFocused();
+
+    for (const cache of await readdir(app.workspace.tiles)) {
+      await rm(join(app.workspace.tiles, cache), { recursive: true });
+    }
+    await expect(row1).toContainText('Not tiled', { timeout: 15_000 });
+    await expect(row1.getByRole('link', { name: 'Open' })).toBeVisible();
   },
 );
 
