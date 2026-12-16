@@ -122,13 +122,13 @@ describe('tile serving', () => {
         JSON.stringify({ ...m, versions: { ...m.versions, sharp: '0.1.0' } }),
       );
       const { caches } = (await get('/api/caches')).json<{ caches: Record<string, unknown>[] }>();
+      // A job's `.tmp-*` folder isn't a cache, so the Library's size leaves it out.
       expect(caches.map((c) => [c.name, c.state, c.dzi])).toEqual([
-        ['.tmp-source-600x400-abcd', 'half-written', null],
         ['source-600x400', 'stale', '/tiles/source-600x400/image.dzi'],
         ['unfinished-10x10', 'half-written', null],
       ]);
-      expect(caches[1]).toMatchObject({ reasons: ['versions'] });
-      expect(caches[1]).not.toHaveProperty('dir');
+      expect(caches[0]).toMatchObject({ reasons: ['versions'] });
+      expect(caches[0]).not.toHaveProperty('dir');
       // Stale tiles still work: the app offers a rebuild, it doesn't hide them.
       expect((await get('/tiles/source-600x400/image.dzi')).statusCode).toBe(200);
     } finally {

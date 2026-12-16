@@ -12,6 +12,7 @@ import { makeSourceImage } from '../helpers/source-image.ts';
 
 const noWallpapper = { findWallpapper: async () => null };
 const withWallpapper = { findWallpapper: async () => '/opt/homebrew/bin/wallpapper' };
+const idle = async () => false;
 
 /** A PNG whose header claims `w` × `h` pixels: enough for a pixel size, far too big to tile. */
 async function hugePng(file: string, w: number, h: number) {
@@ -120,13 +121,44 @@ describe('doctor and setup', () => {
     expect(checks.every((c) => c.status !== 'fail')).toBe(true);
 
     const { out, push } = lines();
-    expect(await doctor(['--fix'], push, env(), withWallpapper)).toBe(0);
+    expect(await doctor(['--fix'], push, env(), { ...withWallpapper, jobRunning: idle })).toBe(0);
     expect(out).toContain('Removed .tmp-a-1x1-ab (3 bytes).');
     expect(out).toContain('Removed .tmp-tour-cd (3 bytes).');
     expect(out.join('\n')).not.toContain('half-written');
     // --fix only removes half-written folders.
     expect((await readdir(ws.tiles)).sort()).toEqual(['source-300x200', 'source-50x50']);
     expect(await readdir(ws.tours)).toEqual(['broken']);
+  });
+
+  it('--fix puts back a cache or export a stopped rebuild moved aside, rather than deleting it', async () => {
+    // Stopped between the swap's two renames: only the folders moved aside hold the old ones.
+    const cacheAside = join(ws.tiles, '.tmp-frame_1-10x10-0123abcd-old');
+    const exportAside = join(ws.exports, '.tmp-frame_2-89abcdef-old');
+    for (const aside of [cacheAside, exportAside]) {
+      await mkdir(aside);
+      await writeFile(join(aside, 'kept'), 'old');
+    }
+    const { out, push } = lines();
+    await doctor(['--fix'], push, env(), { ...withWallpapper, jobRunning: idle });
+    expect(await readFile(join(ws.tiles, 'frame_1-10x10', 'kept'), 'utf8')).toBe('old');
+    expect(await readFile(join(ws.exports, 'frame_2', 'kept'), 'utf8')).toBe('old');
+    expect(await readdir(ws.tiles)).toEqual(['frame_1-10x10']);
+    expect(await readdir(ws.exports)).toEqual(['frame_2']);
+    expect(out).toContain(
+      'Put back frame_1-10x10: a rebuild stopped after moving it aside to .tmp-frame_1-10x10-0123abcd-old.',
+    );
+  });
+
+  it('--fix leaves everything alone while the server reports a running job', async () => {
+    const live = join(ws.tiles, '.tmp-frame_1-10x10-0123abcd');
+    await mkdir(live);
+    await writeFile(join(live, 'x'), 'abc');
+    const { out, push } = lines();
+    await doctor(['--fix'], push, env(), { ...withWallpapper, jobRunning: async () => true });
+    expect(await readdir(ws.tiles)).toEqual(['.tmp-frame_1-10x10-0123abcd']);
+    expect(out).toContain(
+      'A job is running, so --fix left the half-written folders alone. Run it again once the job has finished.',
+    );
   });
 
   it('setup: explains where to put a source when there is none', async () => {

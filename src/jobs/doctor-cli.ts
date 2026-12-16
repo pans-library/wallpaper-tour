@@ -2,7 +2,8 @@
  * npm run doctor [-- --fix]
  * Prints each check from `runChecks` with ✓ (ok), ! (warning) or ✗ (problem). Exits 1 if any
  * check failed. `--fix` removes half-written folders left by stopped tile and export jobs,
- * and nothing else.
+ * and nothing else; a cache or export a rebuild moved aside and never put back is restored. It
+ * does nothing while the server reports a running job, whose folder looks just like a leftover.
  */
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,7 +46,10 @@ export async function main(
   argv: string[],
   out: (line: string) => void,
   env = process.env,
-  options: Omit<DoctorOptions, 'workspace'> = {},
+  options: Omit<DoctorOptions, 'workspace'> & {
+    /** For tests: whether the server is running a job. */
+    jobRunning?: () => Promise<boolean>;
+  } = {},
 ): Promise<number> {
   const { values } = parseArgs({ args: argv, options: { fix: { type: 'boolean' } } });
   const { t } = await createI18n();
@@ -54,12 +58,39 @@ export async function main(
   out(t('cli.doctor.title', { workspace: workspace.root }));
   out('');
   if (values.fix) {
-    for (const l of await removeHalfWritten(workspace)) {
-      out(t('cli.doctor.fixed', { name: l.name, size: formatBytes(l.bytes) }));
+    const jobRunning = options.jobRunning ?? (() => serverJobRunning(env));
+    if (await jobRunning()) {
+      out(t('cli.doctor.fixBusy'));
+    } else {
+      const { removed, restored } = await removeHalfWritten(workspace);
+      for (const l of restored) out(t('cli.doctor.restored', { name: l.name, to: l.to }));
+      for (const l of removed) {
+        out(t('cli.doctor.fixed', { name: l.name, size: formatBytes(l.bytes) }));
+      }
     }
   }
   const fails = printChecks(t, await runChecks({ workspace, ...options }), out);
   return fails > 0 ? 1 : 0;
+}
+
+/**
+ * Whether the server on this Mac reports a running job. No server answering means nothing is
+ * running: jobs are the server's child processes and stop with it.
+ */
+export async function serverJobRunning(env = process.env): Promise<boolean> {
+  try {
+    // Loaded here so a broken install still gets every other check.
+    const { DEFAULT_PORT, HOST } = await import('../server/app.ts');
+    const port = Number(env.PORT ?? DEFAULT_PORT);
+    const res = await fetch(`http://${HOST}:${port}/api/jobs`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!res.ok) return false;
+    const body = (await res.json()) as { running?: unknown };
+    return Boolean(body.running);
+  } catch {
+    return false;
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

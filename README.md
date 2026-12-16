@@ -23,7 +23,7 @@ _The full walkthrough comes in M4._ For now:
    npm run build && npm start   # http://127.0.0.1:4317
    ```
 
-`npm run doctor` re-checks everything at any time: versions, free disk space, tile caches that are out of date or half-written, and tours that don't open. `npm run doctor -- --fix` removes folders left half-written by jobs that didn't finish. `npm run tile -- --list` shows each tile cache.
+`npm run doctor` re-checks everything at any time: versions, free disk space, tile caches that are out of date or half-written, and tours that don't open. Folders left half-written by jobs that didn't finish are removed when the app starts, and `npm run doctor -- --fix` removes them too; a tile cache or export a stopped rebuild had moved aside is put back instead. `npm run tile -- --list` shows each tile cache.
 
 ## Requirements
 

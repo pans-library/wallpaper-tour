@@ -261,7 +261,7 @@
         "sourceMissing": "{count, plural, one {# tile cache's source is} other {# tile caches' sources are}} gone. npm run tile -- --prune removes caches no tour uses.",
         "noManifest": "{count, plural, one {# folder in tiles/ has} other {# folders in tiles/ have}} no manifest, so {count, plural, one {it isn't} other {they aren't}} used. npm run tile -- --prune removes them."
       },
-      "halfWritten": "{count, plural, one {# half-written folder} other {# half-written folders}} ({size}) from tile or export jobs that didn't finish. npm run doctor -- --fix removes them.",
+      "halfWritten": "{count, plural, one {# half-written folder} other {# half-written folders}} ({size}) from tile or export jobs that didn't finish. npm run doctor -- --fix removes them, and so does starting the app.",
       "tours": {
         "ok": "{count, plural, =0 {No tours yet.} one {# tour, valid.} other {# tours, all valid.}}",
         "invalid": "{count, plural, one {# tour doesn't} other {# tours don't}} match the schema and can't be opened: {names}."
@@ -275,7 +275,9 @@
         "warn": "{count, plural, one {# warning} other {# warnings}}, nothing blocking.",
         "fail": "{count, plural, one {# problem needs} other {# problems need}} fixing before the app will work."
       },
-      "fixed": "Removed {name} ({size})."
+      "fixed": "Removed {name} ({size}).",
+      "restored": "Put back {to}: a rebuild stopped after moving it aside to {name}.",
+      "fixBusy": "A job is running, so --fix left the half-written folders alone. Run it again once the job has finished."
     },
     "setup": {
       "checking": "Checking your setup…",
@@ -294,6 +296,12 @@
       "noCredit": "Credit: none recorded in tour.json. Check the source's page for how to credit it.",
       "url": "Source: {url}",
       "file": "Source file: {path} ({width} × {height} px)"
+    }
+  },
+  "server": {
+    "sweep": {
+      "removed": "Removed {count, plural, one {# half-written folder} other {# half-written folders}} left by jobs that didn't finish, freeing {size}: {names}.",
+      "restored": "Put back {to}: a rebuild stopped after moving it aside to {name}."
     }
   }
 }

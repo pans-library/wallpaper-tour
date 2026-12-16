@@ -7,7 +7,7 @@
  *   GET /api/caches
  *     Every cache in `tiles/` with its state (ready, stale, source changed, source missing or
  *     half-written), what differs, and its size: what the cache panel shows, and where it
- *     offers a rebuild (a tile job, POST /api/jobs).
+ *     offers a rebuild (a tile job, POST /api/jobs). Jobs' `.tmp-*` folders are left out.
  *
  * A rebuild swaps a cache with two renames: the old folder is moved aside, the new one is moved
  * in, then the old one is removed. Each file is opened before anything is read from it, from
@@ -40,15 +40,18 @@ export function tileRoutes(app: FastifyInstance, workspace: Workspace) {
   });
 
   app.get('/api/caches', async () => ({
-    // The absolute folder path stays on the server.
-    caches: (await listCaches(workspace)).map((c) => ({
-      name: c.name,
-      state: c.state,
-      reasons: c.reasons,
-      bytes: c.bytes,
-      manifest: c.manifest,
-      dzi: c.manifest ? dziUrl(c.name) : null,
-    })),
+    // A job's `.tmp-*` folder isn't a cache, so it doesn't count towards the caches' size. The
+    // absolute folder path stays on the server.
+    caches: (await listCaches(workspace))
+      .filter((c) => !c.name.startsWith('.tmp-'))
+      .map((c) => ({
+        name: c.name,
+        state: c.state,
+        reasons: c.reasons,
+        bytes: c.bytes,
+        manifest: c.manifest,
+        dzi: c.manifest ? dziUrl(c.name) : null,
+      })),
   }));
 }
 
