@@ -311,3 +311,29 @@ test(
     await expect(page.getByRole('row', { name: /Frame 2/ })).toContainText('Not tiled');
   },
 );
+
+test('a check under way when the tab is hidden is the last one', library, async ({ page, app }) => {
+  await app.addSource('frame_1', 600, 400);
+  await page.clock.install();
+  await page.goto(`${app.origin}/#/`);
+  await expect(page.getByRole('row', { name: /Frame 1/ })).toContainText('Not tiled');
+
+  const held = await failRequest(page, 'GET', '/api/library', { hold: true }, { times: 1 });
+  await expect
+    .poll(async () => {
+      await nextCheck(page);
+      return held.hits();
+    })
+    .toBe(1);
+  await setHidden(page, true);
+  // The held check goes on to the server once released, so it finds this image.
+  await app.addSource('frame_2', 600, 400);
+  await held.release();
+  await expect(page.getByRole('row', { name: /Frame 2/ })).toContainText('Not tiled');
+  let checks = 0;
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname === '/api/library') checks++;
+  });
+  await page.clock.runFor('01:00');
+  expect(checks, 'no checks after the one under way').toBe(0);
+});
