@@ -79,6 +79,37 @@ test(
 );
 
 test(
+  'a source with a tour opens it; one without offers a new tour',
+  library,
+  async ({ page, app }) => {
+    const withTour = await app.addSource('frame_1', 600, 400);
+    const withoutTour = await app.addSource('frame_2', 900, 500);
+    await app.tile(withTour);
+    await app.tile(withoutTour);
+    await page.goto(`${app.origin}/#/`);
+
+    const first = page.getByRole('row', { name: /Frame 1/ });
+    await first.getByRole('button', { name: 'New tour' }).click();
+    await expect(page).toHaveURL(/#\/tours\/frame-1-tour$/);
+    await page.goBack();
+
+    const open = first.getByRole('link', { name: 'Open tour' });
+    await expect(open).toHaveAttribute('href', '#/tours/frame-1-tour');
+    await expect(first.getByRole('button', { name: 'New tour' })).toHaveCount(0);
+
+    const second = page.getByRole('row', { name: /Frame 2/ });
+    await expect(second.getByRole('button', { name: 'New tour' })).toBeVisible();
+    await expect(second.getByRole('link', { name: 'Open tour' })).toHaveCount(0);
+    await screen(page, 'Library, one image with a tour and one without');
+
+    await open.click();
+    await expect(page).toHaveURL(/#\/tours\/frame-1-tour$/);
+    const { tours } = await (await page.request.get(`${app.origin}/api/tours`)).json();
+    expect(tours).toHaveLength(1);
+  },
+);
+
+test(
   'an open Library notices images added and tile caches removed, without a reload',
   library,
   async ({ page, app }) => {
