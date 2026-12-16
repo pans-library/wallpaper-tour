@@ -6,7 +6,10 @@ import type { JobInfo } from '../shared/jobs.ts';
 import type { LoadedTour } from '../shared/tour/store.ts';
 import type { Tour } from '../shared/tour/types.ts';
 
-/** A response other than 2xx. `body` is the parsed JSON error, when there was one. */
+/**
+ * A response other than 2xx, or one whose body isn't JSON. `body` is the parsed JSON error, when
+ * there was one.
+ */
 export class ApiError extends Error {
   readonly status: number;
   readonly body: Record<string, unknown>;
@@ -34,7 +37,14 @@ export async function api<T>(url: string, options: RequestOptions = {}): Promise
   if (signal) init.signal = signal;
   const res = await fetch(url, init);
   const text = await res.text();
-  const parsed = text ? (JSON.parse(text) as unknown) : {};
+  let parsed: unknown = {};
+  try {
+    if (text) parsed = JSON.parse(text);
+  } catch {
+    // Not from this server's API (a proxy's error page, say): the parser's own message would
+    // quote the body at the user, so say only what came back.
+    throw new ApiError(res.status, {});
+  }
   if (!res.ok) throw new ApiError(res.status, parsed as Record<string, unknown>);
   return parsed as T;
 }

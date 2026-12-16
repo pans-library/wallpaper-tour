@@ -21,7 +21,7 @@ const WORKER = fileURLToPath(new URL('../jobs/worker.ts', import.meta.url));
 /** Finished jobs kept for GET /api/jobs. */
 const HISTORY = 20;
 
-/** How long a cancelled worker gets to exit before it's killed outright. */
+/** How long a cancelled worker gets to exit before it's killed outright, by default. */
 const KILL_AFTER_MS = 10_000;
 
 export class JobBusyError extends Error {
@@ -41,6 +41,10 @@ export interface JobRunnerOptions {
   workerProgressMs?: number;
   /** Worker script; tests swap in their own. */
   workerPath?: string;
+  /** More environment for the worker; tests use it to script a stand-in worker. */
+  workerEnv?: Record<string, string>;
+  /** How long a cancelled worker gets to exit before it's killed outright. */
+  killAfterMs?: number;
 }
 
 /**
@@ -52,6 +56,8 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
   readonly #throttleMs: number;
   readonly #workerProgressMs: number;
   readonly #workerPath: string;
+  readonly #workerEnv: Record<string, string>;
+  readonly #killAfterMs: number;
   readonly #jobs = new Map<string, JobInfo>();
   #current: {
     info: JobInfo;
@@ -68,6 +74,8 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
     this.#throttleMs = options.progressThrottleMs ?? 1000;
     this.#workerProgressMs = options.workerProgressMs ?? 1000;
     this.#workerPath = options.workerPath ?? WORKER;
+    this.#workerEnv = options.workerEnv ?? {};
+    this.#killAfterMs = options.killAfterMs ?? KILL_AFTER_MS;
   }
 
   /** The running job, if any. */
@@ -102,6 +110,7 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
     const child = fork(this.#workerPath, [kind, JSON.stringify(params)], {
       env: {
         ...process.env,
+        ...this.#workerEnv,
         WORKSPACE: this.#workspace.root,
         WT_PROGRESS_MS: String(this.#workerProgressMs),
       },
@@ -147,7 +156,7 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
     this.#cancelling.add(id);
     const { child } = this.#current;
     child.kill('SIGTERM');
-    const kill = setTimeout(() => child.kill('SIGKILL'), KILL_AFTER_MS);
+    const kill = setTimeout(() => child.kill('SIGKILL'), this.#killAfterMs);
     child.once('exit', () => clearTimeout(kill));
     return true;
   }
