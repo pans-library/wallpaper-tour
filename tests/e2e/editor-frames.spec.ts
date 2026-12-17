@@ -7,6 +7,9 @@ import type { Page } from '@playwright/test';
 import { heightForWidth } from '../../src/shared/tour/rules.ts';
 import type { Frame, Rect } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
+import { screen, screenFlow } from './fixtures/screen.ts';
+
+const editor = { tag: '@editor' };
 
 const W = 4000;
 const H = 3000;
@@ -79,166 +82,177 @@ function expectOutputAspect(rect: Rect) {
   ).toBeLessThanOrEqual(1);
 }
 
-test('Add Frame draws a frame at the output aspect ratio, numbered, selected and saved', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H);
-  const box = await open(page, slug, app.origin);
-  const addButton = page.getByRole('button', { name: 'Add frame' });
-  await expect(addButton).toHaveAttribute('aria-pressed', 'false');
-  await page.keyboard.press('f');
-  await expect(addButton).toHaveAttribute('aria-pressed', 'true');
+test(
+  'Add Frame draws a frame at the output aspect ratio, numbered, selected and saved',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H);
+    const box = await open(page, slug, app.origin);
+    const addButton = page.getByRole('button', { name: 'Add frame' });
+    await expect(addButton).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('f');
+    await expect(addButton).toHaveAttribute('aria-pressed', 'true');
 
-  // A drag much taller than the output's shape: the frame grows to cover the pointer.
-  const from = { x: box.x + box.width * 0.35, y: box.y + box.height * 0.3 };
-  const to = { x: from.x + 120, y: from.y + 160 };
-  await drag(page, from, to);
+    // A drag much taller than the output's shape: the frame grows to cover the pointer.
+    const from = { x: box.x + box.width * 0.35, y: box.y + box.height * 0.3 };
+    const to = { x: from.x + 120, y: from.y + 160 };
+    const flow = screenFlow(page, 'Editor, drawing a frame');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+    await flow.step('While dragging');
+    await page.mouse.up();
 
-  const [frame] = await frames(page);
-  expect(frame).toBeDefined();
-  expect(frame!.id).toBe('f01');
-  expectOutputAspect(frame!.rect);
-  const drawn = await onScreen(page, frame!.rect);
-  expect(Math.abs(drawn.x - from.x)).toBeLessThanOrEqual(NEAR);
-  expect(Math.abs(drawn.y - from.y)).toBeLessThanOrEqual(NEAR);
-  expect(drawn.x + drawn.width).toBeGreaterThanOrEqual(to.x - NEAR);
-  expect(drawn.y + drawn.height).toBeGreaterThanOrEqual(to.y - NEAR);
+    const [frame] = await frames(page);
+    expect(frame).toBeDefined();
+    expect(frame!.id).toBe('f01');
+    expectOutputAspect(frame!.rect);
+    const drawn = await onScreen(page, frame!.rect);
+    expect(Math.abs(drawn.x - from.x)).toBeLessThanOrEqual(NEAR);
+    expect(Math.abs(drawn.y - from.y)).toBeLessThanOrEqual(NEAR);
+    expect(drawn.x + drawn.width).toBeGreaterThanOrEqual(to.x - NEAR);
+    expect(drawn.y + drawn.height).toBeGreaterThanOrEqual(to.y - NEAR);
 
-  expect(await selected(page)).toBe('f01');
-  const outline = page.locator('.editor-stage .frame[data-id="f01"]');
-  await expect(outline).toHaveClass(/selected/);
-  await expect(outline.locator('.frame-number')).toHaveText('1');
-  await expect(page.locator('.minimap .frame[data-id="f01"]')).toHaveCount(1);
+    expect(await selected(page)).toBe('f01');
+    const outline = page.locator('.editor-stage .frame[data-id="f01"]');
+    await expect(outline).toHaveClass(/selected/);
+    await expect(outline.locator('.frame-number')).toHaveText('1');
+    await expect(page.locator('.minimap .frame[data-id="f01"]')).toHaveCount(1);
+    await flow.step('Drawn, numbered and selected');
 
-  await expect
-    .poll(async () => {
-      const saved = await page.request.get(`${app.origin}/api/tours/${slug}`);
-      return ((await saved.json()) as { tour: { frames: Frame[] } }).tour.frames;
-    })
-    .toEqual([frame]);
-});
+    await expect
+      .poll(async () => {
+        const saved = await page.request.get(`${app.origin}/api/tours/${slug}`);
+        return ((await saved.json()) as { tour: { frames: Frame[] } }).tour.frames;
+      })
+      .toEqual([frame]);
+  },
+);
 
-test('Pan drags move the view and add nothing; Shift draws from the centre', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H);
-  const box = await open(page, slug, app.origin);
-  const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+test(
+  'Pan drags move the view and add nothing; Shift draws from the centre',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H);
+    const box = await open(page, slug, app.origin);
+    const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 
-  const before = await centre(page);
-  await drag(page, mid, { x: mid.x - 150, y: mid.y - 80 });
-  await expect.poll(async () => (await centre(page)).x).not.toBeCloseTo(before.x, 3);
-  expect(await frames(page)).toEqual([]);
-  // The pan glides on after the drag; draw once the view is still, or it moves under the frame.
-  await settled(page);
+    const before = await centre(page);
+    await drag(page, mid, { x: mid.x - 150, y: mid.y - 80 });
+    await expect.poll(async () => (await centre(page)).x).not.toBeCloseTo(before.x, 3);
+    expect(await frames(page)).toEqual([]);
+    // The pan glides on after the drag; draw once the view is still, or it moves under the frame.
+    await settled(page);
 
-  await page.getByRole('button', { name: 'Add frame' }).click();
-  await page.keyboard.down('Shift');
-  await drag(page, mid, { x: mid.x + 100, y: mid.y + 40 });
-  await page.keyboard.up('Shift');
-  const [frame] = await frames(page);
-  expectOutputAspect(frame!.rect);
-  const drawn = await onScreen(page, frame!.rect);
-  expect(Math.abs(drawn.x + drawn.width / 2 - mid.x)).toBeLessThanOrEqual(NEAR);
-  expect(Math.abs(drawn.y + drawn.height / 2 - mid.y)).toBeLessThanOrEqual(NEAR);
-  expect(drawn.width).toBeGreaterThanOrEqual(200 - NEAR);
-});
+    await page.getByRole('button', { name: 'Add frame' }).click();
+    await page.keyboard.down('Shift');
+    await drag(page, mid, { x: mid.x + 100, y: mid.y + 40 });
+    await page.keyboard.up('Shift');
+    const [frame] = await frames(page);
+    expectOutputAspect(frame!.rect);
+    const drawn = await onScreen(page, frame!.rect);
+    expect(Math.abs(drawn.x + drawn.width / 2 - mid.x)).toBeLessThanOrEqual(NEAR);
+    expect(Math.abs(drawn.y + drawn.height / 2 - mid.y)).toBeLessThanOrEqual(NEAR);
+    expect(drawn.width).toBeGreaterThanOrEqual(200 - NEAR);
+  },
+);
 
-test('a click selects a frame; hover shows a pointer but not mid-drag; keys move and clear the selection', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H, {
-    frames: [
-      { id: 'f01', rect: { x: 400, y: 400, w: 1280, h: 720 } },
-      { id: 'f02', rect: { x: 2200, y: 1600, w: 1280, h: 720 } },
-    ],
-  });
-  const box = await open(page, slug, app.origin);
-  const first = await onScreen(page, { x: 400, y: 400, w: 1280, h: 720 });
-  const inFirst = { x: first.x + first.width / 2, y: first.y + first.height / 2 };
-  const stage = page.locator('.editor-stage');
+test(
+  'a click selects a frame; hover shows a pointer but not mid-drag; keys move and clear the selection',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, {
+      frames: [
+        { id: 'f01', rect: { x: 400, y: 400, w: 1280, h: 720 } },
+        { id: 'f02', rect: { x: 2200, y: 1600, w: 1280, h: 720 } },
+      ],
+    });
+    const box = await open(page, slug, app.origin);
+    const first = await onScreen(page, { x: 400, y: 400, w: 1280, h: 720 });
+    const inFirst = { x: first.x + first.width / 2, y: first.y + first.height / 2 };
+    const stage = page.locator('.editor-stage');
 
-  // Each frame has its own palette colour.
-  const strokes = await page
-    .locator('.editor-stage .frame-box')
-    .evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke));
-  expect(strokes).toHaveLength(2);
-  expect(strokes[0]).not.toBe(strokes[1]);
+    // Each frame has its own palette colour.
+    const strokes = await page
+      .locator('.editor-stage .frame-box')
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke));
+    expect(strokes).toHaveLength(2);
+    expect(strokes[0]).not.toBe(strokes[1]);
 
-  await page.mouse.move(inFirst.x, inFirst.y);
-  await expect(stage).toHaveClass(/over-frame/);
-  await page.mouse.move(box.x + 30, box.y + box.height / 2 - 120);
-  await expect(stage).not.toHaveClass(/over-frame/);
+    await page.mouse.move(inFirst.x, inFirst.y);
+    await expect(stage).toHaveClass(/over-frame/);
+    await page.mouse.move(box.x + 30, box.y + box.height / 2 - 120);
+    await expect(stage).not.toHaveClass(/over-frame/);
 
-  await page.mouse.click(inFirst.x, inFirst.y);
-  expect(await selected(page)).toBe('f01');
-  await page.keyboard.press(']');
-  expect(await selected(page)).toBe('f02');
-  await page.keyboard.press('Escape');
-  expect(await selected(page)).toBeNull();
+    await page.mouse.click(inFirst.x, inFirst.y);
+    expect(await selected(page)).toBe('f01');
+    await screen(page, 'Editor, two frames, the first selected');
+    await page.keyboard.press(']');
+    expect(await selected(page)).toBe('f02');
+    await page.keyboard.press('Escape');
+    expect(await selected(page)).toBeNull();
 
-  await page.mouse.click(inFirst.x, inFirst.y);
-  expect(await selected(page)).toBe('f01');
-  // Clear of both frames and every island.
-  await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
-  expect(await selected(page)).toBeNull();
+    await page.mouse.click(inFirst.x, inFirst.y);
+    expect(await selected(page)).toBe('f01');
+    // Clear of both frames and every island.
+    await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
+    expect(await selected(page)).toBeNull();
 
-  // Mid-drag, crossing a frame doesn't count as hovering it.
-  await page.keyboard.press('f');
-  await page.mouse.move(first.x - 40, first.y - 40);
-  await page.mouse.down();
-  await page.mouse.move(inFirst.x, inFirst.y, { steps: 6 });
-  await expect(stage).not.toHaveClass(/over-frame/);
-  await page.mouse.up();
-  expect(await frames(page)).toHaveLength(3);
+    // Mid-drag, crossing a frame doesn't count as hovering it.
+    await page.keyboard.press('f');
+    await page.mouse.move(first.x - 40, first.y - 40);
+    await page.mouse.down();
+    await page.mouse.move(inFirst.x, inFirst.y, { steps: 6 });
+    await expect(stage).not.toHaveClass(/over-frame/);
+    await page.mouse.up();
+    expect(await frames(page)).toHaveLength(3);
 
-  // Shortcuts don't fire while typing in a field.
-  await page.locator('.tour-name-button').click();
-  await page.keyboard.press('v');
-  await expect(page.getByRole('button', { name: 'Add frame' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-});
+    // Shortcuts don't fire while typing in a field.
+    await page.locator('.tour-name-button').click();
+    await page.keyboard.press('v');
+    await expect(page.getByRole('button', { name: 'Add frame' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  },
+);
 
-test('edge panning scrolls the view while a frame is drawn near an edge, unless it is off', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H);
-  const box = await open(page, slug, app.origin);
-  const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const edge = { x: box.x + box.width - 2, y: mid.y };
-  const edgeButton = page.getByRole('button', { name: 'Edge panning' });
-  await expect(edgeButton).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('f');
+test(
+  'edge panning scrolls the view while a frame is drawn near an edge, unless it is off',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H);
+    const box = await open(page, slug, app.origin);
+    const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const edge = { x: box.x + box.width - 2, y: mid.y };
+    const edgeButton = page.getByRole('button', { name: 'Edge panning' });
+    await expect(edgeButton).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('f');
 
-  const before = await centre(page);
-  await page.mouse.move(mid.x, mid.y);
-  await page.mouse.down();
-  await page.mouse.move(edge.x, edge.y, { steps: 8 });
-  await expect.poll(async () => (await centre(page)).x).toBeGreaterThan(before.x);
-  await page.mouse.up();
-  const [frame] = await frames(page);
-  const drawn = await onScreen(page, frame!.rect);
-  // The view moved under the pointer, so the frame now starts left of where the press was.
-  expect(drawn.x).toBeLessThan(mid.x - NEAR);
+    const before = await centre(page);
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    await page.mouse.move(edge.x, edge.y, { steps: 8 });
+    await expect.poll(async () => (await centre(page)).x).toBeGreaterThan(before.x);
+    await page.mouse.up();
+    const [frame] = await frames(page);
+    const drawn = await onScreen(page, frame!.rect);
+    // The view moved under the pointer, so the frame now starts left of where the press was.
+    expect(drawn.x).toBeLessThan(mid.x - NEAR);
 
-  await edgeButton.click();
-  await expect(edgeButton).toHaveAttribute('aria-pressed', 'false');
-  const still = await centre(page);
-  await page.mouse.move(mid.x, mid.y + 60);
-  await page.mouse.down();
-  await page.mouse.move(edge.x, edge.y + 60, { steps: 8 });
-  // Give a running scroll every chance to show before checking nothing moved.
-  await page.evaluate(
-    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-  );
-  await page.waitForTimeout(200);
-  expect((await centre(page)).x).toBeCloseTo(still.x, 6);
-  await page.mouse.up();
-  expect(await frames(page)).toHaveLength(2);
-});
+    await edgeButton.click();
+    await expect(edgeButton).toHaveAttribute('aria-pressed', 'false');
+    const still = await centre(page);
+    await page.mouse.move(mid.x, mid.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(edge.x, edge.y + 60, { steps: 8 });
+    // Give a running scroll every chance to show before checking nothing moved.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await page.waitForTimeout(200);
+    expect((await centre(page)).x).toBeCloseTo(still.x, 6);
+    await page.mouse.up();
+    expect(await frames(page)).toHaveLength(2);
+  },
+);
