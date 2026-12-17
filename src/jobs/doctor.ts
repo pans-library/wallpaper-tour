@@ -11,11 +11,12 @@
  * crash before the first check.
  */
 import { execFile } from 'node:child_process';
-import { access, readdir, rm, stat, statfs, writeFile } from 'node:fs/promises';
+import { access, rm, statfs, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { estimateTileCache } from '../shared/estimates.ts';
+import { cleanLeftovers, findLeftovers, folderBytes } from '../shared/leftovers.ts';
 import type { Workspace } from '../shared/workspace.ts';
 
 export type CheckStatus = 'ok' | 'warn' | 'fail';
@@ -139,7 +140,9 @@ async function checkDisk(ws: Workspace): Promise<CheckResult[]> {
       : { id: 'disk', status: 'ok', key: 'disk.ok', params: { free } };
   // Cache sizes come from their manifests: a big cache is tens of thousands of files.
   const { listCaches } = await import('../shared/tiles/inventory.ts');
-  const tiles = (await listCaches(ws)).reduce((n, c) => n + c.bytes, 0);
+  const tiles = (await listCaches(ws))
+    .filter((c) => !c.name.startsWith('.tmp-'))
+    .reduce((n, c) => n + c.bytes, 0);
   const usage: CheckResult = {
     id: 'usage',
     status: 'ok',
@@ -150,20 +153,7 @@ async function checkDisk(ws: Workspace): Promise<CheckResult[]> {
 }
 
 /** Half-written folders: the tiler's and exporter's temporary folders left by a stopped job. */
-export async function halfWritten(
-  ws: Workspace,
-): Promise<{ dir: string; name: string; bytes: number }[]> {
-  const found = [];
-  for (const parent of [ws.tiles, ws.exports]) {
-    for (const entry of await readdir(parent, { withFileTypes: true }).catch(() => [])) {
-      if (entry.isDirectory() && entry.name.startsWith('.tmp-')) {
-        const dir = join(parent, entry.name);
-        found.push({ dir, name: entry.name, bytes: await folderBytes(dir) });
-      }
-    }
-  }
-  return found;
-}
+export const halfWritten = findLeftovers;
 
 async function checkCaches(ws: Workspace): Promise<CheckResult[]> {
   const { listCaches } = await import('../shared/tiles/inventory.ts');
@@ -225,18 +215,8 @@ async function checkWallpapper(find: () => Promise<string | null>): Promise<Chec
     : { id: 'wallpapper', status: 'warn', key: 'wallpapper.missing', params: {} };
 }
 
-/** Removes the half-written folders `halfWritten` finds; nothing else. */
-export async function removeHalfWritten(ws: Workspace) {
-  const leftovers = await halfWritten(ws);
-  for (const l of leftovers) await rm(l.dir, { recursive: true, force: true });
-  return leftovers;
-}
-
-async function folderBytes(dir: string): Promise<number> {
-  let bytes = 0;
-  const entries = await readdir(dir, { withFileTypes: true, recursive: true }).catch(() => []);
-  for (const e of entries) {
-    if (e.isFile()) bytes += (await stat(join(e.parentPath, e.name)).catch(() => null))?.size ?? 0;
-  }
-  return bytes;
-}
+/**
+ * Removes the half-written folders `halfWritten` finds, except a cache or export a rebuild
+ * moved aside and never put back: that one is restored. Only while no job is running.
+ */
+export const removeHalfWritten = cleanLeftovers;

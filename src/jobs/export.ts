@@ -24,6 +24,7 @@ import { availableParallelism } from 'node:os';
 import { basename, join } from 'node:path';
 import sharp from 'sharp';
 import { createI18n } from '../shared/i18n.ts';
+import { asideDir } from '../shared/tiles/cache.ts';
 import { currentTileVersions } from '../shared/tiles/check.ts';
 import { sha256File } from '../shared/tiles/inventory.ts';
 import { loadTour, saveTour, TourStoreError } from '../shared/tour/store.ts';
@@ -210,7 +211,7 @@ export async function exportTour(options: ExportOptions): Promise<ExportResult> 
     await writeFile(join(tmpDir, EXPORT_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
 
     // Swap into place; an earlier export of this tour is moved aside, then removed.
-    const oldDir = `${tmpDir}-old`;
+    const oldDir = asideDir(tmpDir);
     const hadOld = await rename(finalDir, oldDir).then(
       () => true,
       () => false,

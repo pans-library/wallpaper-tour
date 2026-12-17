@@ -18,10 +18,12 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.doctor.caches.stale` | cli | Draft |  |  |  | c12e74c4 |
 | `cli.doctor.disk.ok` | cli | Draft |  |  |  | 1fa163aa |
 | `cli.doctor.disk.warn` | cli | Draft |  |  |  | 08c58de6 |
+| `cli.doctor.fixBusy` | cli | Draft |  |  |  | 1a1440f3 |
 | `cli.doctor.fixed` | cli | Draft |  |  |  | 5a862470 |
-| `cli.doctor.halfWritten` | cli | Draft |  |  |  | 485b7f6b |
+| `cli.doctor.halfWritten` | cli | Draft |  |  |  | 0e204764 |
 | `cli.doctor.node.fail` | cli | Draft |  |  |  | 3f7c31f1 |
 | `cli.doctor.node.ok` | cli | Draft |  |  |  | 81432b9d |
+| `cli.doctor.restored` | cli | Draft |  |  |  | fb789c4d |
 | `cli.doctor.sharp.fail` | cli | Draft |  |  |  | 59e2a4ee |
 | `cli.doctor.sharp.ok` | cli | Draft |  |  |  | fbd29f7c |
 | `cli.doctor.summary.fail` | cli | Draft |  |  |  | 78e80745 |
@@ -136,6 +138,8 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.unreadable` | library | Reviewed | blackpan2 | #111 | 38cfb76 | cfef3de9 |
 | `library.usage` | library | Reviewed | blackpan2 | #111 | 38cfb76 | b67302f1 |
 | `library.usageTilesOnly` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 4ee82b96 |
+| `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
+| `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.notBuilt.body` | shell | Reviewed | blackpan2 | #110 | 83af318 | d4f5e0f6 |
 | `shell.notBuilt.title` | shell | Reviewed | blackpan2 | #110 | 83af318 | 45ecacee |

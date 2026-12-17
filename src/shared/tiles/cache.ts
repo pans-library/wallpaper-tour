@@ -64,6 +64,13 @@ export function asideDir(tempDir: string): string {
 
 /** Whether a folder in `tiles/` is the cache `name`, moved aside by a rebuild's swap. */
 export function isAsideOf(folder: string, name: string): boolean {
-  const prefix = `.tmp-${name}-`;
-  return folder.startsWith(prefix) && /^[0-9a-f]{8}-old$/.test(folder.slice(prefix.length));
+  return asideName(folder) === name;
+}
+
+/**
+ * The name of the folder a swap moved aside to `folder` (`.tmp-<name>-<8 hex>-old`), or null
+ * if `folder` isn't one. Exports swap the same way, so this holds in `exports/` too.
+ */
+export function asideName(folder: string): string | null {
+  return /^\.tmp-(.+)-[0-9a-f]{8}-old$/.exec(folder)?.[1] ?? null;
 }
