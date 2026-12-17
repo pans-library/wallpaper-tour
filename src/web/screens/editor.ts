@@ -8,6 +8,8 @@ import type { I18n, ScreenContext, Screens } from '../app.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
 import { icon } from '../editor/icons.ts';
+import { TourSession } from '../editor/session.ts';
+import { titleIsland } from '../editor/title.ts';
 import { createViewer, type Viewer } from '../editor/viewer.ts';
 import { toHash } from '../routes.ts';
 
@@ -16,7 +18,7 @@ type Ctx = ScreenContext<{ screen: 'editor'; slug: string }>;
 /** What the editor exposes on `window.wallpaperTour`, for tests and the browser console. */
 export interface EditorHandle {
   viewer: Viewer;
-  tour: LoadedTour;
+  session: TourSession;
 }
 
 declare global {
@@ -65,6 +67,7 @@ export const editor: Screens['editor'] = async (ctx) => {
     );
   }
 
+  const session = new TourSession(loaded);
   const stage = h.div({
     class: 'editor-stage',
     role: 'application',
@@ -79,7 +82,8 @@ export const editor: Screens['editor'] = async (ctx) => {
     h.div(
       { class: 'editor' },
       stage,
-      titleIsland(i18n, loaded),
+      titleIsland(i18n, session, signal),
+      conflictBanner(ctx, session),
       toolBar(i18n),
       minimap,
       filmstrip(ctx),
@@ -87,31 +91,19 @@ export const editor: Screens['editor'] = async (ctx) => {
   );
 
   const viewer = createViewer(stage, minimap, cache.dzi);
-  window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, tour: loaded } };
+  window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session } };
+  // Unsaved changes go out when the user leaves the editor or the page.
+  addEventListener('pagehide', () => void session.flush(), { signal });
   signal.addEventListener(
     'abort',
     () => {
+      void session.flush();
       viewer.destroy();
       if (window.wallpaperTour?.editor?.viewer === viewer) delete window.wallpaperTour.editor;
     },
     { once: true },
   );
 };
-
-function titleIsland(i18n: I18n, loaded: LoadedTour): HTMLElement {
-  const { tour } = loaded;
-  return h.header(
-    { class: 'island title-island' },
-    h.a({ class: 'back', href: toHash({ screen: 'library' }), 'aria-label': i18n.t('shell.back') }),
-    h.h1({ class: 'tour-title', title: tour.name }, tour.name),
-    h.span(
-      { class: 'tour-size' },
-      i18n.t('library.pixels', { width: tour.output.width, height: tour.output.height }),
-    ),
-    tour.source.credit &&
-      h.span({ class: 'tour-credit', title: tour.source.credit }, tour.source.credit),
-  );
-}
 
 function toolBar(i18n: I18n): HTMLElement {
   return h.nav(
@@ -139,6 +131,49 @@ function filmstrip({ i18n, route }: Ctx): HTMLElement {
       i18n.t('editor.filmstrip.review'),
     ),
   );
+}
+
+/**
+ * Shown when a save was refused because the file changed since this tab loaded it. Saving stops
+ * until the user picks a side.
+ */
+function conflictBanner(ctx: Ctx, session: TourSession): HTMLElement {
+  const { i18n, go, route } = ctx;
+  const banner = h.div({ class: 'island conflict', role: 'alertdialog', hidden: true });
+  session.on('conflict', (current) => {
+    banner.replaceChildren(
+      h.p({ class: 'conflict-title' }, i18n.t('editor.conflict.title')),
+      h.p({}, i18n.t('editor.conflict.body')),
+      h.div(
+        { class: 'actions' },
+        h.button(
+          {
+            class: 'button',
+            type: 'button',
+            on: {
+              click: () => {
+                banner.hidden = true;
+                void session.keepMine(current);
+              },
+            },
+          },
+          i18n.t('editor.conflict.keepMine'),
+        ),
+        h.button(
+          {
+            class: 'button button-quiet',
+            type: 'button',
+            // Opening the editor again loads the file as it is on disk.
+            on: { click: () => go(route, { replace: true }) },
+          },
+          i18n.t('editor.conflict.loadSaved'),
+        ),
+      ),
+    );
+    banner.setAttribute('aria-label', i18n.t('editor.conflict.title'));
+    banner.hidden = false;
+  });
+  return banner;
 }
 
 /** A page in place of the editor, when it can't open. */

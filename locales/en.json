@@ -173,6 +173,41 @@
     },
     "noSource": {
       "body": "The tour's image, {path}, isn't in the workspace's sources folder. Put it back, or check that the app is running on the right workspace."
+    },
+    "title": {
+      "rename": "{name}: rename the tour",
+      "nameLabel": "Tour name"
+    },
+    "size": {
+      "button": "Output size {size}: change it",
+      "title": "Output size",
+      "preset": {
+        "5k": "5K display",
+        "4k": "4K display",
+        "mbp16": "16-inch MacBook Pro",
+        "mbp14": "14-inch MacBook Pro",
+        "qhd": "1440p display",
+        "fhd": "1080p display"
+      },
+      "custom": "Custom",
+      "width": "Width in pixels",
+      "height": "Height in pixels",
+      "apply": "Use this size",
+      "invalid": "Enter a width and height from {min, number} to {max, number} pixels.",
+      "hint": "Every frame keeps its centre and about the same area, and changes shape to match."
+    },
+    "save": {
+      "saved": "Saved",
+      "pending": "Unsaved changes",
+      "saving": "Saving…",
+      "failed": "Not saved: check the server is running",
+      "conflict": "Not saved: changed elsewhere"
+    },
+    "conflict": {
+      "title": "This tour changed somewhere else",
+      "body": "Another tab or app saved it after this one opened it. Keep this version, or load the saved one and lose the changes made here since.",
+      "keepMine": "Keep this version",
+      "loadSaved": "Load the saved one"
     }
   },
   "credits": {
