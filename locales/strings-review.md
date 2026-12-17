@@ -112,10 +112,10 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.size.width` | editor | Reviewed | blackpan2 | #114 | 105548d | b3f8f713 |
 | `editor.title.nameLabel` | editor | Reviewed | blackpan2 | #114 | 105548d | e076c9a3 |
 | `editor.title.rename` | editor | Reviewed | blackpan2 | #114 | 105548d | 31c8d0c9 |
-| `editor.tools.addFrame` | editor | Draft |  |  |  | f4cd4651 |
-| `editor.tools.addFrameHint` | editor | Draft |  |  |  | b9184a12 |
-| `editor.tools.edgePan` | editor | Draft |  |  |  | 88c72499 |
-| `editor.tools.edgePanHint` | editor | Draft |  |  |  | 2a5a7ac2 |
+| `editor.tools.addFrame` | editor | Reviewed | blackpan2 | #127 | 1761723 | f4cd4651 |
+| `editor.tools.addFrameHint` | editor | Reviewed | blackpan2 | #127 | 1761723 | b9184a12 |
+| `editor.tools.edgePan` | editor | Reviewed | blackpan2 | #127 | 1761723 | 88c72499 |
+| `editor.tools.edgePanHint` | editor | Reviewed | blackpan2 | #127 | 1761723 | 2a5a7ac2 |
 | `editor.tools.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ea93d6a2 |
 | `editor.tools.pan` | editor | Reviewed | blackpan2 | #113 | 858faf9 | fd92d952 |
 | `editor.tools.panHint` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f43aa166 |
