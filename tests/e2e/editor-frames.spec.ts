@@ -376,3 +376,53 @@ test(
     expect(box.width).toBeGreaterThan(0);
   },
 );
+
+test(
+  'with the image focused, F and R leave it unflipped and unrotated, and arrows nudge a selected frame without panning',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, {
+      frames: [{ id: 'f01', rect: { x: 800, y: 600, w: 1280, h: 720 } }],
+    });
+    const box = await open(page, slug, app.origin);
+    // Focus the image as a user would: a click on it, clear of the frame.
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.8);
+    await expect(
+      page.locator('.editor-stage > .openseadragon-container > .openseadragon-canvas'),
+    ).toBeFocused();
+    const view = () =>
+      page.evaluate(() => {
+        const vp = window.wallpaperTour!.editor!.viewer.viewport;
+        return { flipped: vp.getFlip(), rotation: vp.getRotation() };
+      });
+
+    await page.keyboard.press('f');
+    await page.keyboard.press('r');
+    await page.keyboard.press('Shift+R');
+    expect(await view()).toEqual({ flipped: false, rotation: 0 });
+    await expect(page.getByRole('button', { name: 'Add frame' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // A frame selected: the arrow nudges it, and the view stays where it was.
+    await page.keyboard.press('v');
+    await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
+    await settled(page);
+    const before = await centre(page);
+    // Held down, as a user holding the key would: OpenSeadragon pans for as long as it's down.
+    await page.keyboard.down('ArrowRight');
+    await expect.poll(async () => (await frames(page))[0]!.rect.x).toBe(801);
+    await page.waitForTimeout(300);
+    await page.keyboard.up('ArrowRight');
+    await settled(page);
+    expect(await centre(page)).toEqual(before);
+
+    // Nothing selected: the arrows pan the view, as OpenSeadragon's keys do.
+    await page.keyboard.press('Escape');
+    await page.keyboard.down('ArrowRight');
+    await expect.poll(async () => (await centre(page)).x).not.toBeCloseTo(before.x, 6);
+    await page.keyboard.up('ArrowRight');
+    expect((await frames(page))[0]!.rect.x).toBe(801);
+  },
+);

@@ -101,6 +101,7 @@ export const editor: Screens['editor'] = async (ctx) => {
   editorRoot.append(filmstrip(i18n, route.slug, viewer, session, frames, signal));
   toolBar(i18n, tools, frames);
   shortcuts(frames, signal);
+  viewerKeys(viewer, frames);
   window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session, frames } };
   // Unsaved changes go out when the user leaves the editor or the page.
   addEventListener('pagehide', () => void session.flush(), { signal });
@@ -160,6 +161,24 @@ function toolBar(i18n: I18n, bar: HTMLElement, frames: FrameTool) {
   frames.onChange(sync);
   sync();
 }
+
+/**
+ * OpenSeadragon's own keys, for when the image has focus, minus the ones that would break
+ * frames. Its F flips the image and R rotates it, but frames are kept in plain source pixels and
+ * F is our Add Frame. Its arrows pan the view, which with a frame selected would move the view
+ * as well as nudge the frame. Panning, zooming and Home keys otherwise keep working.
+ */
+function viewerKeys(viewer: Viewer, frames: FrameTool) {
+  viewer.addHandler('canvas-key', (e) => {
+    const { code } = e.originalEvent as KeyboardEvent;
+    if (NEVER_IN_VIEWER.has(code) || (frames.selected && ARROWS.has(code))) {
+      e.preventDefaultAction = true;
+    }
+  });
+}
+
+const NEVER_IN_VIEWER = new Set(['KeyF', 'KeyR']);
+const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 
 /**
  * V pan, F add frame, [ and ] previous and next frame, arrow keys nudge the selected frame by 1
