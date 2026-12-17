@@ -4,11 +4,7 @@
     "tagline": "Turn one huge image into a macOS dynamic wallpaper."
   },
   "shell": {
-    "back": "Back to Library",
-    "notBuilt": {
-      "title": "Not built yet",
-      "body": "This screen comes in a later version of the app."
-    }
+    "back": "Back to Library"
   },
   "library": {
     "title": "Source images",
@@ -413,6 +409,47 @@
       "noCredit": "Credit: none recorded in tour.json. Check the source's page for how to credit it.",
       "url": "Source: {url}",
       "file": "Source file: {path} ({width} × {height} px)"
+    },
+    "dialog": {
+      "summary": "{count, plural, one {# frame} other {# frames}} · {width} × {height}",
+      "format": "Frame format",
+      "png": "PNG (lossless)",
+      "size": "Estimated size",
+      "sizeOfFree": "{size} of {free} free",
+      "noSpace": "There isn't enough free space on the workspace's disk for this export.",
+      "fingerprints": "Record fingerprints",
+      "fingerprintsHint": "· SHA-256 hashes for verification",
+      "start": "Start export",
+      "cancel": "Cancel",
+      "cancelExport": "Cancel export",
+      "done": "Done",
+      "showFolder": "Show export folder",
+      "close": "Close",
+      "tryAgain": "Try again",
+      "unsaved": "The latest changes aren't saved yet, so the export can't start. Check the server is running, then try again.",
+      "checkFailed": "The server didn't answer as expected ({message}).",
+      "useFirstPrimary": "Use frame 1",
+      "sourceMissing": "The source image, {path}, isn't in the workspace's sources folder.",
+      "sourceChanged": "The source image, {path}, has changed since this tour was made, so the frames would be cut from a different picture.",
+      "busy": "Another job is running. Start the export once it has finished.",
+      "startFailed": "The export didn't start ({message}).",
+      "lost": "Lost touch with the export: the server may have restarted. Try again.",
+      "hashing": "Hashing the source · {folder}",
+      "frame": "Frame {number} of {count} · {folder}",
+      "eta": "About {time} left",
+      "etaUnknown": "Working out the time left…",
+      "exported": "Exported {count, plural, one {# frame} other {# frames}}",
+      "exportedWhere": "{folder} · {size} · with CREDITS.txt",
+      "exportedWhereNoSize": "{folder} · with CREDITS.txt",
+      "fingerprintsNotSaved": "The tour was saved while the export ran, so its fingerprints are in export.json but not in tour.json.",
+      "revealUnsupported": "This computer has no Finder to show it in. The export is in {folder} in the workspace.",
+      "revealFailed": "The folder didn't open. The export is in {folder} in the workspace.",
+      "failed": "The export didn't finish. {message}",
+      "jobError": {
+        "source-missing": "The export didn't finish: the source image is no longer in the workspace.",
+        "source-changed": "The export didn't finish: the source image changed since this tour was made.",
+        "source-hash-mismatch": "The export didn't finish: the source image doesn't match the fingerprint this tour records."
+      }
     }
   },
   "server": {
