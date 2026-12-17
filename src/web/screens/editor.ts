@@ -12,6 +12,8 @@ import { filmstrip } from '../editor/filmstrip.ts';
 import { frameLabel } from '../editor/frame-label.ts';
 import { FramesLayer } from '../editor/frames-layer.ts';
 import { icon } from '../editor/icons.ts';
+import { keepRecovery, restoreView } from '../editor/recovery-sync.ts';
+import { forgetEdits, readRecovery, startingPoint } from '../editor/recovery.ts';
 import { TourSession } from '../editor/session.ts';
 import { titleIsland } from '../editor/title.ts';
 import { createViewer, OpenSeadragon, type Viewer } from '../editor/viewer.ts';
@@ -72,7 +74,14 @@ export const editor: Screens['editor'] = async (ctx) => {
     );
   }
 
-  const session = new TourSession(loaded);
+  // Unsaved edits from before a refresh go on top of the version they were made from.
+  const recovery = readRecovery(route.slug);
+  const start = startingPoint(loaded, recovery);
+  const session = new TourSession(start.loaded);
+  if (start.edits) {
+    const edits = start.edits;
+    session.change(() => edits);
+  }
   const stage = h.div({
     class: 'editor-stage',
     role: 'application',
@@ -97,6 +106,11 @@ export const editor: Screens['editor'] = async (ctx) => {
   const viewer = createViewer(stage, minimap, cache.dzi);
   const layer = new FramesLayer(viewer, stage, minimap);
   const frames = new FrameTool(viewer, session, layer, stage);
+  if (recovery.selected && session.tour.frames.some((f) => f.id === recovery.selected)) {
+    frames.select(recovery.selected);
+  }
+  restoreView(viewer, recovery.view);
+  keepRecovery(route.slug, session, viewer, frames, signal);
   frameLabel(i18n, viewer, session, frames, layer, stage);
   editorRoot.append(filmstrip(i18n, route.slug, viewer, session, frames, signal));
   toolBar(i18n, tools, frames);
@@ -260,8 +274,14 @@ function conflictBanner(ctx: Ctx, session: TourSession): HTMLElement {
           {
             class: 'button button-quiet',
             type: 'button',
-            // Opening the editor again loads the file as it is on disk.
-            on: { click: () => go(route, { replace: true }) },
+            // Opening the editor again loads the file as it is on disk, without this tab's
+            // edits waiting in storage.
+            on: {
+              click: () => {
+                forgetEdits(route.slug);
+                go(route, { replace: true });
+              },
+            },
           },
           i18n.t('editor.conflict.loadSaved'),
         ),
