@@ -30,6 +30,9 @@ test(
   'at 1:1 the screen shows the source pixels at the right place',
   editor,
   async ({ page, app }) => {
+    // Two full loads at 1:1 and a full-window screenshot: in the largest windows, with CI drawing
+    // in software while other tests run, that can pass the default time limit.
+    test.slow();
     const slug = await app.tourOn('frame_1', W, H);
     const failed: string[] = [];
     page.on('response', (r) => {
