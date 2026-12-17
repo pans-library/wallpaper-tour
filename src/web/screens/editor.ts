@@ -8,6 +8,7 @@ import type { I18n, ScreenContext, Screens } from '../app.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
 import { ADD_FRAME, FrameTool, PAN, type Tool } from '../editor/frame-tool.ts';
+import { filmstrip } from '../editor/filmstrip.ts';
 import { frameLabel } from '../editor/frame-label.ts';
 import { FramesLayer } from '../editor/frames-layer.ts';
 import { icon } from '../editor/icons.ts';
@@ -83,22 +84,21 @@ export const editor: Screens['editor'] = async (ctx) => {
     'aria-label': i18n.t('editor.minimap'),
   });
   const tools = h.nav({ class: 'island tools', 'aria-label': i18n.t('editor.tools.label') });
-  root.append(
-    h.div(
-      { class: 'editor' },
-      stage,
-      titleIsland(i18n, session, signal),
-      conflictBanner(ctx, session),
-      tools,
-      minimap,
-      filmstrip(ctx),
-    ),
+  const editorRoot = h.div(
+    { class: 'editor' },
+    stage,
+    titleIsland(i18n, session, signal),
+    conflictBanner(ctx, session),
+    tools,
+    minimap,
   );
+  root.append(editorRoot);
 
   const viewer = createViewer(stage, minimap, cache.dzi);
   const layer = new FramesLayer(viewer, stage, minimap);
   const frames = new FrameTool(viewer, session, layer, stage);
   frameLabel(i18n, viewer, session, frames, layer, stage);
+  editorRoot.append(filmstrip(i18n, route.slug, viewer, session, frames, signal));
   toolBar(i18n, tools, frames);
   shortcuts(frames, signal);
   window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session, frames } };
@@ -201,18 +201,6 @@ function typing(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable || target.matches('input, textarea, select'))
-  );
-}
-
-function filmstrip({ i18n, route }: Ctx): HTMLElement {
-  return h.section(
-    { class: 'island filmstrip', 'aria-label': i18n.t('editor.filmstrip.label') },
-    h.p({ class: 'filmstrip-empty' }, i18n.t('editor.filmstrip.empty')),
-    h.span({ class: 'filmstrip-rule', 'aria-hidden': 'true' }),
-    h.a(
-      { class: 'button filmstrip-review', href: toHash({ screen: 'review', slug: route.slug }) },
-      i18n.t('editor.filmstrip.review'),
-    ),
   );
 }
 

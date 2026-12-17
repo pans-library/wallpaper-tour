@@ -79,17 +79,20 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.conflict.loadSaved` | editor | Reviewed | blackpan2 | #114 | 105548d | 9ac4fb4a |
 | `editor.conflict.title` | editor | Reviewed | blackpan2 | #114 | 105548d | 95873741 |
 | `editor.filmstrip.empty` | editor | Reviewed | blackpan2 | #113 | 858faf9 | bc193450 |
+| `editor.filmstrip.frames` | editor | Draft |  |  |  | f7dfbeba |
+| `editor.filmstrip.hint` | editor | Draft |  |  |  | ea58bcc5 |
 | `editor.filmstrip.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | d9b59126 |
+| `editor.filmstrip.namedFrame` | editor | Draft |  |  |  | d58925c0 |
 | `editor.filmstrip.review` | editor | Reviewed | blackpan2 | #113 | 858faf9 | af788df6 |
-| `editor.frame.actions` | editor | Awaiting merge | blackpan2 | #129 |  | 97711388 |
-| `editor.frame.nameLabel` | editor | Awaiting merge | blackpan2 | #129 |  | 2d86985e |
-| `editor.frame.number` | editor | Awaiting merge | blackpan2 | #129 |  | faa4f896 |
-| `editor.frame.position` | editor | Awaiting merge | blackpan2 | #129 |  | e7dbc7f6 |
-| `editor.frame.remove` | editor | Awaiting merge | blackpan2 | #129 |  | b82cd84f |
-| `editor.frame.rename` | editor | Awaiting merge | blackpan2 | #129 |  | 3064d79a |
-| `editor.frame.scale` | editor | Awaiting merge | blackpan2 | #129 |  | 1337ede7 |
-| `editor.frame.size` | editor | Awaiting merge | blackpan2 | #129 |  | 643f9bb6 |
-| `editor.frame.zoomToFit` | editor | Awaiting merge | blackpan2 | #129 |  | 543f1a82 |
+| `editor.frame.actions` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 97711388 |
+| `editor.frame.nameLabel` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 2d86985e |
+| `editor.frame.number` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | faa4f896 |
+| `editor.frame.position` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | e7dbc7f6 |
+| `editor.frame.remove` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | b82cd84f |
+| `editor.frame.rename` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 3064d79a |
+| `editor.frame.scale` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 1337ede7 |
+| `editor.frame.size` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 643f9bb6 |
+| `editor.frame.zoomToFit` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 543f1a82 |
 | `editor.image` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ba0b6b59 |
 | `editor.loadFailed.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f2a3abf2 |
 | `editor.loadFailed.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 0267fc56 |

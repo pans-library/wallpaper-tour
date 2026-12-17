@@ -795,6 +795,69 @@ a.tour:hover {
   padding: var(--space-2);
   border-radius: 12px;
 }
+.filmstrip-frames {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.filmstrip-frame {
+  position: relative;
+  flex: none;
+}
+.filmstrip-frame.dragging {
+  opacity: 0.4;
+}
+.filmstrip-frame.drop-before::before,
+.filmstrip-frame.drop-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.filmstrip-frame.drop-before::before {
+  left: -5px;
+}
+.filmstrip-frame.drop-after::after {
+  right: -5px;
+}
+.thumb {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius-sm);
+  background: var(--bg-image);
+  cursor: pointer;
+  overflow: hidden;
+}
+.thumb[aria-current='true'] {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--frame);
+}
+.thumb-image {
+  display: block;
+}
+.thumb-number {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 16px;
+  padding: 0 3px;
+  background: var(--frame);
+  color: var(--bg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
 .filmstrip-empty {
   margin: 0 var(--space-3);
   color: var(--text-faint);
