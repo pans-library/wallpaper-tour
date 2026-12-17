@@ -8,10 +8,13 @@
  *
  * A screenshot is highlighted when:
  * - its test is new or changed: a line between the test's start and the next test's changed;
- * - its screen's code changed: `src/web/screens/<name>…` highlights tests tagged `@<name>`;
+ * - its screen's code changed: `src/web/screens/<name>…` highlights tests tagged `@<name>`, and so
+ *   does any other file under `src/` that screen imports, directly or through other files, unless
+ *   every screen does;
  * - a string it shows changed: a key added, edited or removed in `locales/en.json` that the page
  *   had drawn when the screenshot was taken (`strings` in the manifest);
- * - shared interface code changed (anything else in `src/web/`, or `locales/*.json`): all of them.
+ * - shared interface code changed (anything else in `src/web/`, a file every screen imports, or
+ *   `locales/*.json`): all of them.
  *   For `locales/en.json` that means a file that isn't a map of strings, or a changed key that
  *   `src/web/` names but no screenshot shows. Keys `src/web/` never names (the CLI's, the export's)
  *   highlight nothing;
@@ -28,7 +31,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface ShotTest {
@@ -225,6 +228,43 @@ function keyList(keys: string[]): string {
   return keys.length > MAX ? `${named} and ${keys.length - MAX} more` : named;
 }
 
+/** Which screens use each source file: the screens, and each file to the screens importing it. */
+export interface Owners {
+  screens: string[];
+  users: Map<string, Set<string>>;
+}
+
+/** Relative imports: `from './x.ts'`, `import './x.ts'` and `import('./x.ts')`. */
+const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*'(\.{1,2}\/[^']+)'/g;
+const SCREEN_ENTRY = /^src\/web\/screens\/([a-z0-9-]+)\.ts$/;
+
+/**
+ * Follows each screen's imports (`src/web/screens/<name>.ts`) through `sources` (path from the
+ * repository root → text), so a change to a file it reaches can highlight that screen alone.
+ */
+export function screenOwners(sources: Map<string, string>): Owners {
+  const screens: string[] = [];
+  const users = new Map<string, Set<string>>();
+  for (const entry of sources.keys()) {
+    const screen = SCREEN_ENTRY.exec(entry)?.[1];
+    if (!screen) continue;
+    screens.push(screen);
+    const seen = new Set<string>();
+    const todo = [entry];
+    while (todo.length > 0) {
+      const file = todo.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      users.set(file, (users.get(file) ?? new Set()).add(screen));
+      for (const [, spec] of (sources.get(file) ?? '').matchAll(IMPORT)) {
+        const target = posix.join(posix.dirname(file), spec!);
+        if (sources.has(target)) todo.push(target);
+      }
+    }
+  }
+  return { screens: screens.sort(), users };
+}
+
 /**
  * Why a screenshot is highlighted, or null. Without `strings`, any change to the strings file
  * counts as shared.
@@ -234,6 +274,7 @@ export function reasonFor(
   changes: Changes,
   labels: string[],
   strings?: StringChanges,
+  owners?: Owners,
 ): string | null {
   if (labels.includes(ALL_LABEL)) return `\`${ALL_LABEL}\` label`;
   const spec = changes.get(shot.test.file);
@@ -254,8 +295,13 @@ export function reasonFor(
       if (strings.unshown.length > 0) {
         shared ??= `${keyList(strings.unshown)} changed, in no screenshot (shared)`;
       }
-    } else if (file.startsWith('src/web/') || /^locales\/[^/]+\.json$/.test(file)) {
-      shared ??= `\`${file}\` changed (shared)`;
+    } else {
+      const users = owners?.users.get(file);
+      if (users && users.size < owners!.screens.length) {
+        if (shot.test.tags.some((tag) => users.has(tag.slice(1)))) return `\`${file}\` changed`;
+      } else if (users || file.startsWith('src/web/') || /^locales\/[^/]+\.json$/.test(file)) {
+        shared ??= `\`${file}\` changed (shared)`;
+      }
     }
   }
   return shown ?? shared;
@@ -275,13 +321,14 @@ export function rows(
   changes: Changes,
   labels: string[],
   strings?: StringChanges,
+  owners?: Owners,
 ): Row[] {
   const byTitle = new Map<string, Row>();
   for (const shot of manifest.shots) {
     const row = byTitle.get(shot.title) ?? {
       title: shot.title,
       kind: shot.kind,
-      reason: reasonFor(shot, changes, labels, strings),
+      reason: reasonFor(shot, changes, labels, strings, owners),
       test: shot.test,
       bySize: new Map(),
     };
@@ -600,7 +647,12 @@ function main() {
       .map((file) => readFileSync(join('src/web', file), 'utf8'));
     strings = stringChanges(changedKeys(before, after), manifest, webKeyMatcher(web));
   }
-  const all = rows(manifest, changes, options.labels, strings);
+  const sources = new Map(
+    readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => [posix.join('src', file), readFileSync(join('src', file), 'utf8')]),
+  );
+  const all = rows(manifest, changes, options.labels, strings, screenOwners(sources));
   const context: Context = {
     ...(options.head ? { head: options.head } : {}),
     ...(options.runUrl ? { runUrl: options.runUrl } : {}),

@@ -19,6 +19,7 @@ import {
   parseDiff,
   reasonFor,
   rows,
+  screenOwners,
   stringChanges,
   webKeyMatcher,
   type Changes,
@@ -135,6 +136,62 @@ describe('reasonFor', () => {
 
   it('highlights everything with the label', () => {
     expect(reasonFor(shot(), new Map(), [ALL_LABEL])).toMatch(ALL_LABEL);
+  });
+
+  describe('files a screen imports', () => {
+    const owners = screenOwners(
+      new Map([
+        [
+          'src/web/screens/review.ts',
+          "import { h } from '../dom.ts';\nimport { mode } from '../review/mode.ts';",
+        ],
+        [
+          'src/web/screens/editor.ts',
+          "import type { I18n } from '../app.ts';\nimport { h } from '../dom.ts';\n" +
+            "const later = () => import('../editor/present.ts');",
+        ],
+        ['src/web/screens/library.ts', "import { h } from '../dom.ts';"],
+        ['src/web/review/mode.ts', "import { spread } from '../../shared/tour/time.ts';"],
+        ['src/web/editor/present.ts', "import '../review/mode.ts';"],
+        ['src/shared/tour/time.ts', ''],
+        ['src/web/dom.ts', ''],
+        ['src/web/app.ts', ''],
+        ['src/web/main.ts', "import { review } from './screens/review.ts';"],
+      ]),
+    );
+
+    it('follows imports, also dynamic and side-effect ones, through every level', () => {
+      expect(owners.screens).toEqual(['editor', 'library', 'review']);
+      expect([...owners.users.get('src/web/review/mode.ts')!].sort()).toEqual(['editor', 'review']);
+      expect([...owners.users.get('src/shared/tour/time.ts')!].sort()).toEqual([
+        'editor',
+        'review',
+      ]);
+      expect([...owners.users.get('src/web/app.ts')!]).toEqual(['editor']);
+      expect(owners.users.has('src/web/main.ts')).toBe(false);
+    });
+
+    it('highlights only the screens that use a changed file, src/shared included', () => {
+      const changes = changed([['src/web/review/mode.ts', [1]]]);
+      const review = shot({ tags: ['@review'] }, 'Review, storyboard');
+      expect(reasonFor(review, changes, [], undefined, owners)).toBe(
+        '`src/web/review/mode.ts` changed',
+      );
+      expect(reasonFor(shot(), changes, [], undefined, owners)).toBeNull();
+      const shared = changed([['src/shared/tour/time.ts', [1]]]);
+      expect(reasonFor(review, shared, [], undefined, owners)).toBe(
+        '`src/shared/tour/time.ts` changed',
+      );
+      expect(reasonFor(shot(), shared, [], undefined, owners)).toBeNull();
+    });
+
+    it('still highlights everything for a file every screen uses, or no screen reaches', () => {
+      for (const file of ['src/web/dom.ts', 'src/web/main.ts', 'src/web/style.css']) {
+        expect(reasonFor(shot(), changed([[file, [1]]]), [], undefined, owners)).toBe(
+          `\`${file}\` changed (shared)`,
+        );
+      }
+    });
   });
 });
 
