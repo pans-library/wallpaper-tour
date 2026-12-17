@@ -11,6 +11,18 @@ import { clearShownStrings } from './shown-strings.ts';
 
 export type I18n = Awaited<ReturnType<typeof createI18n>>;
 
+declare global {
+  /**
+   * What the open screen exposes on `window.wallpaperTour`, for tests and the browser console.
+   * Each screen adds its own entry by merging into this interface.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface WallpaperTourHandles {}
+  interface Window {
+    wallpaperTour?: WallpaperTourHandles;
+  }
+}
+
 export interface ScreenContext<R extends Route = Route> {
   root: HTMLElement;
   i18n: I18n;

@@ -1,0 +1,235 @@
+/**
+ * The review storyboard: a card per frame in tour order, with its thumbnail, number, name,
+ * position, scale and estimated size; rename and reorder save to tour.json; the page never
+ * loads OpenSeadragon. Thumbnail pixels are compared with the gradient's expected colours with
+ * a tolerance, never exactly.
+ */
+import type { Page } from '@playwright/test';
+import { closeTo, expectedColour } from '../helpers/source-image.ts';
+import type { Frame, Tour } from '../../src/shared/tour/types.ts';
+import { expect, test } from './fixtures/app.ts';
+import { screen } from './fixtures/screen.ts';
+
+const review = { tag: '@review' };
+
+const W = 6000;
+const H = 4000;
+/** 1280 × 720 output, so frames come out at 1×, 2× and an enlarged 0.5×. */
+const OUTPUT: Tour['output'] = { width: 1280, height: 720, format: 'png' };
+const FRAMES: Frame[] = [
+  { id: 'f01', label: 'frame_1', rect: { x: 300, y: 300, w: 1280, h: 720 } },
+  { id: 'f02', rect: { x: 2400, y: 1600, w: 2560, h: 1440 } },
+  { id: 'f03', rect: { x: 4300, y: 2900, w: 640, h: 360 } },
+];
+
+async function open(page: Page, origin: string, slug: string) {
+  await page.goto(`${origin}/#/tours/${slug}/review`);
+  await expect(page.locator('.card')).toHaveCount(FRAMES.length);
+}
+
+const cards = (page: Page) => page.locator('.card');
+const ids = (page: Page) => cards(page).evaluateAll((els) => els.map((el) => el.dataset.id));
+
+async function saved(page: Page, origin: string, slug: string): Promise<Frame[]> {
+  const res = await page.request.get(`${origin}/api/tours/${slug}`);
+  return ((await res.json()) as { tour: Tour }).tour.frames;
+}
+
+test(
+  'cards show each frame in tour order: thumbnail, number, name, position, scale and size',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await open(page, app.origin, slug);
+
+    await expect(page.getByRole('heading', { name: 'Review frames · frame_1 tour' })).toBeVisible();
+    await expect(page.getByText('3 frames · drag cards to reorder')).toBeVisible();
+    await expect(cards(page).locator('.card-number')).toHaveText(['1', '2', '3']);
+    await expect(page.getByRole('textbox', { name: 'Frame 1 name' })).toHaveValue('frame_1');
+    await expect(page.getByRole('textbox', { name: 'Frame 2 name' })).toHaveValue('');
+    await expect(page.getByRole('textbox', { name: 'Frame 2 name' })).toHaveAttribute(
+      'placeholder',
+      'Frame 2',
+    );
+    await expect(cards(page).locator('.card-position')).toHaveText([
+      'x 300 · y 300',
+      'x 2,400 · y 1,600',
+      'x 4,300 · y 2,900',
+    ]);
+    await expect(cards(page).locator('.card-scale')).toHaveText(['1×', '2×', '0.5× enlarged']);
+    await expect(cards(page).locator('.card-scale.warn')).toHaveCount(1);
+    // 1280 × 720 × 1.6 bytes per pixel, the starting figure for a PNG frame.
+    await expect(cards(page).first().locator('.card-size')).toHaveText('~1.5 MB');
+    await expect(page.getByText('Est. stills 4.4 MB')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Export stills' })).toBeVisible();
+
+    // Each card's border is its frame's palette colour, as on the image and filmstrip.
+    const colours = await cards(page).evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el.querySelector('.card-thumb')!).borderBottomColor),
+    );
+    expect(new Set(colours).size).toBe(3);
+
+    // Each thumbnail shows its frame: sample points away from the number badge.
+    for (const [i, frame] of FRAMES.entries()) {
+      const canvas = cards(page).nth(i).locator('canvas');
+      await expect(canvas).toHaveAttribute('data-drawn', /.+/);
+      const samples = await canvas.evaluate((el: HTMLCanvasElement) => {
+        const ctx = el.getContext('2d')!;
+        return [0.5, 0.75].flatMap((fy) =>
+          [0.5, 0.8].map((fx) => {
+            const [r, g, b] = ctx.getImageData(
+              Math.floor(el.width * fx),
+              Math.floor(el.height * fy),
+              1,
+              1,
+            ).data;
+            return { fx, fy, rgb: [r!, g!, b!] };
+          }),
+        );
+      });
+      for (const { fx, fy, rgb } of samples) {
+        const expected = expectedColour(
+          frame.rect.x + frame.rect.w * fx,
+          frame.rect.y + frame.rect.h * fy,
+          W,
+          H,
+        );
+        expect(closeTo(rgb, expected, 12), `${frame.id} at ${fx},${fy}: ${rgb}`).toBe(true);
+      }
+    }
+
+    // Thumbnails come from the tile cache alone: the viewer's code never loads.
+    await expect(page.locator('.openseadragon-container')).toHaveCount(0);
+    const scripts = await page.evaluate(() =>
+      performance.getEntriesByType('resource').map((e) => e.name),
+    );
+    expect(scripts.filter((url) => /\/assets\/editor-/.test(url))).toEqual([]);
+    await screen(page, 'Review, storyboard with three frames, one enlarged');
+  },
+);
+
+test(
+  'renaming a card saves the name; clearing it goes back to the number',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await open(page, app.origin, slug);
+
+    const second = page.getByRole('textbox', { name: 'Frame 2 name' });
+    await second.fill('frame_2');
+    await second.press('Enter');
+    await expect.poll(async () => (await saved(page, app.origin, slug))[1]?.label).toBe('frame_2');
+    await expect(page.getByRole('status')).toHaveText('Saved');
+
+    // Escape puts back the saved name without saving what was typed.
+    await second.fill('something else');
+    await second.press('Escape');
+    await expect(second).toHaveValue('frame_2');
+
+    const first = page.getByRole('textbox', { name: 'Frame 1 name' });
+    await first.fill('  ');
+    await first.press('Tab');
+    await expect.poll(async () => (await saved(page, app.origin, slug))[0]?.label).toBeUndefined();
+    await expect(first).toHaveValue('');
+    await expect(first).toHaveAttribute('placeholder', 'Frame 1');
+  },
+);
+
+test(
+  'dragging a card, or Alt with an arrow key, reorders the tour',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await open(page, app.origin, slug);
+    const handle = (i: number) => cards(page).nth(i).locator('.card-thumb');
+
+    // Card 1 dropped on the right half of card 3 goes after it.
+    const third = (await cards(page).nth(2).boundingBox())!;
+    await handle(0).dragTo(cards(page).nth(2), {
+      targetPosition: { x: third.width - 8, y: third.height / 2 },
+    });
+    expect(await ids(page)).toEqual(['f02', 'f03', 'f01']);
+    await expect(cards(page).locator('.card-number')).toHaveText(['1', '2', '3']);
+    // A frame's name moves with it; numbers stay in tour order.
+    await expect(page.getByRole('textbox', { name: 'Frame 3 name' })).toHaveValue('frame_1');
+
+    await page.locator('.card[data-id="f01"] .card-thumb').focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+    expect(await ids(page)).toEqual(['f02', 'f01', 'f03']);
+    await expect(page.locator('.card[data-id="f01"] .card-thumb')).toBeFocused();
+    await expect
+      .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.id))
+      .toEqual(['f02', 'f01', 'f03']);
+  },
+);
+
+test(
+  'Review frames opens the storyboard with the editor’s last change, and Back returns',
+  { tag: ['@review', '@editor'] },
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await page.goto(`${app.origin}/#/tours/${slug}`);
+    await page.waitForFunction(
+      () => window.wallpaperTour?.editor?.viewer.world.getItemAt(0)?.getFullyLoaded() === true,
+    );
+    // A nudge, then straight to review: its save is still on its way as the editor closes.
+    await page.locator('.filmstrip .thumb').first().click();
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.getByRole('link', { name: 'Review frames →' }).click();
+    await expect(page).toHaveURL(/#\/tours\/[^/]+\/review$/);
+    await expect(cards(page).first().locator('.card-position')).toHaveText('x 310 · y 300');
+    await expect(page.getByRole('status')).toHaveText('Saved');
+
+    await page.getByRole('link', { name: 'Back to editor' }).click();
+    await expect(page).toHaveURL(new RegExp(`#/tours/${slug}$`));
+    await expect(page.locator('.filmstrip .thumb')).toHaveCount(3);
+  },
+);
+
+test(
+  'a tour with no frames says so and links back to the editor',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H);
+    await page.goto(`${app.origin}/#/tours/${slug}/review`);
+    await expect(page.getByText('This tour has no frames yet.', { exact: false })).toBeVisible();
+    await expect(page.locator('.card')).toHaveCount(0);
+    await expect(page.getByText(/drag cards to reorder/)).toBeHidden();
+    await expect(
+      page.locator('.review-empty').getByRole('link', { name: 'Back to editor' }),
+    ).toBeVisible();
+    await screen(page, 'Review, a tour with no frames');
+  },
+);
+
+test(
+  'an unknown tour shows a page that leads back to the Library',
+  review,
+  async ({ page, app }) => {
+    await page.goto(`${app.origin}/#/tours/no-such-tour/review`);
+    await expect(page.getByRole('heading', { name: 'Tour not found' })).toBeVisible();
+    await page.getByRole('link', { name: 'Back to Library' }).last().click();
+    await expect(page).toHaveURL(/#\/$/);
+  },
+);
+
+test(
+  'with many frames the page scrolls and never overflows sideways',
+  review,
+  async ({ page, app }) => {
+    const many: Frame[] = Array.from({ length: 13 }, (_, i) => ({
+      id: `f${String(i + 1).padStart(2, '0')}`,
+      rect: { x: 200 + (i % 4) * 1400, y: 300 + Math.floor(i / 4) * 900, w: 1280, h: 720 },
+    }));
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: many });
+    await page.goto(`${app.origin}/#/tours/${slug}/review`);
+    await expect(cards(page)).toHaveCount(13);
+    const sideways = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sideways).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('link', { name: 'Export stills' })).toBeInViewport();
+    await cards(page).last().scrollIntoViewIfNeeded();
+    await expect(cards(page).last()).toBeInViewport();
+  },
+);

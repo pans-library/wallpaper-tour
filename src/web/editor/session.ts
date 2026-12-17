@@ -22,6 +22,18 @@ export const SAVE_DELAY_MS = 600;
 
 const INITIAL_STATUS: SaveStatus = 'saved';
 
+/** Saves still running in any session, including ones whose screen has closed. */
+const inFlight = new Set<Promise<void>>();
+
+/**
+ * Resolves once every save started so far has finished. A screen leaving sends its last
+ * changes as it goes; the next screen waits for them before it loads the tour, or it would
+ * load the version from before them.
+ */
+export async function savesSettled(): Promise<void> {
+  await Promise.allSettled([...inFlight]);
+}
+
 export class TourSession {
   readonly slug: string;
   #tour: Tour;
@@ -119,7 +131,10 @@ export class TourSession {
         this.#saving = null;
       }
     })();
-    await this.#saving;
+    const saving = this.#saving;
+    inFlight.add(saving);
+    void saving.finally(() => inFlight.delete(saving));
+    await saving;
   }
 
   #setStatus(status: SaveStatus) {

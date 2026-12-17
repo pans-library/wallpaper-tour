@@ -5,20 +5,13 @@
  * filmstrip. The layers never take pointer events; the viewer underneath gets them all.
  */
 import type { Frame, Rect } from '../../shared/tour/types.ts';
+import { paletteSlot } from './palette.ts';
 import { OpenSeadragon, type Viewer } from './viewer.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Corner handles on the selected frame, in screen pixels. */
 const HANDLE_SIZE = 9;
-
-/** How many colours the frame palette has (`--frame-1`…`--frame-8` in tokens.css). */
-export const PALETTE_SIZE = 8;
-
-/** The palette colour, 1 to 8, for the frame at `index` in the tour. */
-export function paletteSlot(index: number): number {
-  return (index % PALETTE_SIZE) + 1;
-}
 
 export interface LayerState {
   frames: readonly Frame[];

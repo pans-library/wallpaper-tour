@@ -130,3 +130,19 @@ export function corners(rect: Rect): [Point, Point, Point, Point] {
     { x: rect.x, y: bottom },
   ];
 }
+
+/**
+ * The frames with `id` moved to position `to`, counted without it, so `to` is where it ends up.
+ * An unknown id or a position out of range leaves the order as it was.
+ */
+export function moveFrame<F extends Pick<Frame, 'id'>>(
+  frames: readonly F[],
+  id: string,
+  to: number,
+): F[] {
+  const frame = frames.find((f) => f.id === id);
+  const rest = frames.filter((f) => f.id !== id);
+  if (!frame || to < 0 || to > rest.length) return [...frames];
+  rest.splice(to, 0, frame);
+  return rest;
+}

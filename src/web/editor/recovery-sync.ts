@@ -3,7 +3,7 @@
  * the view back after a refresh.
  */
 import type { FrameTool } from './frame-tool.ts';
-import { readRecovery, writeRecovery, type Recovery } from './recovery.ts';
+import { keepEdits, type Recovery } from './recovery.ts';
 import type { TourSession } from './session.ts';
 import { OpenSeadragon, type Viewer } from './viewer.ts';
 
@@ -18,23 +18,7 @@ export function keepRecovery(
   tool: FrameTool,
   signal: AbortSignal,
 ): void {
-  let state = readRecovery(slug);
-  const update = (change: Partial<Recovery>) => {
-    if (signal.aborted) return;
-    state = { ...state, ...change };
-    writeRecovery(slug, state);
-  };
-  const saveEdits = () => {
-    if (session.status !== 'saved') {
-      update({ tour: session.tour, version: session.version });
-    } else if (state.tour) {
-      delete state.tour;
-      delete state.version;
-      update({});
-    }
-  };
-  session.on('change', saveEdits);
-  session.on('status', saveEdits);
+  const update = keepEdits(slug, session, signal);
   tool.onChange(() => update({ selected: tool.selected }));
 
   let timer: ReturnType<typeof setTimeout> | undefined;
