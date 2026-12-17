@@ -99,6 +99,15 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.noTiles.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 1d82c243 |
 | `editor.noTiles.build` | editor | Reviewed | blackpan2 | #113 | 858faf9 | e3991b65 |
 | `editor.noTiles.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | b6995b7d |
+| `editor.present.button` | editor | Draft |  |  |  | 43f9b89c |
+| `editor.present.caption` | editor | Draft |  |  |  | 5c350809 |
+| `editor.present.close` | editor | Draft |  |  |  | 7d9eb7ac |
+| `editor.present.hint` | editor | Draft |  |  |  | f6eb377b |
+| `editor.present.label` | editor | Draft |  |  |  | d7f5d9da |
+| `editor.present.next` | editor | Draft |  |  |  | bcf0489a |
+| `editor.present.pause` | editor | Draft |  |  |  | 858e4ba7 |
+| `editor.present.play` | editor | Draft |  |  |  | 436e6101 |
+| `editor.present.previous` | editor | Draft |  |  |  | 435567b1 |
 | `editor.save.conflict` | editor | Reviewed | blackpan2 | #114 | 105548d | c54add95 |
 | `editor.save.failed` | editor | Reviewed | blackpan2 | #114 | 105548d | 030bef1c |
 | `editor.save.pending` | editor | Reviewed | blackpan2 | #114 | 105548d | a710c2b9 |
