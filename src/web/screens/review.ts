@@ -24,6 +24,7 @@ import { h } from '../dom.ts';
 import { paletteSlot } from '../editor/palette.ts';
 import { forgetEdits, keepEdits, readRecovery, startingPoint } from '../editor/recovery.ts';
 import { savesSettled, TourSession, type SaveStatus } from '../editor/session.ts';
+import { guidance, guidanceNotes } from '../review/notes.ts';
 import { DYNAMIC, readMode, STILLS, writeMode, type ReviewMode } from '../review/mode.ts';
 import { shortTime, spreadControl } from '../review/spread.ts';
 import { toHash } from '../routes.ts';
@@ -123,6 +124,7 @@ export const review: Screens['review'] = async (ctx) => {
       i18n.t('review.backToEditor'),
     ),
   );
+  const notes = guidanceNotes(i18n, route.slug);
   const page = h.div({ class: 'review' });
   const cards = storyboard(i18n, session, list, signal);
   const spread = spreadControl(i18n, session, page, cards.drawSmall, signal);
@@ -153,7 +155,7 @@ export const review: Screens['review'] = async (ctx) => {
       spread.notice,
       estimate,
     ),
-    h.main({ class: 'review-main' }, count, empty, list),
+    h.main({ class: 'review-main' }, notes.element, count, empty, list),
     // Loading the saved file means opening the page again without this tab's stored edits.
     conflictBanner(i18n, session, () => {
       forgetEdits(route.slug);
@@ -183,6 +185,11 @@ export const review: Screens['review'] = async (ctx) => {
             heic: formatBytes(estimateHeic(n), i18n.language),
           })
         : i18n.t('review.estimate.stills', { size: frames });
+    const issues = guidance(tour, mode === DYNAMIC);
+    notes.render(issues);
+    cards.markSameHour(
+      new Set(issues.filter((i) => i.code === 'sameHour').flatMap((i) => i.frameIds ?? [])),
+    );
     count.textContent = i18n.t('review.count', { count: n });
     count.hidden = n === 0;
     empty.hidden = n > 0;
@@ -417,6 +424,16 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
   render();
   signal.addEventListener('abort', () => cards.clear(), { once: true });
   return {
+    /** Marks the time fields of frames that share an hour with another frame. */
+    markSameHour(ids: Set<string>) {
+      for (const [id, card] of cards) {
+        const shared = ids.has(id);
+        card.time.classList.toggle('warn', shared);
+        if (!card.time.hasAttribute('aria-invalid')) {
+          card.time.title = shared ? i18n.t('review.card.sameHour') : '';
+        }
+      }
+    },
     useThumbnails(t: Thumbnails) {
       thumbnails = t;
       render();

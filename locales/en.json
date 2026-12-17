@@ -257,7 +257,8 @@
       "timeLabel": "Frame {number} time",
       "timeInvalid": "Enter a time of day as HH:MM, from 00:00 to 23:59. Leave it empty to use the spread time.",
       "primary": "Primary",
-      "primaryLabel": "Frame {number} is the primary frame"
+      "primaryLabel": "Frame {number} is the primary frame",
+      "sameHour": "Another frame starts in this hour, so macOS may show only one of them."
     },
     "needsMac": "Needs macOS and wallpapper to build the HEIC",
     "mode": {
@@ -277,7 +278,9 @@
       "kept": "{count, plural, one {# other frame keeps its time.} other {# other frames keep their times.}}",
       "cancel": "Cancel",
       "confirm": "Spread times"
-    }
+    },
+    "notes": "Notes on this tour",
+    "dismiss": "Dismiss"
   },
   "credits": {
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
@@ -300,7 +303,9 @@
       "outsideSource": "This frame runs off the edge of the source image.",
       "enlarged": "This crop is enlarged (scale {scale}), so it may look soft.",
       "sameHour": "{count} frames start in the {hour} hour. macOS may show only one of them. Spread the times, or set them by hand.",
-      "manyFrames": "This tour has {count} frames. macOS may not show more than {max} in a day, so some may never appear."
+      "manyFrames": "This tour has {count} frames. macOS may not show more than {max} in a day, so some may never appear.",
+      "largeOutput": "The output is {width, number} × {height, number} px, beyond 6K. Each frame comes to about {size} and takes longer to export. A smaller output size keeps the export and the HEIC smaller.",
+      "largeExport": "This export comes to about {size} on disk. A smaller output size, or fewer frames, would make it smaller."
     }
   },
   "cli": {
