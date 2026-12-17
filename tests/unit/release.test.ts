@@ -4,6 +4,7 @@ import {
   needsSampleHeic,
   previousTag,
   releaseNotes,
+  summaryProblem,
   tagMessage,
   unreviewedFlagged,
   VERSION,
@@ -48,6 +49,26 @@ describe('release', () => {
     expect(needsSampleHeic('v1.0.0')).toBe(true);
     expect(needsSampleHeic('v0.0.3')).toBe(false);
     expect(needsSampleHeic('v0.1.1')).toBe(false);
+  });
+});
+
+describe('release summary', () => {
+  const title = 'M2 Viewer (v0.0.4)';
+
+  it('accepts what the milestone delivered', () => {
+    expect(summaryProblem('OpenSeadragon editor, frames and filmstrip', title)).toBeNull();
+  });
+
+  it('refuses a summary that repeats the milestone, as pasted from a dry run', () => {
+    expect(summaryProblem('M2 Viewer milestone (OpenSeadragon editor)', title)).toMatch(
+      /M2 Viewer milestone/,
+    );
+    expect(summaryProblem('m2 viewer: OpenSeadragon editor', title)).not.toBeNull();
+    expect(summaryProblem('Some milestone (OpenSeadragon editor)', null)).not.toBeNull();
+  });
+
+  it('refuses a summary that repeats the version', () => {
+    expect(summaryProblem('v0.0.4: OpenSeadragon editor', title)).toMatch(/the version/);
   });
 });
 
