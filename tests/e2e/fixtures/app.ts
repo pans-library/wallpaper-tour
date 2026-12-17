@@ -2,12 +2,12 @@
  * A Playwright fixture that runs the real app on its own temporary workspace, so tests never
  * share state with each other or with `./workspace`.
  *
- * The app gets a real port, picked before it starts: the request guard only accepts changes
- * from the origin the app was built for, so a page that POSTs needs that origin to be right.
+ * The app gets a real port, picked before it starts (see ./port.ts): the request guard only
+ * accepts changes from the origin the app was built for, so a page that POSTs needs that
+ * origin to be right.
  * The web app itself comes from `dist/web`, which the config's webServer builds first.
  */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base } from '@playwright/test';
@@ -24,6 +24,7 @@ import {
 import { createTour } from '../../../src/shared/tour/store.ts';
 import type { Tour } from '../../../src/shared/tour/types.ts';
 import { makeSourceImage } from '../../helpers/source-image.ts';
+import { listenOnFreePort } from './port.ts';
 
 export interface AppFixture {
   origin: string;
@@ -54,17 +55,6 @@ export interface AppFixture {
   tourOn(folder: string, width: number, height: number, tour?: Partial<Tour>): Promise<string>;
 }
 
-async function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once('error', reject);
-    server.listen(0, HOST, () => {
-      const address = server.address();
-      server.close(() => resolve(typeof address === 'object' && address ? address.port : 0));
-    });
-  });
-}
-
 export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
   /** Job runner settings for the app, e.g. a stand-in worker: `test.use({ jobs: { … } })`. */
   jobs: [{}, { option: true }],
@@ -72,11 +62,15 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
     const dir = await mkdtemp(join(tmpdir(), 'wt-e2e-'));
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
-    const port = await freePort();
-    let app: FastifyInstance | null = null;
+    const build = (port: number) =>
+      buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
+    // The first start picks the port; later starts keep it, since pages hold its origin.
+    const first = await listenOnFreePort(HOST, build);
+    const port = first.port;
+    let app: FastifyInstance | null = first.app;
     const start = async () => {
       if (app) return;
-      app = buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
+      app = build(port);
       await app.listen({ host: HOST, port });
     };
     const stop = async () => {
@@ -84,7 +78,6 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
       app = null;
       await running?.close();
     };
-    await start();
     try {
       await use({
         origin: `http://${HOST}:${port}`,
