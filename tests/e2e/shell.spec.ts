@@ -49,65 +49,73 @@ for (const [hash, screen] of screens) {
   });
 }
 
-test('an unknown address lands on the Library', async ({ page }) => {
+test('an unknown address lands on the Library', { tag: '@library' }, async ({ page }) => {
   await page.goto('/#/somewhere/else');
   await expect(page.locator('#app')).toHaveAttribute('data-screen', 'library');
   expect(new URL(page.url()).hash).toBe('#/');
 });
 
-test('the back link returns to the Library, and browser Back returns again', async ({ page }) => {
-  await page.goto('/#/');
-  await page.goto('/#/tours/frame-tour');
-  await page.getByRole('link', { name: 'Back to Library' }).first().click();
-  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'library');
-  await page.goBack();
-  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'editor');
-});
+test(
+  'the back link returns to the Library, and browser Back returns again',
+  { tag: ['@library', '@editor'] },
+  async ({ page }) => {
+    await page.goto('/#/');
+    await page.goto('/#/tours/frame-tour');
+    await page.getByRole('link', { name: 'Back to Library' }).first().click();
+    await expect(page.locator('#app')).toHaveAttribute('data-screen', 'library');
+    await page.goBack();
+    await expect(page.locator('#app')).toHaveAttribute('data-screen', 'editor');
+  },
+);
 
-test('the tab icon is an SVG, and /favicon.ico answers with it', async ({ page }) => {
-  const missing: string[] = [];
-  page.on('response', (res) => {
-    if (res.status() === 404) missing.push(res.url());
-  });
-  await page.goto('/#/');
-  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'library');
+test(
+  'the tab icon is an SVG, and /favicon.ico answers with it',
+  { tag: '@app' },
+  async ({ page }) => {
+    const missing: string[] = [];
+    page.on('response', (res) => {
+      if (res.status() === 404) missing.push(res.url());
+    });
+    await page.goto('/#/');
+    await expect(page.locator('#app')).toHaveAttribute('data-screen', 'library');
 
-  const href = await page
-    .locator('link[rel="icon"]')
-    .evaluate((el) => (el as HTMLLinkElement).href);
-  for (const url of [href, '/favicon.ico']) {
-    const res = await page.request.get(url);
-    expect(res.status(), url).toBe(200);
-    expect(res.headers()['content-type'], url).toContain('image/svg+xml');
-    expect(await res.text(), url).toContain('<svg');
-  }
-  // The browser can draw it: a malformed SVG still answers 200 but decodes to nothing.
-  const drawn = await page.evaluate(async (src) => {
-    const img = new Image();
-    img.src = src;
-    await img.decode().catch(() => {});
-    return img.naturalWidth > 0;
-  }, href);
-  expect(drawn, 'icon decodes').toBe(true);
-  expect(missing, 'requests that 404').toEqual([]);
+    const href = await page
+      .locator('link[rel="icon"]')
+      .evaluate((el) => (el as HTMLLinkElement).href);
+    for (const url of [href, '/favicon.ico']) {
+      const res = await page.request.get(url);
+      expect(res.status(), url).toBe(200);
+      expect(res.headers()['content-type'], url).toContain('image/svg+xml');
+      expect(await res.text(), url).toContain('<svg');
+    }
+    // The browser can draw it: a malformed SVG still answers 200 but decodes to nothing.
+    const drawn = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode().catch(() => {});
+      return img.naturalWidth > 0;
+    }, href);
+    expect(drawn, 'icon decodes').toBe(true);
+    expect(missing, 'requests that 404').toEqual([]);
 
-  // For review: the icon at tab and bookmark sizes, on the app's background and on white.
-  await page.evaluate((src) => {
-    const row = (background: string) => {
-      const div = document.createElement('div');
-      div.style.cssText = `display:flex;gap:24px;align-items:end;padding:24px;background:${background}`;
-      for (const size of [16, 32, 64, 128]) {
-        const img = new Image(size, size);
-        img.src = src;
-        div.append(img);
-      }
-      return div;
-    };
-    document.body.replaceChildren(row('var(--bg, #0b0d12)'), row('#ffffff'));
-  }, href);
-  // The page no longer shows the Library, so its strings shouldn't tie this screenshot to them.
-  await page.evaluate((name) => window[name as typeof SHOWN_STRINGS]?.clear(), SHOWN_STRINGS);
-  await expect(page.locator('img')).toHaveCount(8);
-  await page.waitForFunction(() => [...document.images].every((img) => img.complete));
-  await takeScreen(page, 'Favicon at 16, 32, 64 and 128 px');
-});
+    // For review: the icon at tab and bookmark sizes, on the app's background and on white.
+    await page.evaluate((src) => {
+      const row = (background: string) => {
+        const div = document.createElement('div');
+        div.style.cssText = `display:flex;gap:24px;align-items:end;padding:24px;background:${background}`;
+        for (const size of [16, 32, 64, 128]) {
+          const img = new Image(size, size);
+          img.src = src;
+          div.append(img);
+        }
+        return div;
+      };
+      document.body.replaceChildren(row('var(--bg, #0b0d12)'), row('#ffffff'));
+    }, href);
+    // The page no longer shows the Library, so its strings shouldn't tie this screenshot to them.
+    await page.evaluate((name) => window[name as typeof SHOWN_STRINGS]?.clear(), SHOWN_STRINGS);
+    await expect(page.locator('img')).toHaveCount(8);
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+    await takeScreen(page, 'Favicon at 16, 32, 64 and 128 px');
+  },
+);

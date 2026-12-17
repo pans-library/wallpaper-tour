@@ -5,23 +5,24 @@ Each milestone is a version: the milestone's title ends in it, for example "M1 S
 ## Cutting a release
 
 1. Merge the milestone's last pull request. ⚑ strings must already be Reviewed.
-2. Close the milestone on GitHub once it has no open issues. Closing it is the maintainer's call.
+2. Close the milestone on GitHub once it has no open issues. Closing it is the maintainer's call. An issue that only the release itself can verify (the release workflow's own first run, say) moves to the next milestone first, and is closed once the release has shown it holds.
 3. In GitHub: **Actions → release → Run workflow**, on `main`, with:
    - **version**, e.g. `v0.0.4` (the milestone titled "… (v0.0.4)");
-   - **summary**, one line on what the milestone delivered, which goes in the tag message as `v0.0.4: M2 Viewer milestone (<summary>)`;
+   - **summary**, one line on what the milestone delivered, which goes in the tag message as `v0.0.4: M2 Viewer milestone (<summary>)`. Only the part in brackets: the workflow adds the version and milestone. Don't paste the whole line from a dry run's output; the checks refuse a summary that repeats them, because a tag message can't be changed later;
    - **Dry run** left on the first time: the `check` job runs every check and tags nothing.
 4. Run it again with Dry run off. The `check` job runs first; the `release` job then waits for approval (see below), then tags and creates the release.
 5. Open the draft release, check the notes, attach the sample HEIC for a minor or major release, and publish it.
 
 The workflow uses the repository's own `GITHUB_TOKEN`, not anyone's personal token. The tagger is whoever ran it.
 
-Locally, `npm run release -- vX.Y.Z --summary "…" --dry-run` runs the same checks. Without `--dry-run` it would tag and release with your own GitHub login; use the workflow instead.
+Locally, `npm run release -- vX.Y.Z --summary "…" --dry-run` runs the same checks. They only read from GitHub, so any token that can read the repository will do (`GH_TOKEN=…`). Without `--dry-run` it would tag and release with your own GitHub login; use the workflow instead.
 
 The checks, all before anything is written (nothing is tagged if one fails):
 
 | Check                                                                                       | Why                                                                       |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | The version is `vX.Y.Z` and isn't tagged yet                                                | Tags aren't moved once pushed.                                            |
+| The summary doesn't repeat the version or milestone                                         | The tag message adds them, and it can't be edited later.                  |
 | The milestone titled `… (vX.Y.Z)` is closed with no open issues                             | A version is a finished milestone.                                        |
 | The `ci` and `e2e` workflows passed on the commit                                           | `main` can be red for a moment right after a merge.                       |
 | No ⚑ string in `locales/strings-review.md` is Draft, Awaiting merge or Changed since review | docs/design.md: a release can't ship while a tagged string is unreviewed. |
@@ -31,7 +32,7 @@ Then: the annotated tag, pushed and confirmed on `origin`, and a **draft** GitHu
 
 ## Protection
 
-- **Release tags are permanent:** the "release tags are permanent" ruleset stops `refs/tags/v*` from being deleted, moved or force-updated, with no bypass. Creating new tags is allowed, which is what the workflow does.
+- **Release tags are permanent:** the "release tags are permanent" ruleset stops `refs/tags/v*` from being deleted, moved or force-updated, with no bypass (tried on v0.0.4: both refused with GH013). Creating new tags is allowed, which is what the workflow does.
 - **Approval gate:** the `release` environment (Settings → Environments → release) has a required reviewer, @blackpan2, with self-review allowed, and only `main` may use it. The `release` job pauses after the checks at "Waiting for review"; approve it on the run's page to tag, or reject to stop with nothing tagged.
 
 ## Minor and major releases
