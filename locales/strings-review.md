@@ -187,37 +187,37 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.card.enlarged` | review | Reviewed | blackpan2 | #149 | 16354b0 | 155d6317 |
 | `review.card.nameLabel` | review | Reviewed | blackpan2 | #149 | 16354b0 | 159c14c1 |
 | `review.card.position` | review | Reviewed | blackpan2 | #149 | 16354b0 | 6e77b9a2 |
-| `review.card.primary` | review | Draft |  |  |  | efe10c80 |
-| `review.card.primaryLabel` | review | Draft |  |  |  | ffe1c54f |
+| `review.card.primary` | review | Awaiting merge | blackpan2 | #150 |  | efe10c80 |
+| `review.card.primaryLabel` | review | Awaiting merge | blackpan2 | #150 |  | ffe1c54f |
 | `review.card.reorder` | review | Reviewed | blackpan2 | #149 | 16354b0 | 097f4277 |
 | `review.card.reorderHint` | review | Reviewed | blackpan2 | #149 | 16354b0 | c754f5ef |
 | `review.card.scale` | review | Reviewed | blackpan2 | #149 | 16354b0 | facd3e9f |
 | `review.card.size` | review | Reviewed | blackpan2 | #149 | 16354b0 | 5a14fa55 |
-| `review.card.time` | review | Draft |  |  |  | 33b93476 |
-| `review.card.timeInvalid` | review | Draft |  |  |  | b7f2abf2 |
-| `review.card.timeLabel` | review | Draft |  |  |  | 52b17ba5 |
+| `review.card.time` | review | Awaiting merge | blackpan2 | #150 |  | 33b93476 |
+| `review.card.timeInvalid` | review | Awaiting merge | blackpan2 | #150 |  | b7f2abf2 |
+| `review.card.timeLabel` | review | Awaiting merge | blackpan2 | #150 |  | 52b17ba5 |
 | `review.cards` | review | Reviewed | blackpan2 | #149 | 16354b0 | f7dfbeba |
 | `review.count` | review | Reviewed | blackpan2 | #149 | 16354b0 | 374f404d |
 | `review.credit` | review | Reviewed | blackpan2 | #149 | 16354b0 | 5fb789d9 |
 | `review.empty` | review | Reviewed | blackpan2 | #149 | 16354b0 | 79781dba |
-| `review.estimate.dynamic` | review | Draft |  |  |  | dae016cc |
+| `review.estimate.dynamic` | review | Awaiting merge | blackpan2 | #150 |  | dae016cc |
 | `review.estimate.stills` | review | Reviewed | blackpan2 | #149 | 16354b0 | 244602f7 |
-| `review.export.dynamic` | review | Draft |  |  |  | 5005f553 |
+| `review.export.dynamic` | review | Awaiting merge | blackpan2 | #150 |  | 5005f553 |
 | `review.export.stills` | review | Reviewed | blackpan2 | #149 | 16354b0 | 4c03e9a2 |
-| `review.mode.dynamic` | review | Draft |  |  |  | 1708f5e8 |
-| `review.mode.label` | review | Draft |  |  |  | b2439bcb |
-| `review.mode.stills` | review | Draft |  |  |  | eb7585cf |
-| `review.needsMac` | review | Draft |  |  |  | 7fe3ff73 |
-| `review.spread.body` | review | Draft |  |  |  | de5a68a7 |
-| `review.spread.button` | review | Draft |  |  |  | 1e83df2a |
-| `review.spread.byHand` | review | Draft |  |  |  | a51de5ec |
-| `review.spread.cancel` | review | Draft |  |  |  | 19766ed6 |
-| `review.spread.change` | review | Draft |  |  |  | 0bcc686f |
-| `review.spread.confirm` | review | Draft |  |  |  | fc2ed135 |
-| `review.spread.done` | review | Draft |  |  |  | 57da20eb |
-| `review.spread.kept` | review | Draft |  |  |  | 992e4791 |
-| `review.spread.title` | review | Draft |  |  |  | baaedc53 |
-| `review.spread.undo` | review | Draft |  |  |  | a8283ade |
+| `review.mode.dynamic` | review | Awaiting merge | blackpan2 | #150 |  | 1708f5e8 |
+| `review.mode.label` | review | Awaiting merge | blackpan2 | #150 |  | b2439bcb |
+| `review.mode.stills` | review | Awaiting merge | blackpan2 | #150 |  | eb7585cf |
+| `review.needsMac` | review | Awaiting merge | blackpan2 | #150 |  | 7fe3ff73 |
+| `review.spread.body` | review | Awaiting merge | blackpan2 | #150 |  | de5a68a7 |
+| `review.spread.button` | review | Awaiting merge | blackpan2 | #150 |  | 1e83df2a |
+| `review.spread.byHand` | review | Awaiting merge | blackpan2 | #150 |  | a51de5ec |
+| `review.spread.cancel` | review | Awaiting merge | blackpan2 | #150 |  | 19766ed6 |
+| `review.spread.change` | review | Awaiting merge | blackpan2 | #150 |  | 0bcc686f |
+| `review.spread.confirm` | review | Awaiting merge | blackpan2 | #150 |  | fc2ed135 |
+| `review.spread.done` | review | Awaiting merge | blackpan2 | #150 |  | 57da20eb |
+| `review.spread.kept` | review | Awaiting merge | blackpan2 | #150 |  | 992e4791 |
+| `review.spread.title` | review | Awaiting merge | blackpan2 | #150 |  | baaedc53 |
+| `review.spread.undo` | review | Awaiting merge | blackpan2 | #150 |  | a8283ade |
 | `review.title` | review | Reviewed | blackpan2 | #149 | 16354b0 | 27201a45 |
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
