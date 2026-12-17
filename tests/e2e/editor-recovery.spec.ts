@@ -6,6 +6,8 @@ import type { Page, Route } from '@playwright/test';
 import type { Frame } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
 
+const tagged = { tag: '@editor' };
+
 const W = 6000;
 const H = 4000;
 const FRAMES: Frame[] = [
@@ -46,7 +48,7 @@ async function holdSaves(page: Page) {
   return () => page.unroute('**/api/tours/*', block);
 }
 
-test('a refresh keeps the selected frame and the view', async ({ page, app }) => {
+test('a refresh keeps the selected frame and the view', tagged, async ({ page, app }) => {
   const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
   await page.goto(`${app.origin}/#/tours/${slug}`);
   await ready(page);
@@ -83,71 +85,76 @@ test('a refresh keeps the selected frame and the view', async ({ page, app }) =>
   expect(after.y).toBeCloseTo(before.y, 4);
 });
 
-test('edits that could not be saved survive a refresh, then save', async ({ page, app }) => {
-  const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
-  await page.goto(`${app.origin}/#/tours/${slug}`);
-  await ready(page);
-  const release = await holdSaves(page);
-  await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
-  await page.keyboard.press('Shift+ArrowRight');
-  await page.keyboard.press('Delete');
-  await expect(page.getByRole('status')).toHaveText(/couldn.t save|not saved/i);
-  expect((await onDisk(page, app.origin, slug)).tour.frames).toHaveLength(2);
+test(
+  'edits that could not be saved survive a refresh, then save',
+  tagged,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
+    await page.goto(`${app.origin}/#/tours/${slug}`);
+    await ready(page);
+    const release = await holdSaves(page);
+    await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('Delete');
+    await expect(page.getByRole('status')).toHaveText(/couldn.t save|not saved/i);
+    expect((await onDisk(page, app.origin, slug)).tour.frames).toHaveLength(2);
 
-  // Saves still fail on the way out (the save on leaving the page), then work again.
-  await page.reload();
-  await release();
-  await ready(page);
-  expect((await editor.frames(page)).map((f) => f.id)).toEqual(['f02']);
-  await expect(page.getByRole('status')).toHaveText('Saved');
-  await expect
-    .poll(async () => (await onDisk(page, app.origin, slug)).tour.frames.map((f) => f.id))
-    .toEqual(['f02']);
-  // Once saved, nothing is waiting: another refresh shows the same.
-  await page.reload();
-  await ready(page);
-  expect((await editor.frames(page)).map((f) => f.id)).toEqual(['f02']);
-});
+    // Saves still fail on the way out (the save on leaving the page), then work again.
+    await page.reload();
+    await release();
+    await ready(page);
+    expect((await editor.frames(page)).map((f) => f.id)).toEqual(['f02']);
+    await expect(page.getByRole('status')).toHaveText('Saved');
+    await expect
+      .poll(async () => (await onDisk(page, app.origin, slug)).tour.frames.map((f) => f.id))
+      .toEqual(['f02']);
+    // Once saved, nothing is waiting: another refresh shows the same.
+    await page.reload();
+    await ready(page);
+    expect((await editor.frames(page)).map((f) => f.id)).toEqual(['f02']);
+  },
+);
 
-test('if the file changed meanwhile, restored edits ask before overwriting it', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
-  await page.goto(`${app.origin}/#/tours/${slug}`);
-  await ready(page);
-  const release = await holdSaves(page);
-  await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
-  await page.keyboard.press('ArrowDown');
-  await release();
+test(
+  'if the file changed meanwhile, restored edits ask before overwriting it',
+  tagged,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
+    await page.goto(`${app.origin}/#/tours/${slug}`);
+    await ready(page);
+    const release = await holdSaves(page);
+    await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
+    await page.keyboard.press('ArrowDown');
+    await release();
 
-  // Another tab saves first.
-  const disk = await onDisk(page, app.origin, slug);
-  await page.request.put(`${app.origin}/api/tours/${slug}`, {
-    data: { ...disk.tour, name: 'Saved by another tab' },
-    headers: { 'if-match': `"${disk.version}"` },
-  });
+    // Another tab saves first.
+    const disk = await onDisk(page, app.origin, slug);
+    await page.request.put(`${app.origin}/api/tours/${slug}`, {
+      data: { ...disk.tour, name: 'Saved by another tab' },
+      headers: { 'if-match': `"${disk.version}"` },
+    });
 
-  // Keep this tab from saving on its way out, so the edit is still waiting on reload.
-  await holdSaves(page);
-  await page.reload();
-  await page.unrouteAll();
-  const conflict = page.getByRole('alertdialog');
-  await expect(conflict).toBeVisible();
-  expect((await onDisk(page, app.origin, slug)).tour.name).toBe('Saved by another tab');
+    // Keep this tab from saving on its way out, so the edit is still waiting on reload.
+    await holdSaves(page);
+    await page.reload();
+    await page.unrouteAll();
+    const conflict = page.getByRole('alertdialog');
+    await expect(conflict).toBeVisible();
+    expect((await onDisk(page, app.origin, slug)).tour.name).toBe('Saved by another tab');
 
-  await conflict.getByRole('button', { name: 'Load the saved one' }).click();
-  await ready(page);
-  await expect(page.getByRole('alertdialog')).toBeHidden();
-  expect((await editor.frames(page))[0]!.rect.y).toBe(600);
-  // The restored edit is gone for good, not offered again on the next refresh.
-  await page.reload();
-  await ready(page);
-  await expect(page.getByRole('alertdialog')).toBeHidden();
-  await expect(page.getByRole('button', { name: /Saved by another tab/ })).toBeVisible();
-});
+    await conflict.getByRole('button', { name: 'Load the saved one' }).click();
+    await ready(page);
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    expect((await editor.frames(page))[0]!.rect.y).toBe(600);
+    // The restored edit is gone for good, not offered again on the next refresh.
+    await page.reload();
+    await ready(page);
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    await expect(page.getByRole('button', { name: /Saved by another tab/ })).toBeVisible();
+  },
+);
 
-test('unreadable stored state is ignored', async ({ page, app }) => {
+test('unreadable stored state is ignored', tagged, async ({ page, app }) => {
   const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
   await page.addInitScript(
     (s) => localStorage.setItem(`wallpaper-tour:editor:${s}`, '{"tour": 5, "view": "x'),
