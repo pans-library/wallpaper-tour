@@ -1,17 +1,22 @@
 name: tile-perf
 
-# Timed comparison of tile settings in OpenSeadragon (tests/e2e/tile-perf.spec.ts). It takes
-# minutes, so it runs only when something that changes tile loading changes, or by hand.
+# Timed comparison of tile settings in OpenSeadragon (tests/e2e/tile-perf.spec.ts). On CI it is a
+# guard that 512 px tiles still beat 256 px, not a performance budget: runners draw in software,
+# so their load times look worse than a laptop's. It takes minutes, so it runs weekly, by hand,
+# and on PRs that change the tile settings or the dependencies that load and draw tiles.
 on:
   pull_request:
     paths:
-      - src/shared/tiles/**
-      - src/jobs/tile.ts
-      - src/server/tiles-routes.ts
+      # The tile settings.
+      - src/shared/tiles/manifest.ts
+      # sharp, OpenSeadragon, Playwright and Chromium updates.
       - package-lock.json
-      - tests/e2e/tile-perf.spec.ts
-      - tests/e2e/tiles-harness.ts
       - .github/workflows/tile-perf.yml
+  # Weekly, at a quiet hour: catches drift no path list can see, such as runner image updates
+  # and new browser versions.
+  schedule:
+    - cron: '17 4 * * 1'
+  # GitHub's "Run workflow" button lets you pick any branch to run it on.
   workflow_dispatch:
 
 permissions:
