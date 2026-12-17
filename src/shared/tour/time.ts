@@ -48,6 +48,33 @@ export function withSpreadTimes(tour: Tour): Tour {
   return { ...tour, frames: tour.frames.map((f, i) => ({ ...f, time: spread[i]! })) };
 }
 
+/** What "Spread" would do to one frame's time. */
+export interface SpreadChange {
+  id: string;
+  /** The time the frame has now: its own, or its spread time if it has none. */
+  from: string;
+  /** Its time after Spread. */
+  to: string;
+  /**
+   * Whether `from` was set by hand. tour.json doesn't record who set a time, so a time counts
+   * as hand-set when the frame has one that isn't its spread time: a time Spread itself wrote
+   * still matches, unless frames were added, removed or reordered since.
+   */
+  wasSet: boolean;
+}
+
+/** Per frame, in tour order, what "Spread" would change, so a dialog can ask first. */
+export function spreadChanges(frames: readonly Pick<Frame, 'id' | 'time'>[]): SpreadChange[] {
+  const spread = spreadTimes(frames.length);
+  const now = resolveTimes(frames);
+  return frames.map((f, i) => ({
+    id: f.id,
+    from: now[i]!,
+    to: spread[i]!,
+    wasSet: f.time !== undefined && f.time !== spread[i],
+  }));
+}
+
 /** Guidance warnings: frames sharing an hour, and tours over the recommended frame count. */
 export function timeIssues(tour: Tour): TourIssue[] {
   const issues: TourIssue[] = [];

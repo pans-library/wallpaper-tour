@@ -4,6 +4,7 @@ import { validateTour } from '../../src/shared/tour/rules.ts';
 import {
   parseTime,
   resolveTimes,
+  spreadChanges,
   spreadTimes,
   timeIssues,
   withSpreadTimes,
@@ -110,5 +111,32 @@ describe('timeIssues', () => {
     expect(codes).toContain('manyFrames');
     expect(codes).toContain('sameHour');
     expect(validateTour(tourWith(25)).ok).toBe(true);
+  });
+});
+
+describe('spreadChanges', () => {
+  it('lists every frame with its time now and after Spread', () => {
+    const changes = spreadChanges(tourWith(4, [undefined, '06:00:00', '09:30:00']).frames);
+    expect(changes).toEqual([
+      { id: 'f01', from: '00:00:00', to: '00:00:00', wasSet: false },
+      { id: 'f02', from: '06:00:00', to: '06:00:00', wasSet: false },
+      { id: 'f03', from: '09:30:00', to: '12:00:00', wasSet: true },
+      { id: 'f04', from: '18:00:00', to: '18:00:00', wasSet: false },
+    ]);
+  });
+
+  it('finds no hand-set time in a tour that was spread, or has no times', () => {
+    expect(spreadChanges(withSpreadTimes(tourWith(5)).frames).some((c) => c.wasSet)).toBe(false);
+    expect(spreadChanges(tourWith(3).frames).some((c) => c.wasSet)).toBe(false);
+  });
+
+  it('counts spread times as hand-set once the frames move', () => {
+    const spread = withSpreadTimes(tourWith(3)).frames;
+    const reordered = [spread[2]!, spread[0]!, spread[1]!];
+    expect(spreadChanges(reordered).map((c) => c.wasSet)).toEqual([true, true, true]);
+  });
+
+  it('is empty for no frames', () => {
+    expect(spreadChanges([])).toEqual([]);
   });
 });

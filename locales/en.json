@@ -235,10 +235,12 @@
     "title": "Review frames · {name}",
     "credit": "Image: {credit}",
     "export": {
-      "stills": "Export stills"
+      "stills": "Export stills",
+      "dynamic": "Export for wallpaper"
     },
     "estimate": {
-      "stills": "Est. stills {size}"
+      "stills": "Est. stills {size}",
+      "dynamic": "Est. frames {frames} · HEIC {heic}"
     },
     "count": "{count, plural, one {# frame} other {# frames}} · drag cards to reorder",
     "cards": "Frames in tour order",
@@ -250,7 +252,30 @@
       "position": "x {x} · y {y}",
       "scale": "{scale}×",
       "enlarged": "{scale}× enlarged",
-      "size": "~{size}"
+      "size": "~{size}",
+      "time": "Time",
+      "timeLabel": "Frame {number} time",
+      "timeInvalid": "Enter a time of day as HH:MM, from 00:00 to 23:59. Leave it empty to use the spread time.",
+      "primary": "Primary",
+      "primaryLabel": "Frame {number} is the primary frame"
+    },
+    "needsMac": "Needs macOS and wallpapper to build the HEIC",
+    "mode": {
+      "label": "Output",
+      "stills": "Stills only",
+      "dynamic": "Dynamic wallpaper"
+    },
+    "spread": {
+      "button": "Spread times evenly",
+      "done": "Times spread evenly.",
+      "undo": "Undo",
+      "title": "Replace times set by hand?",
+      "body": "{count, plural, one {This frame gets a new time.} other {These # frames get new times.}} Times set by hand are marked.",
+      "change": "{from} → {to}",
+      "byHand": "set by hand",
+      "kept": "{count, plural, one {# other frame keeps its time.} other {# other frames keep their times.}}",
+      "cancel": "Cancel",
+      "confirm": "Spread times"
     }
   },
   "credits": {

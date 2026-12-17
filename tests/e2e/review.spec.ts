@@ -4,7 +4,7 @@
  * loads OpenSeadragon. Thumbnail pixels are compared with the gradient's expected colours with
  * a tolerance, never exactly.
  */
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { closeTo, expectedColour } from '../helpers/source-image.ts';
 import type { Frame, Tour } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
@@ -233,3 +233,161 @@ test(
     await expect(cards(page).last()).toBeInViewport();
   },
 );
+
+test.describe('stills or dynamic wallpaper', () => {
+  const dynamic = (page: Page) => page.getByRole('radio', { name: 'Dynamic wallpaper' });
+  const stills = (page: Page) => page.getByRole('radio', { name: 'Stills only' });
+  const time = (page: Page, n: number) => page.getByRole('textbox', { name: `Frame ${n} time` });
+
+  test(
+    'Stills only is the default; Dynamic wallpaper shows times, primary and Spread, and is remembered',
+    review,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+      await open(page, app.origin, slug);
+      await expect(stills(page)).toBeChecked();
+      await expect(time(page, 1)).toBeHidden();
+      await expect(page.getByRole('radio', { name: 'Frame 1 is the primary frame' })).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Spread times evenly' })).toBeHidden();
+      await expect(page.getByRole('link', { name: 'Export stills' })).toBeVisible();
+
+      await dynamic(page).check();
+      await expect(time(page, 1)).toBeVisible();
+      const spread = page.getByRole('button', { name: 'Spread times evenly' });
+      await expect(spread).toBeVisible();
+      // Spread sits beside the switch and keeps the bar's height: neither is taller.
+      const height = async (l: Locator) => (await l.boundingBox())!.height;
+      expect(
+        Math.abs((await height(spread)) - (await height(page.locator('.segmented')))),
+      ).toBeLessThanOrEqual(1);
+      await expect(page.getByText('Needs macOS and wallpapper to build the HEIC')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Export for wallpaper' })).toBeVisible();
+      // 3 frames × 12.9 MB, the measured HEIC figure per 5K frame.
+      await expect(page.getByText('Est. frames 4.4 MB · HEIC 38.7 MB')).toBeVisible();
+      // Frames without a time show their spread time as a placeholder.
+      await expect(time(page, 2)).toHaveValue('');
+      await expect(time(page, 2)).toHaveAttribute('placeholder', '08:00');
+      await screen(page, 'Review, dynamic wallpaper with times and the primary frame');
+
+      // The view isn't part of tour.json, but a reload keeps it.
+      await page.reload();
+      await expect(dynamic(page)).toBeChecked();
+      await stills(page).check();
+      await page.reload();
+      await expect(stills(page)).toBeChecked();
+      expect((await saved(page, app.origin, slug)).some((f) => f.time)).toBe(false);
+    },
+  );
+
+  test('the primary radio marks exactly one frame', review, async ({ page, app }) => {
+    const frames = FRAMES.map((f, i) => (i === 0 ? { ...f, isPrimary: true } : f));
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames });
+    await open(page, app.origin, slug);
+    await dynamic(page).check();
+    const primary = (n: number) =>
+      page.getByRole('radio', { name: `Frame ${n} is the primary frame` });
+    await expect(primary(1)).toBeChecked();
+    await primary(3).check();
+    await expect(primary(1)).not.toBeChecked();
+    await expect
+      .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.isPrimary === true))
+      .toEqual([false, false, true]);
+    // Unmarked frames leave the field out rather than writing false.
+    expect((await saved(page, app.origin, slug))[0]).not.toHaveProperty('isPrimary');
+  });
+
+  test(
+    'a time set by hand saves to the minute; a wrong one is refused; empty goes back to the spread',
+    review,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+      await open(page, app.origin, slug);
+      await dynamic(page).check();
+      await time(page, 2).fill('9:30');
+      await time(page, 2).press('Enter');
+      await expect(time(page, 2)).toHaveValue('09:30');
+      await expect
+        .poll(async () => (await saved(page, app.origin, slug))[1]?.time)
+        .toBe('09:30:00');
+
+      await time(page, 3).fill('25:00');
+      await time(page, 3).press('Tab');
+      await expect(time(page, 3)).toHaveAttribute('aria-invalid', 'true');
+      await expect(time(page, 3)).toHaveAttribute('title', /Enter a time of day as HH:MM/);
+      await expect(page.getByRole('status').first()).toHaveText('Saved');
+      await screen(page, "Review, a time it can't read");
+      expect((await saved(page, app.origin, slug))[2]?.time).toBeUndefined();
+      // Escape puts the saved value back.
+      await time(page, 3).focus();
+      await time(page, 3).press('Escape');
+      await expect(time(page, 3)).toHaveValue('');
+      await expect(time(page, 3)).not.toHaveAttribute('aria-invalid');
+
+      await time(page, 2).fill('');
+      await time(page, 2).press('Enter');
+      await expect.poll(async () => (await saved(page, app.origin, slug))[1]?.time).toBeUndefined();
+      await expect(time(page, 2)).toHaveAttribute('placeholder', '08:00');
+    },
+  );
+
+  test(
+    'Spread applies at once when no time was set by hand, and Undo puts the times back',
+    review,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+      await open(page, app.origin, slug);
+      await dynamic(page).check();
+      await page.getByRole('button', { name: 'Spread times evenly' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(page.getByText('Times spread evenly.')).toBeVisible();
+      await expect
+        .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.time))
+        .toEqual(['00:00:00', '08:00:00', '16:00:00']);
+      await expect(time(page, 2)).toHaveValue('08:00');
+
+      await page.getByRole('button', { name: 'Undo' }).click();
+      await expect(page.getByText('Times spread evenly.')).toBeHidden();
+      await expect
+        .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.time))
+        .toEqual([undefined, undefined, undefined]);
+    },
+  );
+
+  test(
+    'Spread asks before replacing times set by hand, listing each change',
+    review,
+    async ({ page, app }) => {
+      const frames = FRAMES.map((f, i) => (i === 1 ? { ...f, time: '09:30:00' } : f));
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames });
+      await open(page, app.origin, slug);
+      await dynamic(page).check();
+      await page.getByRole('button', { name: 'Spread times evenly' }).click();
+
+      const dialog = page.getByRole('dialog', { name: 'Replace times set by hand?' });
+      await expect(dialog).toBeVisible();
+      // Only frame 2 changes; the others already sit at their spread times.
+      await expect(dialog.locator('.spread-row')).toHaveCount(1);
+      await expect(dialog.locator('.spread-row')).toContainText('Frame 2');
+      await expect(dialog.locator('.spread-row')).toContainText('09:30 → 08:00');
+      await expect(dialog.locator('.spread-row')).toContainText('set by hand');
+      await expect(dialog.getByText('2 other frames keep their times.')).toBeVisible();
+      await expect(dialog.locator('canvas')).toHaveAttribute('data-drawn', /.+/);
+      await screen(page, 'Review, Spread asking before it replaces a time set by hand');
+
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await expect(dialog).toBeHidden();
+      expect((await saved(page, app.origin, slug))[1]?.time).toBe('09:30:00');
+
+      await page.getByRole('button', { name: 'Spread times evenly' }).click();
+      await dialog.getByRole('button', { name: 'Spread times' }).click();
+      await expect
+        .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.time))
+        .toEqual(['00:00:00', '08:00:00', '16:00:00']);
+      // Still undoable after confirming.
+      await page.getByRole('button', { name: 'Undo' }).click();
+      await expect
+        .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.time))
+        .toEqual([undefined, '09:30:00', undefined]);
+    },
+  );
+});
