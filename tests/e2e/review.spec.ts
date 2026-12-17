@@ -391,3 +391,84 @@ test.describe('stills or dynamic wallpaper', () => {
     },
   );
 });
+
+test.describe('guidance notes', () => {
+  const dynamic = (page: Page) => page.getByRole('radio', { name: 'Dynamic wallpaper' });
+  const note = (page: Page, code: string) => page.locator(`.review-note[data-code="${code}"]`);
+  const grid = (n: number): Frame[] =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `f${String(i + 1).padStart(2, '0')}`,
+      rect: { x: 100 + (i % 6) * 900, y: 100 + Math.floor(i / 6) * 600, w: 640, h: 360 },
+    }));
+
+  test(
+    'more than 24 frames gets a note in Dynamic wallpaper only, and a dismissed note stays away',
+    review,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: grid(26) });
+      await page.goto(`${app.origin}/#/tours/${slug}/review`);
+      await expect(page.locator('.card')).toHaveCount(26);
+      await expect(note(page, 'manyFrames')).toHaveCount(0);
+
+      await dynamic(page).check();
+      await expect(note(page, 'manyFrames')).toHaveText(
+        /This tour has 26 frames. macOS may not show more than 24 in a day/,
+      );
+      // 26 frames spread over 24 hours put some in the same hour.
+      await expect(note(page, 'sameHour').first()).toBeVisible();
+      await screen(page, 'Review, notes for 26 frames in a dynamic wallpaper');
+
+      await note(page, 'manyFrames').getByRole('button', { name: 'Dismiss' }).click();
+      await expect(note(page, 'manyFrames')).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('.card')).toHaveCount(26);
+      await expect(note(page, 'sameHour').first()).toBeVisible();
+      await expect(note(page, 'manyFrames')).toHaveCount(0);
+    },
+  );
+
+  test(
+    'two frames in one hour get a note and marked times; Spread clears it',
+    review,
+    async ({ page, app }) => {
+      const frames = FRAMES.map((f, i) => (i === 1 ? { ...f, time: '00:30:00' } : f));
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames });
+      await open(page, app.origin, slug);
+      await dynamic(page).check();
+      await expect(note(page, 'sameHour')).toHaveText(/2 frames start in the 00:00 hour/);
+      await expect(page.locator('.card-time.warn')).toHaveCount(2);
+      await expect(page.getByRole('textbox', { name: 'Frame 3 time' })).not.toHaveClass(/warn/);
+      // Notes never block: export is still there.
+      await expect(page.getByRole('link', { name: 'Export for wallpaper' })).toBeVisible();
+
+      await page.getByRole('button', { name: 'Spread times evenly' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Spread times' }).click();
+      await expect(note(page, 'sameHour')).toHaveCount(0);
+      await expect(page.locator('.card-time.warn')).toHaveCount(0);
+    },
+  );
+
+  test(
+    'an output past 6K, or an export of several gigabytes, gets a note in either view',
+    review,
+    async ({ page, app }) => {
+      const big = await app.tourOn('frame_1', W, H, {
+        output: { width: 7680, height: 4320, format: 'png' },
+        frames: [{ id: 'f01', rect: { x: 0, y: 0, w: 5760, h: 3240 } }],
+      });
+      await page.goto(`${app.origin}/#/tours/${big}/review`);
+      await expect(note(page, 'largeOutput')).toHaveText(
+        /The output is 7,680 × 4,320 px, beyond 6K. Each frame comes to about 53.1 MB/,
+      );
+      await screen(page, 'Review, a note on an output past 6K');
+
+      const many = await app.tourOn('frame_2', W, H, {
+        output: { width: 5120, height: 2880, format: 'png' },
+        frames: grid(90).map((f) => ({ ...f, rect: { ...f.rect, w: 1600, h: 900 } })),
+      });
+      await page.goto(`${app.origin}/#/tours/${many}/review`);
+      await expect(note(page, 'largeExport')).toHaveText(/This export comes to about 2.1 GB/);
+      await expect(note(page, 'largeOutput')).toHaveCount(0);
+    },
+  );
+});
