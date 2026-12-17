@@ -6,6 +6,9 @@
 import type { Page } from '@playwright/test';
 import type { Frame, Rect } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
+import { screen } from './fixtures/screen.ts';
+
+const editor = { tag: '@editor' };
 
 const W = 6000;
 const H = 4000;
@@ -45,81 +48,84 @@ async function onScreen(page: Page, rect: Rect) {
   }, rect);
 }
 
-test('the label shows the frame and sits on its edges, inside the window', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
-  await open(page, app.origin, slug);
-  const label = page.locator('.frame-label');
-  const actions = page.getByRole('toolbar', { name: 'Frame 1 actions' });
-  await expect(label).toBeHidden();
+test(
+  'the label shows the frame and sits on its edges, inside the window',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
+    await open(page, app.origin, slug);
+    const label = page.locator('.frame-label');
+    const actions = page.getByRole('toolbar', { name: 'Frame 1 actions' });
+    await expect(label).toBeHidden();
 
-  await select(page, 'f01');
-  await expect(label).toBeVisible();
-  await expect(label).toContainText('Frame 1');
-  await expect(label).toContainText('x 800, y 600');
-  await expect(label).toContainText('1280 × 720 px');
-  // 1280 source pixels for a 5120-wide output: enlarged, so a warning.
-  const scale = label.locator('.frame-label-scale');
-  await expect(scale).toHaveText('Scale 0.25');
-  await expect(scale).toHaveClass(/warn/);
-  await expect(scale).toHaveAttribute('title', /enlarged/);
+    await select(page, 'f01');
+    await expect(label).toBeVisible();
+    await expect(label).toContainText('Frame 1');
+    await expect(label).toContainText('x 800, y 600');
+    await expect(label).toContainText('1280 × 720 px');
+    // 1280 source pixels for a 5120-wide output: enlarged, so a warning.
+    const scale = label.locator('.frame-label-scale');
+    await expect(scale).toHaveText('Scale 0.25');
+    await expect(scale).toHaveClass(/warn/);
+    await expect(scale).toHaveAttribute('title', /enlarged/);
+    await screen(page, 'Editor, frame label with an enlarged-scale warning');
 
-  const frame = await onScreen(page, FRAMES[0]!.rect);
-  const l = (await label.boundingBox())!;
-  const a = (await actions.boundingBox())!;
-  expect(Math.abs(l.x - frame.left)).toBeLessThanOrEqual(2);
-  expect(l.y).toBeGreaterThanOrEqual(frame.bottom);
-  expect(l.y).toBeLessThanOrEqual(frame.bottom + 12);
-  expect(Math.abs(a.x + a.width - frame.right)).toBeLessThanOrEqual(2);
-  expect(a.y + a.height).toBeLessThanOrEqual(frame.top);
+    const frame = await onScreen(page, FRAMES[0]!.rect);
+    const l = (await label.boundingBox())!;
+    const a = (await actions.boundingBox())!;
+    expect(Math.abs(l.x - frame.left)).toBeLessThanOrEqual(2);
+    expect(l.y).toBeGreaterThanOrEqual(frame.bottom);
+    expect(l.y).toBeLessThanOrEqual(frame.bottom + 12);
+    expect(Math.abs(a.x + a.width - frame.right)).toBeLessThanOrEqual(2);
+    expect(a.y + a.height).toBeLessThanOrEqual(frame.top);
 
-  // A named frame, as wide as the image: no warning, and the label stays inside the window.
-  await select(page, 'f02');
-  await expect(label).toContainText('Wide frame_2');
-  await expect(label.locator('.frame-label-scale')).toHaveText('Scale 1.17');
-  await expect(label.locator('.frame-label-scale')).not.toHaveClass(/warn/);
-  const viewport = page.viewportSize()!;
-  for (const box of [
-    await label.boundingBox(),
-    await page.locator('.frame-actions').boundingBox(),
-  ]) {
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.y).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
-  }
+    // A named frame, as wide as the image: no warning, and the label stays inside the window.
+    await select(page, 'f02');
+    await expect(label).toContainText('Wide frame_2');
+    await expect(label.locator('.frame-label-scale')).toHaveText('Scale 1.17');
+    await expect(label.locator('.frame-label-scale')).not.toHaveClass(/warn/);
+    const viewport = page.viewportSize()!;
+    for (const box of [
+      await label.boundingBox(),
+      await page.locator('.frame-actions').boundingBox(),
+    ]) {
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+    }
 
-  await page.keyboard.press('Escape');
-  await expect(label).toBeHidden();
-});
+    await page.keyboard.press('Escape');
+    await expect(label).toBeHidden();
+  },
+);
 
-test('arrow keys nudge by 1 source pixel, Shift by 10; Delete removes the frame', async ({
-  page,
-  app,
-}) => {
-  const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
-  await open(page, app.origin, slug);
-  await select(page, 'f01');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Shift+ArrowLeft');
-  expect((await frames(page))[0]!.rect).toEqual({ x: 791, y: 601, w: 1280, h: 720 });
-  await expect(page.locator('.frame-label')).toContainText('x 791, y 601');
+test(
+  'arrow keys nudge by 1 source pixel, Shift by 10; Delete removes the frame',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
+    await open(page, app.origin, slug);
+    await select(page, 'f01');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Shift+ArrowLeft');
+    expect((await frames(page))[0]!.rect).toEqual({ x: 791, y: 601, w: 1280, h: 720 });
+    await expect(page.locator('.frame-label')).toContainText('x 791, y 601');
 
-  await page.keyboard.press('Delete');
-  expect((await frames(page)).map((f) => f.id)).toEqual(['f02']);
-  await expect(page.locator('.frame-label')).toBeHidden();
-  await expect
-    .poll(async () => {
-      const res = await page.request.get(`${app.origin}/api/tours/${slug}`);
-      return ((await res.json()) as { tour: { frames: Frame[] } }).tour.frames.length;
-    })
-    .toBe(1);
-});
+    await page.keyboard.press('Delete');
+    expect((await frames(page)).map((f) => f.id)).toEqual(['f02']);
+    await expect(page.locator('.frame-label')).toBeHidden();
+    await expect
+      .poll(async () => {
+        const res = await page.request.get(`${app.origin}/api/tours/${slug}`);
+        return ((await res.json()) as { tour: { frames: Frame[] } }).tour.frames.length;
+      })
+      .toBe(1);
+  },
+);
 
-test('the actions zoom to fit, rename and delete the frame', async ({ page, app }) => {
+test('the actions zoom to fit, rename and delete the frame', editor, async ({ page, app }) => {
   const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
   await open(page, app.origin, slug);
   await select(page, 'f01');
@@ -165,6 +171,7 @@ test('the actions zoom to fit, rename and delete the frame', async ({ page, app 
   const input = page.getByRole('textbox', { name: 'Frame name' });
   await expect(input).toBeFocused();
   await input.fill('frame_1 close-up');
+  await screen(page, 'Editor, renaming a frame');
   // Shortcuts don't fire while typing: "f" stays in the field.
   await expect(page.getByRole('button', { name: 'Add frame' })).toHaveAttribute(
     'aria-pressed',
