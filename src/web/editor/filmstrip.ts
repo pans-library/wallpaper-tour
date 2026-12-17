@@ -4,24 +4,23 @@
  * press Alt with an arrow key, to reorder. New frames appear at the end. "Review frames" sits
  * at the strip's end.
  *
- * Thumbnails are drawn from the tile cache, at the coarsest level with enough pixels, so they
- * never read the source image itself. Tiles come from the same URLs as the viewer's, so the
- * browser's cache usually has them already.
+ * Thumbnails are drawn from the tile cache (see thumbnails.ts), from the viewer's own tile
+ * source.
  */
-import { levelFor, tilesCovering, type Pyramid } from '../../shared/tiles/region.ts';
-import type { Frame, Rect } from '../../shared/tour/types.ts';
+import { moveFrame } from '../../shared/tour/frames.ts';
+import type { Frame } from '../../shared/tour/types.ts';
 import type { I18n } from '../app.ts';
 import { h } from '../dom.ts';
 import { toHash } from '../routes.ts';
+import { Thumbnails, type TileGrid } from '../thumbnails.ts';
 import type { FrameTool } from './frame-tool.ts';
-import { paletteSlot } from './frames-layer.ts';
+import { paletteSlot } from './palette.ts';
 import type { TourSession } from './session.ts';
 import { fitFrame, type Viewer } from './viewer.ts';
 
 /** Thumbnail height in CSS pixels; the width follows the output's aspect ratio. */
 export const THUMB_HEIGHT = 40;
 
-const SMOOTH: ImageSmoothingQuality = 'high';
 const MIME = 'text/plain';
 const MOVE: DataTransfer['effectAllowed'] = 'move';
 
@@ -56,7 +55,7 @@ export function filmstrip(
   );
 
   const thumbs = new Map<string, Thumb>();
-  const images = new Map<string, Promise<HTMLImageElement>>();
+  let thumbnails: Thumbnails | null = null;
   let dragged: string | null = null;
 
   const titleOf = (frame: Frame, n: number) =>
@@ -133,13 +132,7 @@ export function filmstrip(
 
   /** Moves frame `id` to position `to` in the tour (counted without it). */
   function move(id: string, to: number) {
-    session.change((tour) => {
-      const frame = tour.frames.find((f) => f.id === id);
-      if (!frame) return tour;
-      const rest = tour.frames.filter((f) => f.id !== id);
-      rest.splice(to, 0, frame);
-      return { ...tour, frames: rest };
-    });
+    session.change((tour) => ({ ...tour, frames: moveFrame(tour.frames, id, to) }));
   }
 
   function clearMarks() {
@@ -166,9 +159,10 @@ export function filmstrip(
         thumb.canvas.style.height = `${THUMB_HEIGHT}px`;
         const key = `${frame.rect.x},${frame.rect.y},${frame.rect.w},${width}`;
         // Until the image has opened there's no tile source to draw from.
-        if (thumb.drawn !== key && viewer.world.getItemAt(0)) {
+        thumbnails ??= fromViewer(viewer, signal);
+        if (thumb.drawn !== key && thumbnails) {
           thumb.drawn = key;
-          void draw(thumb.canvas, frame.rect, width);
+          void thumbnails.draw(thumb.canvas, frame.rect, width, THUMB_HEIGHT);
         }
         return thumb.item;
       }),
@@ -188,72 +182,27 @@ export function filmstrip(
     else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
   }
 
-  /** Draws the frame's part of the image from the tile cache. */
-  async function draw(canvas: HTMLCanvasElement, rect: Rect, width: number) {
-    const source = viewer.world.getItemAt(0)?.source;
-    if (!source) return;
-    const key = `${rect.x},${rect.y},${rect.w},${width}`;
-    canvas.dataset.key = key;
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    const w = Math.round(width * dpr);
-    const hgt = Math.round(THUMB_HEIGHT * dpr);
-    const pyramid: Pyramid = {
-      width: source.dimensions.x,
-      height: source.dimensions.y,
-      maxLevel: source.maxLevel,
-      tileSize: source.getTileWidth(source.maxLevel),
-      overlap: source.tileOverlap,
-    };
-    const level = levelFor(rect.w, w, pyramid.maxLevel);
-    const pieces = tilesCovering(rect, level, pyramid);
-    const loaded = await Promise.all(
-      pieces.map((p) => image(String(source.getTileUrl(p.level, p.col, p.row))).catch(() => null)),
-    );
-    // A newer draw for this canvas started while the tiles loaded.
-    if (signal.aborted || canvas.dataset.key !== key) return;
-    canvas.width = w;
-    canvas.height = hgt;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingQuality = SMOOTH;
-    const k = w / rect.w;
-    pieces.forEach((p, i) => {
-      const img = loaded[i];
-      if (!img) return;
-      ctx.drawImage(
-        img,
-        (p.x - rect.x) * k,
-        (p.y - rect.y) * k,
-        img.naturalWidth * p.step * k,
-        img.naturalHeight * p.step * k,
-      );
-    });
-    canvas.dataset.drawn = key;
-  }
-
-  function image(url: string): Promise<HTMLImageElement> {
-    let loading = images.get(url);
-    if (!loading) {
-      loading = new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => {
-          images.delete(url);
-          reject(new Error(url));
-        };
-        img.src = url;
-      });
-      images.set(url, loading);
-    }
-    return loading;
-  }
-
   session.on('change', render);
   tool.onChange(showSelected);
   // Thumbnails need the image's tile source.
   viewer.addHandler('open', render);
   render();
   return strip;
+}
+
+/** Thumbnails from the viewer's tile source, once the image has opened. */
+function fromViewer(viewer: Viewer, signal: AbortSignal): Thumbnails | null {
+  const source = viewer.world.getItemAt(0)?.source;
+  if (!source) return null;
+  const grid: TileGrid = {
+    width: source.dimensions.x,
+    height: source.dimensions.y,
+    maxLevel: source.maxLevel,
+    tileSize: source.getTileWidth(source.maxLevel),
+    overlap: source.tileOverlap,
+    tileUrl: (level, col, row) => String(source.getTileUrl(level, col, row)),
+  };
+  return new Thumbnails(grid, signal);
 }
 
 /** Whether a drop at the pointer goes after `item` rather than before it. */

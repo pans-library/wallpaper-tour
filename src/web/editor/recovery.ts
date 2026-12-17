@@ -9,6 +9,7 @@
  */
 import type { Tour } from '../../shared/tour/types.ts';
 import type { LoadedTour } from '../api.ts';
+import type { TourSession } from './session.ts';
 
 const PREFIX = 'wallpaper-tour:editor:';
 
@@ -90,4 +91,34 @@ function stable(value: unknown): string {
     return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stable(v)}`).join(',')}}`;
   }
   return JSON.stringify(value);
+}
+
+/**
+ * Keeps this tour's unsaved edits in storage as the session changes, and drops them once saved.
+ * `update` writes the rest of the recovery state alongside, for the editor's selection and
+ * view; on its own, this keeps only the edits (the review page has no view to keep).
+ */
+export function keepEdits(
+  slug: string,
+  session: TourSession,
+  signal: AbortSignal,
+): (change: Partial<Recovery>) => void {
+  let state = readRecovery(slug);
+  const update = (change: Partial<Recovery>) => {
+    if (signal.aborted) return;
+    state = { ...state, ...change };
+    writeRecovery(slug, state);
+  };
+  const saveEdits = () => {
+    if (session.status !== 'saved') {
+      update({ tour: session.tour, version: session.version });
+    } else if (state.tour) {
+      delete state.tour;
+      delete state.version;
+      update({});
+    }
+  };
+  session.on('change', saveEdits);
+  session.on('status', saveEdits);
+  return update;
 }

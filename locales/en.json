@@ -238,6 +238,29 @@
       "remove": "Delete frame"
     }
   },
+  "review": {
+    "backToEditor": "Back to editor",
+    "title": "Review frames · {name}",
+    "credit": "Image: {credit}",
+    "export": {
+      "stills": "Export stills"
+    },
+    "estimate": {
+      "stills": "Est. stills {size}"
+    },
+    "count": "{count, plural, one {# frame} other {# frames}} · drag cards to reorder",
+    "cards": "Frames in tour order",
+    "empty": "This tour has no frames yet. Add them in the editor, then come back to review them.",
+    "card": {
+      "reorder": "{name}: drag, or press Alt with an arrow key, to reorder",
+      "reorderHint": "Drag, or press Alt with an arrow key, to reorder",
+      "nameLabel": "Frame {number} name",
+      "position": "x {x} · y {y}",
+      "scale": "{scale}×",
+      "enlarged": "{scale}× enlarged",
+      "size": "~{size}"
+    }
+  },
   "credits": {
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
   },

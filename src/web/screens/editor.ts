@@ -5,6 +5,7 @@
  */
 import { api, ApiError, type LibrarySource, type LoadedTour } from '../api.ts';
 import type { I18n, ScreenContext, Screens } from '../app.ts';
+import { conflictBanner } from '../components/conflict.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
 import { ADD_FRAME, FrameTool, PAN, type Tool } from '../editor/frame-tool.ts';
@@ -29,8 +30,8 @@ export interface EditorHandle {
 }
 
 declare global {
-  interface Window {
-    wallpaperTour?: { editor?: EditorHandle };
+  interface WallpaperTourHandles {
+    editor?: EditorHandle;
   }
 }
 
@@ -97,7 +98,12 @@ export const editor: Screens['editor'] = async (ctx) => {
     { class: 'editor' },
     stage,
     titleIsland(i18n, session, signal),
-    conflictBanner(ctx, session),
+    // Opening the editor again loads the file as it is on disk, without this tab's edits
+    // waiting in storage.
+    conflictBanner(i18n, session, () => {
+      forgetEdits(route.slug);
+      ctx.go(route, { replace: true });
+    }),
     tools,
     minimap,
   );
@@ -242,55 +248,6 @@ function typing(target: EventTarget | null): boolean {
     target instanceof HTMLElement &&
     (target.isContentEditable || target.matches('input, textarea, select'))
   );
-}
-
-/**
- * Shown when a save was refused because the file changed since this tab loaded it. Saving stops
- * until the user picks a side.
- */
-function conflictBanner(ctx: Ctx, session: TourSession): HTMLElement {
-  const { i18n, go, route } = ctx;
-  const banner = h.div({ class: 'island conflict', role: 'alertdialog', hidden: true });
-  session.on('conflict', (current) => {
-    banner.replaceChildren(
-      h.p({ class: 'conflict-title' }, i18n.t('editor.conflict.title')),
-      h.p({}, i18n.t('editor.conflict.body')),
-      h.div(
-        { class: 'actions' },
-        h.button(
-          {
-            class: 'button',
-            type: 'button',
-            on: {
-              click: () => {
-                banner.hidden = true;
-                void session.keepMine(current);
-              },
-            },
-          },
-          i18n.t('editor.conflict.keepMine'),
-        ),
-        h.button(
-          {
-            class: 'button button-quiet',
-            type: 'button',
-            // Opening the editor again loads the file as it is on disk, without this tab's
-            // edits waiting in storage.
-            on: {
-              click: () => {
-                forgetEdits(route.slug);
-                go(route, { replace: true });
-              },
-            },
-          },
-          i18n.t('editor.conflict.loadSaved'),
-        ),
-      ),
-    );
-    banner.setAttribute('aria-label', i18n.t('editor.conflict.title'));
-    banner.hidden = false;
-  });
-  return banner;
 }
 
 /** A page in place of the editor, when it can't open. */

@@ -875,3 +875,170 @@ a.tour:hover {
   font-size: var(--text-sm);
   white-space: nowrap;
 }
+
+/* Review storyboard (screen 5). A page, so it scrolls; its bars wrap rather than squeeze. */
+.review {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.review-bar,
+.review-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+}
+.review-bar {
+  background: var(--panel);
+}
+.review-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+.back-link {
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.back-link::before {
+  content: '← ';
+}
+.review-title {
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.review-credit,
+.review .save-status {
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+.review-export {
+  flex: none;
+  white-space: nowrap;
+}
+.review-estimate {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+.review-main {
+  flex: 1;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+.review-count {
+  margin: 0 0 var(--space-3);
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+.review-empty p {
+  color: var(--text-muted);
+}
+.review .conflict {
+  position: fixed;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  min-width: 0;
+  background: var(--panel);
+  border: var(--border);
+  border-radius: 10px;
+}
+.card.dragging {
+  opacity: 0.4;
+}
+.card.drop-before::before,
+.card.drop-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.card.drop-before::before {
+  left: calc(-1 * var(--space-3) - 1px);
+}
+.card.drop-after::after {
+  right: calc(-1 * var(--space-3) - 1px);
+}
+.card-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--frame);
+  border-radius: 10px 10px 0 0;
+  background: var(--bg-image);
+  cursor: grab;
+  overflow: hidden;
+}
+.card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.card-number {
+  position: absolute;
+  left: var(--space-2);
+  top: 6px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: var(--frame);
+  color: var(--bg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  font-size: var(--text-xs);
+}
+.card-name {
+  height: 30px;
+  padding: 0 var(--space-2);
+  background: var(--panel-raised);
+  border: var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.card-name::placeholder {
+  color: var(--text-faint);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.card-meta > * + *::before {
+  content: '·';
+  margin-right: var(--space-2);
+}
+.card-scale.warn {
+  color: var(--warn);
+}

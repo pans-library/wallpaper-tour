@@ -4,6 +4,7 @@ import {
   corners,
   frameAt,
   maxWidth,
+  moveFrame,
   moveRect,
   nextFrameId,
   rectAround,
@@ -145,5 +146,23 @@ describe('corners', () => {
       { x: 11, y: 7 },
       { x: 1, y: 7 },
     ]);
+  });
+});
+
+describe('moveFrame', () => {
+  const frames = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
+  const ids = (list: { id: string }[]) => list.map((f) => f.id).join('');
+
+  it('puts the frame at the position counted without it', () => {
+    expect(ids(moveFrame(frames, 'a', 3))).toBe('bcda');
+    expect(ids(moveFrame(frames, 'd', 0))).toBe('dabc');
+    expect(ids(moveFrame(frames, 'b', 2))).toBe('acbd');
+  });
+
+  it('keeps the order for an unknown id or a position out of range, and never mutates', () => {
+    expect(ids(moveFrame(frames, 'x', 1))).toBe('abcd');
+    expect(ids(moveFrame(frames, 'a', 4))).toBe('abcd');
+    expect(ids(moveFrame(frames, 'a', -1))).toBe('abcd');
+    expect(ids(frames)).toBe('abcd');
   });
 });
