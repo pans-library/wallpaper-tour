@@ -13,13 +13,14 @@
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createHttpServer } from 'node:http';
-import { createServer, type AddressInfo } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { buildApp } from '../../src/server/app.ts';
 import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
+import { listenOnFreePort } from './fixtures/port.ts';
 
 /** Another site, served by Playwright: the browser never resolves it. */
 const EVIL = 'http://evil.test';
@@ -28,28 +29,20 @@ const REBIND_HOST = 'rebind.test';
 
 const TILE_JOB = { kind: 'tile', source: 'sources/source.tif' };
 
-async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-  const address = server.address();
-  await new Promise((r) => server.close(r));
-  if (!address || typeof address !== 'object') throw new Error('no port');
-  return address.port;
-}
-
 async function startApp() {
   const dir = await mkdtemp(join(tmpdir(), 'wt-guard-e2e-'));
   const workspace = resolveWorkspace({ WORKSPACE: dir });
   await ensureWorkspace(workspace);
   await makeSourceImage(workspace.sources, 64, 64);
-  const port = await freePort();
-  const app = buildApp({ workspace, port, logger: false });
   // What reached the server, for the report: not asserted, since Chrome decides that.
   const seen: string[] = [];
-  app.addHook('onResponse', async (req, reply) => {
-    seen.push(`${req.method} ${req.url} ${reply.statusCode}`);
+  const { app, port } = await listenOnFreePort('127.0.0.1', (p) => {
+    const built = buildApp({ workspace, port: p, logger: false });
+    built.addHook('onResponse', async (req, reply) => {
+      seen.push(`${req.method} ${req.url} ${reply.statusCode}`);
+    });
+    return built;
   });
-  await app.listen({ host: '127.0.0.1', port });
   return {
     port,
     seen,
