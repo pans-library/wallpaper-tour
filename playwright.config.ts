@@ -32,6 +32,21 @@ export default defineConfig({
       // per step while other tests run. Long editor tests there can pass 30 s with nothing wrong.
       ...(width * height > 1440 * 900 ? { timeout: 60_000 } : {}),
     })),
+    // The other engines the app supports, once each at the mocks' laptop size: the five sizes
+    // above already cover layout, so these check that behaviour matches in Firefox and Safari.
+    {
+      name: 'firefox-1280x800',
+      testIgnore: /tile-(render|rebuild|perf)\.spec|request-guard\.spec/,
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: 'webkit-1280x800',
+      testIgnore: /tile-(render|rebuild|perf)\.spec|request-guard\.spec/,
+      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
+      // Safari's preset draws at 2×, like a Retina Mac: as many device pixels as the largest
+      // windows above, so it gets their time too.
+      timeout: 60_000,
+    },
     // Tile caches in OpenSeadragon: once, at the mocks' laptop size (fewer tiles per screen
     // than a big window, so it stays quick on every PR).
     {
