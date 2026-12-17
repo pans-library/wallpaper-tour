@@ -89,4 +89,22 @@ test('the tab icon is an SVG, and /favicon.ico answers with it', async ({ page }
   }, href);
   expect(drawn, 'icon decodes').toBe(true);
   expect(missing, 'requests that 404').toEqual([]);
+
+  // For review: the icon at tab and bookmark sizes, on the app's background and on white.
+  await page.evaluate((src) => {
+    const row = (background: string) => {
+      const div = document.createElement('div');
+      div.style.cssText = `display:flex;gap:24px;align-items:end;padding:24px;background:${background}`;
+      for (const size of [16, 32, 64, 128]) {
+        const img = new Image(size, size);
+        img.src = src;
+        div.append(img);
+      }
+      return div;
+    };
+    document.body.replaceChildren(row('var(--bg, #0b0d12)'), row('#ffffff'));
+  }, href);
+  await expect(page.locator('img')).toHaveCount(8);
+  await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+  await takeScreen(page, 'Favicon at 16, 32, 64 and 128 px');
 });
