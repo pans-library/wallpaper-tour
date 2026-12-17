@@ -132,6 +132,43 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
+| `export.dialog.busy` | export | Draft |  |  |  | 8d19ba08 |
+| `export.dialog.cancel` | export | Draft |  |  |  | 19766ed6 |
+| `export.dialog.cancelExport` | export | Draft |  |  |  | a3077040 |
+| `export.dialog.checkFailed` | export | Draft |  |  |  | f2a3abf2 |
+| `export.dialog.close` | export | Draft |  |  |  | 7d9eb7ac |
+| `export.dialog.done` | export | Draft |  |  |  | 11a6767d |
+| `export.dialog.eta` | export | Draft |  |  |  | fb8476b3 |
+| `export.dialog.etaUnknown` | export | Draft |  |  |  | d795ab3a |
+| `export.dialog.exported` | export | Draft |  |  |  | 0fe1a447 |
+| `export.dialog.exportedWhere` | export | Draft |  |  |  | f72f03f0 |
+| `export.dialog.exportedWhereNoSize` | export | Draft |  |  |  | 191e5efd |
+| `export.dialog.failed` | export | Draft |  |  |  | 337a1d5f |
+| `export.dialog.fingerprints` | export | Draft |  |  |  | 58ba2949 |
+| `export.dialog.fingerprintsHint` | export | Draft |  |  |  | 217b12d2 |
+| `export.dialog.fingerprintsNotSaved` | export | Draft |  |  |  | 16b87573 |
+| `export.dialog.format` | export | Draft |  |  |  | 49170618 |
+| `export.dialog.frame` | export | Draft |  |  |  | 01989923 |
+| `export.dialog.hashing` | export | Draft |  |  |  | 12e9aed3 |
+| `export.dialog.jobError.source-changed` | export | Draft |  |  |  | 9f50bf41 |
+| `export.dialog.jobError.source-hash-mismatch` | export | Draft |  |  |  | 12aa575e |
+| `export.dialog.jobError.source-missing` | export | Draft |  |  |  | 4c870efc |
+| `export.dialog.lost` | export | Draft |  |  |  | 23594e65 |
+| `export.dialog.noSpace` | export | Draft |  |  |  | d60cdb12 |
+| `export.dialog.png` | export | Draft |  |  |  | 2c3ad4dd |
+| `export.dialog.revealFailed` | export | Draft |  |  |  | b61a4a40 |
+| `export.dialog.revealUnsupported` | export | Draft |  |  |  | bd9f1304 |
+| `export.dialog.showFolder` | export | Draft |  |  |  | 10387299 |
+| `export.dialog.size` | export | Draft |  |  |  | d5f39d77 |
+| `export.dialog.sizeOfFree` | export | Draft |  |  |  | a82cf34a |
+| `export.dialog.sourceChanged` | export | Draft |  |  |  | 4b0d4806 |
+| `export.dialog.sourceMissing` | export | Draft |  |  |  | 8ffc1a60 |
+| `export.dialog.start` | export | Draft |  |  |  | b6e0dc76 |
+| `export.dialog.startFailed` | export | Draft |  |  |  | dc3315fb |
+| `export.dialog.summary` | export | Draft |  |  |  | a6223ff4 |
+| `export.dialog.tryAgain` | export | Draft |  |  |  | d8b8392e |
+| `export.dialog.unsaved` | export | Draft |  |  |  | dcc96264 |
+| `export.dialog.useFirstPrimary` | export | Draft |  |  |  | 705135d3 |
 | `library.action.clear` | library | Reviewed | blackpan2 | #126 | 1d0c21d | b40670ed |
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
@@ -225,8 +262,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
-| `shell.notBuilt.body` | shell | Reviewed | blackpan2 | #110 | 83af318 | d4f5e0f6 |
-| `shell.notBuilt.title` | shell | Reviewed | blackpan2 | #110 | 83af318 | 45ecacee |
 | `tileJob.aiLabel` | tileJob ⚑ | Reviewed | blackpan2 | #112 | b0a73b6 | b5dcc7c8 |
 | `tileJob.builtOn.libvips.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | aa5140c5 |
 | `tileJob.builtOn.libvips.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 06423e0a |

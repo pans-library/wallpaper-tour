@@ -25,18 +25,17 @@ const screens = [
 
 /** Screens that are pages and may scroll down. */
 const pages = new Set<string>(['library', 'tile']);
-/**
- * Screens built so far, tagged by their file in src/web/screens/. The others draw
- * src/web/screens/not-built.ts.
- */
-const built = new Map<string, string>([
+/** Each screen's tag: its file in src/web/screens/. */
+const tags = new Map<string, string>([
   ['library', '@library'],
   ['tile', '@tile-job'],
   ['editor', '@editor'],
+  ['review', '@review'],
+  ['export', '@export'],
 ]);
 
 for (const [hash, screen] of screens) {
-  const tag = [built.get(screen) ?? `@${screen}`, ...(built.has(screen) ? [] : ['@not-built'])];
+  const tag = tags.get(screen)!;
   test(`${screen} screen opens at its address and fits the window`, { tag }, async ({ page }) => {
     await page.goto(`/${hash}`);
     await expect(page.locator('#app')).toHaveAttribute('data-screen', screen);
@@ -44,8 +43,6 @@ for (const [hash, screen] of screens) {
     const { x, y } = await overflow(page);
     expect(x, 'scrolls sideways').toBe(false);
     if (!pages.has(screen)) expect(y, 'scrolls down').toBe(false);
-    // Built screens have their own screenshots in their specs, with images in them.
-    if (!built.has(screen)) await takeScreen(page, `Shell, ${screen} screen`);
   });
 }
 

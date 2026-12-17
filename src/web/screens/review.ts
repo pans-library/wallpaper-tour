@@ -17,18 +17,21 @@ import { scaleOf } from '../../shared/tour/rules.ts';
 import { parseTime, spreadTimes } from '../../shared/tour/time.ts';
 import type { Frame, Tour } from '../../shared/tour/types.ts';
 import { api, type LibrarySource, type LoadedTour } from '../api.ts';
-import type { I18n, Screens } from '../app.ts';
+import type { I18n, ScreenContext, Screens } from '../app.ts';
 import { conflictBanner } from '../components/conflict.ts';
 import { tourProblem } from '../components/problem.ts';
 import { h } from '../dom.ts';
 import { paletteSlot } from '../editor/palette.ts';
 import { forgetEdits, keepEdits, readRecovery, startingPoint } from '../editor/recovery.ts';
 import { savesSettled, TourSession, type SaveStatus } from '../editor/session.ts';
+import { exportDialog } from '../review/export-dialog.ts';
 import { guidance, guidanceNotes } from '../review/notes.ts';
 import { DYNAMIC, readMode, STILLS, writeMode, type ReviewMode } from '../review/mode.ts';
 import { shortTime, spreadControl } from '../review/spread.ts';
 import { toHash } from '../routes.ts';
 import { loadDzi, Thumbnails } from '../thumbnails.ts';
+
+type Ctx = ScreenContext<{ screen: 'review' | 'export'; slug: string }>;
 
 /** What the review page exposes on `window.wallpaperTour`, for tests and the browser console. */
 export interface ReviewHandle {
@@ -71,7 +74,13 @@ interface Card {
   drawn: string;
 }
 
-export const review: Screens['review'] = async (ctx) => {
+export const review: Screens['review'] = (ctx) => reviewPage(ctx);
+
+/**
+ * The storyboard, and on the export route (screen 6) the export dialog over it. Closing the
+ * dialog goes back to the storyboard's own address.
+ */
+export async function reviewPage(ctx: Ctx): Promise<void> {
   const { root, i18n, signal, route } = ctx;
 
   // The editor sends its last changes as it closes; load the tour once they're in.
@@ -220,7 +229,19 @@ export const review: Screens['review'] = async (ctx) => {
     },
     { once: true },
   );
-};
+
+  if (route.screen === 'export') {
+    exportDialog({
+      i18n,
+      slug: route.slug,
+      session,
+      mode,
+      root: page,
+      signal,
+      onClose: () => ctx.go({ screen: 'review', slug: route.slug }, { replace: true }),
+    });
+  }
+}
 
 /** The cards, kept one per frame id so a name being typed survives a redraw. */
 function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, signal: AbortSignal) {
