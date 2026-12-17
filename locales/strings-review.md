@@ -183,21 +183,21 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.unreadable` | library | Reviewed | blackpan2 | #111 | 38cfb76 | cfef3de9 |
 | `library.usage` | library | Reviewed | blackpan2 | #111 | 38cfb76 | b67302f1 |
 | `library.usageTilesOnly` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 4ee82b96 |
-| `review.backToEditor` | review | Draft |  |  |  | 01e8fc46 |
-| `review.card.enlarged` | review | Draft |  |  |  | 155d6317 |
-| `review.card.nameLabel` | review | Draft |  |  |  | 159c14c1 |
-| `review.card.position` | review | Draft |  |  |  | 6e77b9a2 |
-| `review.card.reorder` | review | Draft |  |  |  | 097f4277 |
-| `review.card.reorderHint` | review | Draft |  |  |  | c754f5ef |
-| `review.card.scale` | review | Draft |  |  |  | facd3e9f |
-| `review.card.size` | review | Draft |  |  |  | 5a14fa55 |
-| `review.cards` | review | Draft |  |  |  | f7dfbeba |
-| `review.count` | review | Draft |  |  |  | 374f404d |
-| `review.credit` | review | Draft |  |  |  | 5fb789d9 |
-| `review.empty` | review | Draft |  |  |  | 79781dba |
-| `review.estimate.stills` | review | Draft |  |  |  | 244602f7 |
-| `review.export.stills` | review | Draft |  |  |  | 4c03e9a2 |
-| `review.title` | review | Draft |  |  |  | 27201a45 |
+| `review.backToEditor` | review | Awaiting merge | blackpan2 | #149 |  | 01e8fc46 |
+| `review.card.enlarged` | review | Awaiting merge | blackpan2 | #149 |  | 155d6317 |
+| `review.card.nameLabel` | review | Awaiting merge | blackpan2 | #149 |  | 159c14c1 |
+| `review.card.position` | review | Awaiting merge | blackpan2 | #149 |  | 6e77b9a2 |
+| `review.card.reorder` | review | Awaiting merge | blackpan2 | #149 |  | 097f4277 |
+| `review.card.reorderHint` | review | Awaiting merge | blackpan2 | #149 |  | c754f5ef |
+| `review.card.scale` | review | Awaiting merge | blackpan2 | #149 |  | facd3e9f |
+| `review.card.size` | review | Awaiting merge | blackpan2 | #149 |  | 5a14fa55 |
+| `review.cards` | review | Awaiting merge | blackpan2 | #149 |  | f7dfbeba |
+| `review.count` | review | Awaiting merge | blackpan2 | #149 |  | 374f404d |
+| `review.credit` | review | Awaiting merge | blackpan2 | #149 |  | 5fb789d9 |
+| `review.empty` | review | Awaiting merge | blackpan2 | #149 |  | 79781dba |
+| `review.estimate.stills` | review | Awaiting merge | blackpan2 | #149 |  | 244602f7 |
+| `review.export.stills` | review | Awaiting merge | blackpan2 | #149 |  | 4c03e9a2 |
+| `review.title` | review | Awaiting merge | blackpan2 | #149 |  | 27201a45 |
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
@@ -258,7 +258,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `tour.issue.primaryCount` | tour | Reviewed | blackpan2 | #87 | 208d529 | bf7b069a |
 | `tour.issue.sameHour` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 28c725ae |
 | `tour.issue.schema` | tour | Reviewed | blackpan2 | #87 | 208d529 | 59602284 |
-| `tour.loadFailed.body` | tour | Draft |  |  |  | f2a3abf2 |
-| `tour.loadFailed.title` | tour | Draft |  |  |  | 0267fc56 |
-| `tour.notFound.body` | tour | Draft |  |  |  | 4dbe8c61 |
-| `tour.notFound.title` | tour | Draft |  |  |  | 56aaf6ef |
+| `tour.loadFailed.body` | tour | Awaiting merge | blackpan2 | #149 |  | f2a3abf2 |
+| `tour.loadFailed.title` | tour | Awaiting merge | blackpan2 | #149 |  | 0267fc56 |
+| `tour.notFound.body` | tour | Awaiting merge | blackpan2 | #149 |  | 4dbe8c61 |
+| `tour.notFound.title` | tour | Awaiting merge | blackpan2 | #149 |  | 56aaf6ef |
