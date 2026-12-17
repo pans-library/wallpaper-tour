@@ -8,6 +8,7 @@ import {
 import {
   ALL_LABEL,
   changedKeys,
+  combineManifests,
   commentMarkdown,
   earlierVersions,
   COMMENT_MARKER,
@@ -430,5 +431,45 @@ describe('parseArgs', () => {
     ).toEqual({ base: 'HEAD^1', labels: ['ui', 'screenshots:all'], head: 'abc' });
     expect(() => parseArgs(['--base'])).toThrow(/Usage/);
     expect(() => parseArgs(['--nope', 'x'])).toThrow(/Unknown/);
+  });
+});
+
+describe('combineManifests', () => {
+  const at = (size: string, complete = true): Manifest => ({
+    complete,
+    shots: [
+      {
+        kind: 'screen',
+        title: 'Library',
+        size,
+        image: `library-${size}.png`,
+        test: { file: 'tests/e2e/library.spec.ts', line: 1, title: 'Library', tags: [] },
+      },
+    ],
+  });
+
+  it('joins every size’s screenshots', () => {
+    const all = combineManifests(
+      new Map([
+        ['1024x640', at('1024x640')],
+        ['1280x800', at('1280x800')],
+      ]),
+    );
+    expect(all.shots.map((s) => s.image)).toEqual(['library-1024x640.png', 'library-1280x800.png']);
+    expect(all.complete).toBe(true);
+  });
+
+  it('is incomplete when a size’s run failed', () => {
+    const all = combineManifests(
+      new Map([
+        ['1280x800', at('1280x800')],
+        ['1024x640', at('1024x640', false)],
+      ]),
+    );
+    expect(all.complete).toBe(false);
+  });
+
+  it('is incomplete when a size has no manifest at all', () => {
+    expect(combineManifests(new Map([['1280x800', at('1280x800')]])).complete).toBe(false);
   });
 });
