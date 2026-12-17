@@ -1337,3 +1337,59 @@ a.tour:hover {
 .export-dialog .error {
   margin: 0;
 }
+
+/* Present: the tour as a crossfading slideshow over the whole window. */
+.filmstrip-present {
+  height: 40px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.present {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: var(--bg-image);
+}
+.present:focus {
+  outline: none;
+}
+.present-frame {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity var(--fade) linear;
+}
+.present-frame.shown {
+  opacity: 1;
+}
+.present-bar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.present-caption {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.present-controls {
+  display: flex;
+  gap: var(--space-2);
+}
+.present-controls .button {
+  font-size: var(--text-sm);
+}

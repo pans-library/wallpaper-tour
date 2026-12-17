@@ -1,8 +1,8 @@
 /**
  * The filmstrip along the bottom: each frame as a thumbnail, in tour order, with its number and
  * palette colour. Click a thumbnail to select its frame and zoom to fit it; drag thumbnails, or
- * press Alt with an arrow key, to reorder. New frames appear at the end. "Review frames" sits
- * at the strip's end.
+ * press Alt with an arrow key, to reorder. New frames appear at the end. "Present" (a crossfade
+ * slideshow of the tour, see present.ts) and "Review frames" sit at the strip's end.
  *
  * Thumbnails are drawn from the tile cache (see thumbnails.ts), from the viewer's own tile
  * source.
@@ -15,6 +15,7 @@ import { toHash } from '../routes.ts';
 import { Thumbnails, type TileGrid } from '../thumbnails.ts';
 import type { FrameTool } from './frame-tool.ts';
 import { paletteSlot } from './palette.ts';
+import { present } from './present.ts';
 import type { TourSession } from './session.ts';
 import { fitFrame, type Viewer } from './viewer.ts';
 
@@ -41,6 +42,30 @@ export function filmstrip(
   tool: FrameTool,
   signal: AbortSignal,
 ): HTMLElement {
+  const presentButton = h.button(
+    {
+      class: 'button button-quiet filmstrip-present',
+      type: 'button',
+      title: i18n.t('editor.present.hint'),
+      on: {
+        click: () => {
+          const pictures = thumbnails ?? fromViewer(viewer, signal);
+          const { frames } = session.tour;
+          if (!pictures || frames.length === 0) return;
+          const at = frames.findIndex((f) => f.id === tool.selected);
+          present({
+            i18n,
+            tour: session.tour,
+            thumbnails: pictures,
+            root: strip.parentElement ?? document.body,
+            start: Math.max(0, at),
+            onClose: () => presentButton.focus(),
+          });
+        },
+      },
+    },
+    i18n.t('editor.present.button'),
+  );
   const list = h.ol({ class: 'filmstrip-frames', 'aria-label': i18n.t('editor.filmstrip.frames') });
   const empty = h.p({ class: 'filmstrip-empty' }, i18n.t('editor.filmstrip.empty'));
   const strip = h.section(
@@ -48,6 +73,7 @@ export function filmstrip(
     empty,
     list,
     h.span({ class: 'filmstrip-rule', 'aria-hidden': 'true' }),
+    presentButton,
     h.a(
       { class: 'button filmstrip-review', href: toHash({ screen: 'review', slug }) },
       i18n.t('editor.filmstrip.review'),
@@ -142,6 +168,7 @@ export function filmstrip(
   function render() {
     const { frames, output } = session.tour;
     empty.hidden = frames.length > 0;
+    presentButton.disabled = frames.length === 0;
     list.hidden = frames.length === 0;
     for (const id of thumbs.keys()) {
       if (!frames.some((f) => f.id === id)) thumbs.delete(id);
