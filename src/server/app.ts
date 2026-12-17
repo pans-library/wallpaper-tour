@@ -57,7 +57,7 @@ export function buildApp({
   app.get('/api/library', async () => ({ sources: await listSources(workspace) }));
 
   jobRoutes(app, runner, workspace);
-  tileRoutes(app, workspace);
+  tileRoutes(app, workspace, runner);
   tourRoutes(app, workspace);
 
   if (existsSync(webRoot)) {
