@@ -3,6 +3,7 @@ import { statfs } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
+import { exportRoutes, revealInFinder, type Reveal } from './exports-routes.ts';
 import { JobRunner, type JobRunnerOptions } from './job-runner.ts';
 import { jobRoutes } from './jobs-routes.ts';
 import { listSources } from './library.ts';
@@ -30,6 +31,8 @@ export interface AppOptions {
   logger?: boolean;
   /** Job runner settings; tests shorten the progress intervals. */
   jobs?: Omit<JobRunnerOptions, 'workspace'>;
+  /** Shows an export folder; Finder by default. Tests record the call instead. */
+  reveal?: Reveal;
 }
 
 export function buildApp({
@@ -37,6 +40,7 @@ export function buildApp({
   port = DEFAULT_PORT,
   dev = false,
   jobs,
+  reveal = revealInFinder,
   logger = process.env.NODE_ENV !== 'test',
 }: AppOptions) {
   // A local app has no clients to drain politely: closing it ends every connection, including
@@ -59,6 +63,7 @@ export function buildApp({
   jobRoutes(app, runner, workspace);
   tileRoutes(app, workspace, runner);
   tourRoutes(app, workspace);
+  exportRoutes(app, workspace, reveal);
 
   if (existsSync(webRoot)) {
     app.register(fastifyStatic, { root: webRoot });

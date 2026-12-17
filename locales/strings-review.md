@@ -132,6 +132,43 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
+| `export.dialog.busy` | export | Draft |  |  |  | 8d19ba08 |
+| `export.dialog.cancel` | export | Draft |  |  |  | 19766ed6 |
+| `export.dialog.cancelExport` | export | Draft |  |  |  | a3077040 |
+| `export.dialog.checkFailed` | export | Draft |  |  |  | f2a3abf2 |
+| `export.dialog.close` | export | Draft |  |  |  | 7d9eb7ac |
+| `export.dialog.done` | export | Draft |  |  |  | 11a6767d |
+| `export.dialog.eta` | export | Draft |  |  |  | fb8476b3 |
+| `export.dialog.etaUnknown` | export | Draft |  |  |  | d795ab3a |
+| `export.dialog.exported` | export | Draft |  |  |  | 0fe1a447 |
+| `export.dialog.exportedWhere` | export | Draft |  |  |  | f72f03f0 |
+| `export.dialog.exportedWhereNoSize` | export | Draft |  |  |  | 191e5efd |
+| `export.dialog.failed` | export | Draft |  |  |  | 337a1d5f |
+| `export.dialog.fingerprints` | export | Draft |  |  |  | 58ba2949 |
+| `export.dialog.fingerprintsHint` | export | Draft |  |  |  | 217b12d2 |
+| `export.dialog.fingerprintsNotSaved` | export | Draft |  |  |  | 16b87573 |
+| `export.dialog.format` | export | Draft |  |  |  | 49170618 |
+| `export.dialog.frame` | export | Draft |  |  |  | 01989923 |
+| `export.dialog.hashing` | export | Draft |  |  |  | 12e9aed3 |
+| `export.dialog.jobError.source-changed` | export | Draft |  |  |  | 9f50bf41 |
+| `export.dialog.jobError.source-hash-mismatch` | export | Draft |  |  |  | 12aa575e |
+| `export.dialog.jobError.source-missing` | export | Draft |  |  |  | 4c870efc |
+| `export.dialog.lost` | export | Draft |  |  |  | 23594e65 |
+| `export.dialog.noSpace` | export | Draft |  |  |  | d60cdb12 |
+| `export.dialog.png` | export | Draft |  |  |  | 2c3ad4dd |
+| `export.dialog.revealFailed` | export | Draft |  |  |  | b61a4a40 |
+| `export.dialog.revealUnsupported` | export | Draft |  |  |  | bd9f1304 |
+| `export.dialog.showFolder` | export | Draft |  |  |  | 10387299 |
+| `export.dialog.size` | export | Draft |  |  |  | d5f39d77 |
+| `export.dialog.sizeOfFree` | export | Draft |  |  |  | a82cf34a |
+| `export.dialog.sourceChanged` | export | Draft |  |  |  | 4b0d4806 |
+| `export.dialog.sourceMissing` | export | Draft |  |  |  | 8ffc1a60 |
+| `export.dialog.start` | export | Draft |  |  |  | b6e0dc76 |
+| `export.dialog.startFailed` | export | Draft |  |  |  | dc3315fb |
+| `export.dialog.summary` | export | Draft |  |  |  | a6223ff4 |
+| `export.dialog.tryAgain` | export | Draft |  |  |  | d8b8392e |
+| `export.dialog.unsaved` | export | Draft |  |  |  | dcc96264 |
+| `export.dialog.useFirstPrimary` | export | Draft |  |  |  | 705135d3 |
 | `library.action.clear` | library | Reviewed | blackpan2 | #126 | 1d0c21d | b40670ed |
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
@@ -191,7 +228,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.card.primaryLabel` | review | Reviewed | blackpan2 | #150 | ee24f43 | ffe1c54f |
 | `review.card.reorder` | review | Reviewed | blackpan2 | #149 | 16354b0 | 097f4277 |
 | `review.card.reorderHint` | review | Reviewed | blackpan2 | #149 | 16354b0 | c754f5ef |
-| `review.card.sameHour` | review | Awaiting merge | blackpan2 | #152 |  | d55f9032 |
+| `review.card.sameHour` | review | Reviewed | blackpan2 | #152 | 78e34b9 | d55f9032 |
 | `review.card.scale` | review | Reviewed | blackpan2 | #149 | 16354b0 | facd3e9f |
 | `review.card.size` | review | Reviewed | blackpan2 | #149 | 16354b0 | 5a14fa55 |
 | `review.card.time` | review | Reviewed | blackpan2 | #150 | ee24f43 | 33b93476 |
@@ -200,7 +237,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.cards` | review | Reviewed | blackpan2 | #149 | 16354b0 | f7dfbeba |
 | `review.count` | review | Reviewed | blackpan2 | #149 | 16354b0 | 374f404d |
 | `review.credit` | review | Reviewed | blackpan2 | #149 | 16354b0 | 5fb789d9 |
-| `review.dismiss` | review | Awaiting merge | blackpan2 | #152 |  | 48845bff |
+| `review.dismiss` | review | Reviewed | blackpan2 | #152 | 78e34b9 | 48845bff |
 | `review.empty` | review | Reviewed | blackpan2 | #149 | 16354b0 | 79781dba |
 | `review.estimate.dynamic` | review | Reviewed | blackpan2 | #150 | ee24f43 | dae016cc |
 | `review.estimate.stills` | review | Reviewed | blackpan2 | #149 | 16354b0 | 244602f7 |
@@ -210,7 +247,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.mode.label` | review | Reviewed | blackpan2 | #150 | ee24f43 | b2439bcb |
 | `review.mode.stills` | review | Reviewed | blackpan2 | #150 | ee24f43 | eb7585cf |
 | `review.needsMac` | review | Reviewed | blackpan2 | #150 | ee24f43 | 7fe3ff73 |
-| `review.notes` | review | Awaiting merge | blackpan2 | #152 |  | 1da53685 |
+| `review.notes` | review | Reviewed | blackpan2 | #152 | 78e34b9 | 1da53685 |
 | `review.spread.body` | review | Reviewed | blackpan2 | #150 | ee24f43 | de5a68a7 |
 | `review.spread.button` | review | Reviewed | blackpan2 | #150 | ee24f43 | 1e83df2a |
 | `review.spread.byHand` | review | Reviewed | blackpan2 | #150 | ee24f43 | a51de5ec |
@@ -225,8 +262,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
-| `shell.notBuilt.body` | shell | Reviewed | blackpan2 | #110 | 83af318 | d4f5e0f6 |
-| `shell.notBuilt.title` | shell | Reviewed | blackpan2 | #110 | 83af318 | 45ecacee |
 | `tileJob.aiLabel` | tileJob ⚑ | Reviewed | blackpan2 | #112 | b0a73b6 | b5dcc7c8 |
 | `tileJob.builtOn.libvips.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | aa5140c5 |
 | `tileJob.builtOn.libvips.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 06423e0a |
@@ -276,8 +311,8 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `tour.issue.aspect` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 13b15988 |
 | `tour.issue.duplicateId` | tour | Reviewed | blackpan2 | #87 | 208d529 | 92aec6ce |
 | `tour.issue.enlarged` | tour ⚑ | Reviewed | blackpan2 | #87 | 208d529 | 1064e6af |
-| `tour.issue.largeExport` | tour | Awaiting merge | blackpan2 | #152 |  | f2dd53d4 |
-| `tour.issue.largeOutput` | tour | Awaiting merge | blackpan2 | #152 |  | 09f4b447 |
+| `tour.issue.largeExport` | tour | Reviewed | blackpan2 | #152 | 78e34b9 | f2dd53d4 |
+| `tour.issue.largeOutput` | tour | Reviewed | blackpan2 | #152 | 78e34b9 | 09f4b447 |
 | `tour.issue.manyFrames` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 8f6067a4 |
 | `tour.issue.noFrames` | tour | Reviewed | blackpan2 | #105 | 7c72c10 | 9416617e |
 | `tour.issue.outsideSource` | tour | Reviewed | blackpan2 | #87 | 208d529 | cd4a558a |

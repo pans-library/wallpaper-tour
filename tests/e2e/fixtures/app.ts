@@ -51,6 +51,11 @@ export interface AppFixture {
   start(): Promise<void>;
   /** `stop` then `start`. */
   restart(): Promise<void>;
+  /**
+   * Export folders the app was asked to show. The test app records them rather than opening
+   * Finder on the machine running the tests.
+   */
+  revealed: string[];
   /** A tiled gradient source with a tour on it, ready for the editor; returns the tour's slug. */
   tourOn(folder: string, width: number, height: number, tour?: Partial<Tour>): Promise<string>;
 }
@@ -62,8 +67,15 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
     const dir = await mkdtemp(join(tmpdir(), 'wt-e2e-'));
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
+    const revealed: string[] = [];
     const build = (port: number) =>
-      buildApp({ workspace, port, logger: false, ...(jobs ? { jobs } : {}) });
+      buildApp({
+        workspace,
+        port,
+        logger: false,
+        reveal: async (folder) => void revealed.push(folder),
+        ...(jobs ? { jobs } : {}),
+      });
     // The first start picks the port; later starts keep it, since pages hold its origin.
     const first = await listenOnFreePort(HOST, build);
     const port = first.port;
@@ -82,6 +94,7 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
       await use({
         origin: `http://${HOST}:${port}`,
         workspace,
+        revealed,
         async addSource(folder, width, height) {
           const target = join(workspace.sources, folder);
           await mkdir(target, { recursive: true });
