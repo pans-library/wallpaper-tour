@@ -27,6 +27,9 @@ function sizeOf(viewport: { width: number; height: number } | null | undefined) 
 
 function enabled(): boolean {
   if (!process.env.SCREENS) return false;
+  // One browser's screenshots are enough for review; the others' would only double the table.
+  const { browserName, defaultBrowserType } = test.info().project.use;
+  if ((browserName ?? defaultBrowserType) !== 'chromium') return false;
   const size = sizeOf(test.info().project.use.viewport);
   return (SCREEN_SIZES as readonly string[]).includes(size);
 }
