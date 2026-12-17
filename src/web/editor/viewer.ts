@@ -46,5 +46,9 @@ export function createViewer(element: HTMLElement, minimap: HTMLElement, dzi: st
     // A click selects a frame rather than zooming; double-click still zooms in.
     gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     animationTime: 0.6,
+    // The editor's shortcuts own the keyboard. OpenSeadragon's would run as well when the image
+    // has focus: its F flips the image and R rotates it (frames are kept in plain source pixels,
+    // and F is Add frame), and its arrows pan while ours nudge the selected frame.
+    keyboardNavEnabled: false,
   });
 }

@@ -14,7 +14,7 @@ import { FramesLayer } from '../editor/frames-layer.ts';
 import { icon } from '../editor/icons.ts';
 import { TourSession } from '../editor/session.ts';
 import { titleIsland } from '../editor/title.ts';
-import { createViewer, type Viewer } from '../editor/viewer.ts';
+import { createViewer, OpenSeadragon, type Viewer } from '../editor/viewer.ts';
 import { toHash } from '../routes.ts';
 
 type Ctx = ScreenContext<{ screen: 'editor'; slug: string }>;
@@ -100,7 +100,7 @@ export const editor: Screens['editor'] = async (ctx) => {
   frameLabel(i18n, viewer, session, frames, layer, stage);
   editorRoot.append(filmstrip(i18n, route.slug, viewer, session, frames, signal));
   toolBar(i18n, tools, frames);
-  shortcuts(frames, signal);
+  shortcuts(frames, viewer, signal);
   window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session, frames } };
   // Unsaved changes go out when the user leaves the editor or the page.
   addEventListener('pagehide', () => void session.flush(), { signal });
@@ -162,10 +162,13 @@ function toolBar(i18n: I18n, bar: HTMLElement, frames: FrameTool) {
 }
 
 /**
- * V pan, F add frame, [ and ] previous and next frame, arrow keys nudge the selected frame by 1
- * source pixel (Shift for 10), Delete removes it, Esc stops a drag or deselects.
+ * V pan, F add frame, [ and ] previous and next frame, Delete removes the selected frame, Esc
+ * stops a drag or deselects. Arrow keys nudge the selected frame by 1 source pixel (Shift for
+ * 10) or, with nothing selected, pan the view by a tenth of the window (Shift for half). = and -
+ * zoom in and out, 0 shows the whole image. These are the editor's own keys: OpenSeadragon's
+ * are off (see createViewer).
  */
-function shortcuts(frames: FrameTool, signal: AbortSignal) {
+function shortcuts(frames: FrameTool, viewer: Viewer, signal: AbortSignal) {
   addEventListener(
     'keydown',
     (e) => {
@@ -177,9 +180,20 @@ function shortcuts(frames: FrameTool, signal: AbortSignal) {
       else if (key === ']') frames.step(1);
       else if (key in NUDGE) {
         const [dx, dy] = NUDGE[key]!;
-        const by = e.shiftKey ? 10 : 1;
-        frames.nudge(dx * by, dy * by);
-      } else if (key === 'delete' || key === 'backspace') frames.removeSelected();
+        if (frames.selected) {
+          const by = e.shiftKey ? 10 : 1;
+          frames.nudge(dx * by, dy * by);
+        } else {
+          const vp = viewer.viewport;
+          const { width, height } = vp.getBounds();
+          const step = e.shiftKey ? PAN_STEP_SHIFT : PAN_STEP;
+          vp.panBy(new OpenSeadragon.Point(dx * width * step, dy * height * step));
+          vp.applyConstraints();
+        }
+      } else if (key === '=' || key === '+') zoomBy(viewer, ZOOM_STEP);
+      else if (key === '-') zoomBy(viewer, 1 / ZOOM_STEP);
+      else if (key === '0') viewer.viewport.goHome();
+      else if (key === 'delete' || key === 'backspace') frames.removeSelected();
       else if (key === 'escape') {
         if (!frames.cancel()) frames.select(null);
       } else return;
@@ -187,6 +201,18 @@ function shortcuts(frames: FrameTool, signal: AbortSignal) {
     },
     { signal },
   );
+}
+
+/** How far an arrow key pans with nothing selected, as a share of the window. */
+const PAN_STEP = 0.1;
+const PAN_STEP_SHIFT = 0.5;
+/** How much = and - zoom per press. */
+const ZOOM_STEP = 1.5;
+
+/** Zooms about the centre of the view, within the viewer's limits. */
+function zoomBy(viewer: Viewer, factor: number) {
+  viewer.viewport.zoomBy(factor);
+  viewer.viewport.applyConstraints();
 }
 
 const NUDGE: Record<string, [number, number]> = {

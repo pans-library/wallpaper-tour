@@ -376,3 +376,71 @@ test(
     expect(box.width).toBeGreaterThan(0);
   },
 );
+
+test(
+  'the editor owns the keys: F and R never flip or rotate the image, arrows nudge a selected frame or pan, = - 0 zoom',
+  editor,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, {
+      frames: [{ id: 'f01', rect: { x: 800, y: 600, w: 1280, h: 720 } }],
+    });
+    const box = await open(page, slug, app.origin);
+    // Focus the image as a user would: a click on it, clear of the frame.
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.8);
+    await expect(
+      page.locator('.editor-stage > .openseadragon-container > .openseadragon-canvas'),
+    ).toBeFocused();
+    const view = () =>
+      page.evaluate(() => {
+        const vp = window.wallpaperTour!.editor!.viewer.viewport;
+        return { flipped: vp.getFlip(), rotation: vp.getRotation() };
+      });
+
+    await page.keyboard.press('f');
+    await page.keyboard.press('r');
+    await page.keyboard.press('Shift+R');
+    expect(await view()).toEqual({ flipped: false, rotation: 0 });
+    await expect(page.getByRole('button', { name: 'Add frame' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // A frame selected: the arrow nudges it, and the view stays where it was.
+    await page.keyboard.press('v');
+    await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
+    await settled(page);
+    const before = await centre(page);
+    // Held down, as a user holding the key would: OpenSeadragon pans for as long as it's down.
+    await page.keyboard.down('ArrowRight');
+    await expect.poll(async () => (await frames(page))[0]!.rect.x).toBe(801);
+    await page.waitForTimeout(300);
+    await page.keyboard.up('ArrowRight');
+    await settled(page);
+    expect(await centre(page)).toEqual(before);
+
+    // Nothing selected: the editor's own keys pan and zoom the view; the frame stays put.
+    await page.keyboard.press('Escape');
+    const zoom = () =>
+      page.evaluate(() => window.wallpaperTour!.editor!.viewer.viewport.getZoom(false));
+    const home = await zoom();
+    const target = () =>
+      page.evaluate(() => window.wallpaperTour!.editor!.viewer.viewport.getCenter(false).x);
+    const x0 = await target();
+    await page.keyboard.press('ArrowRight');
+    const step = (await target()) - x0;
+    expect(step).toBeGreaterThan(0);
+    await page.keyboard.press('Shift+ArrowLeft');
+    expect(x0 + step - (await target())).toBeGreaterThan(step * 2);
+
+    await page.keyboard.press('=');
+    expect(await zoom()).toBeGreaterThan(home);
+    const zoomedIn = await zoom();
+    await page.keyboard.press('-');
+    expect(await zoom()).toBeLessThan(zoomedIn);
+    await page.keyboard.press('=');
+    await page.keyboard.press('=');
+    await page.keyboard.press('0');
+    expect(await zoom()).toBeCloseTo(home, 6);
+    expect((await frames(page))[0]!.rect.x).toBe(801);
+  },
+);
