@@ -41,6 +41,9 @@ export default defineConfig({
         ...devices[engine === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'],
         viewport: { width: 1280, height: 800 },
       },
+      // Safari's preset draws at 2×, like a Retina Mac: as many device pixels as the largest
+      // windows above, so it gets their time too.
+      ...(engine === 'webkit' ? { timeout: 60_000 } : {}),
     })),
     // Tile caches in OpenSeadragon: once, at the mocks' laptop size (fewer tiles per screen
     // than a big window, so it stays quick on every PR).
