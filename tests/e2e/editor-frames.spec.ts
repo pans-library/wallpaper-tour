@@ -378,7 +378,7 @@ test(
 );
 
 test(
-  'with the image focused, F and R leave it unflipped and unrotated, and arrows nudge a selected frame without panning',
+  'the editor owns the keys: F and R never flip or rotate the image, arrows nudge a selected frame or pan, = - 0 zoom',
   editor,
   async ({ page, app }) => {
     const slug = await app.tourOn('frame_1', W, H, {
@@ -418,11 +418,29 @@ test(
     await settled(page);
     expect(await centre(page)).toEqual(before);
 
-    // Nothing selected: the arrows pan the view, as OpenSeadragon's keys do.
+    // Nothing selected: the editor's own keys pan and zoom the view; the frame stays put.
     await page.keyboard.press('Escape');
-    await page.keyboard.down('ArrowRight');
-    await expect.poll(async () => (await centre(page)).x).not.toBeCloseTo(before.x, 6);
-    await page.keyboard.up('ArrowRight');
+    const zoom = () =>
+      page.evaluate(() => window.wallpaperTour!.editor!.viewer.viewport.getZoom(false));
+    const home = await zoom();
+    const target = () =>
+      page.evaluate(() => window.wallpaperTour!.editor!.viewer.viewport.getCenter(false).x);
+    const x0 = await target();
+    await page.keyboard.press('ArrowRight');
+    const step = (await target()) - x0;
+    expect(step).toBeGreaterThan(0);
+    await page.keyboard.press('Shift+ArrowLeft');
+    expect(x0 + step - (await target())).toBeGreaterThan(step * 2);
+
+    await page.keyboard.press('=');
+    expect(await zoom()).toBeGreaterThan(home);
+    const zoomedIn = await zoom();
+    await page.keyboard.press('-');
+    expect(await zoom()).toBeLessThan(zoomedIn);
+    await page.keyboard.press('=');
+    await page.keyboard.press('=');
+    await page.keyboard.press('0');
+    expect(await zoom()).toBeCloseTo(home, 6);
     expect((await frames(page))[0]!.rect.x).toBe(801);
   },
 );
