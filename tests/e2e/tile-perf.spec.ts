@@ -4,10 +4,12 @@
  * runs each. It checks that today's settings need far fewer requests and load clearly faster,
  * and attaches the numbers (tile-perf.json) for comparing settings or machines.
  *
- * Slow (minutes on CI runners), so it isn't part of `npm run e2e`. It runs with
- * `npm run e2e:tile-perf`, and in CI only when the tile settings, the tile job, the lock file
- * (an OpenSeadragon or sharp update) or this test change, or when started by hand
- * (.github/workflows/tile-perf.yml). tile-render.spec.ts covers rendering on every PR.
+ * Slow (minutes on CI runners), so it isn't part of `npm run e2e`. Run `npm run e2e:tile-perf` on
+ * a laptop when changing tile settings or updating OpenSeadragon or sharp: CI draws in software,
+ * so only a laptop gives realistic load times and pan smoothness. CI runs it weekly, by hand, and
+ * on PRs that change the tile settings (manifest.ts) or the lock file, as a guard that the
+ * 512 px decision still holds (.github/workflows/tile-perf.yml). tile-render.spec.ts covers
+ * rendering on every PR.
  *
  * Why 512 px: see TILE_SETTINGS in src/shared/tiles/manifest.ts.
  */
