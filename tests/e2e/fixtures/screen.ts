@@ -7,10 +7,12 @@
  * and tests/e2e/screens-reporter.ts collects them for the gallery that CI uploads.
  */
 import { test, type Page } from '@playwright/test';
+import { SCREEN_SIZES } from '../../../scripts/screens.ts';
 import { SHOWN_STRINGS } from '../../../src/web/shown-strings.ts';
 
-/** Window sizes shown in a PR, widest first. */
-export const SCREEN_SIZES = ['1280x800', '1024x640'] as const;
+// The window sizes shown in a PR live with the script that builds the gallery, which needs
+// nothing but Node.
+export { SCREEN_SIZES };
 
 /**
  * Attachment names: `screen › <title>` and `flow › <title> › <step caption>`, and next to each

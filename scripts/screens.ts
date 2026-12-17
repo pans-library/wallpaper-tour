@@ -65,6 +65,31 @@ export interface Manifest {
   shots: Shot[];
 }
 
+/** Window sizes shown in a PR, widest first. Each has its own manifest. */
+export const SCREEN_SIZES = ['1280x800', '1024x640'] as const;
+
+/**
+ * The manifest for one window size. Sizes are kept apart because in CI each size runs in its
+ * own job: their files can be gathered into one folder without overwriting each other.
+ */
+export function manifestFile(size: string): string {
+  return `manifest-${size}.json`;
+}
+
+/**
+ * Every size's screenshots together. Complete only if every size's run came back complete: a
+ * size with no manifest means its run never finished, so its screenshots may be missing.
+ */
+export function combineManifests(bySize: Map<string, Manifest>): Manifest {
+  const parts = [...bySize.values()];
+  return {
+    complete: SCREEN_SIZES.every((size) => bySize.get(size)?.complete === true),
+    shots: parts
+      .flatMap((part) => part.shots)
+      .sort((a, b) => a.title.localeCompare(b.title) || a.size.localeCompare(b.size)),
+  };
+}
+
 /** Changed lines per file (new-side line numbers); `'all'` for a new or rewritten file. */
 export type Changes = Map<string, Set<number> | 'all'>;
 
@@ -547,12 +572,18 @@ export function parseArgs(argv: string[]) {
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const dir = 'screens';
-  const manifestPath = join(dir, 'manifest.json');
-  if (!existsSync(manifestPath)) {
-    console.error(`No ${manifestPath}: run the e2e tests with SCREENS=1 first (npm run screens).`);
+  const bySize = new Map<string, Manifest>();
+  for (const size of SCREEN_SIZES) {
+    const file = join(dir, manifestFile(size));
+    if (existsSync(file)) bySize.set(size, JSON.parse(readFileSync(file, 'utf8')) as Manifest);
+  }
+  if (bySize.size === 0) {
+    console.error(
+      `No manifests in ${dir}/: run the e2e tests with SCREENS=1 first (npm run screens).`,
+    );
     process.exit(1);
   }
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Manifest;
+  const manifest = combineManifests(bySize);
   const since = git(['merge-base', options.base, 'HEAD']).trim();
   const changes = parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', since]));
   let strings: StringChanges | undefined;

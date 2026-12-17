@@ -1,8 +1,8 @@
 /**
  * Collects the screenshots that tests take with `screen()` and `screenFlow()`
  * (tests/e2e/fixtures/screen.ts) into `screens/`: one PNG per still and size, an animated WebP
- * per flow and size with its steps as PNGs, and `manifest.json`, which `scripts/screens.ts` turns
- * into the gallery and the PR comment.
+ * per flow and size with its steps as PNGs, and a `manifest-<size>.json` per window size, which
+ * `scripts/screens.ts` turns into the gallery and the PR comment.
  *
  * Playwright loads it only when `SCREENS=1` (playwright.config.ts).
  */
@@ -24,7 +24,7 @@ import {
   SEPARATOR,
   STRINGS_PREFIX,
 } from './fixtures/screen.ts';
-import { slugify, type Manifest, type Shot } from '../../scripts/screens.ts';
+import { manifestFile, slugify, type Manifest, type Shot } from '../../scripts/screens.ts';
 
 export const SCREENS_DIR = 'screens';
 /** How long each step of a flow stays on screen. */
@@ -46,10 +46,18 @@ export default class ScreensReporter implements Reporter {
   /** Start lines of every test, per file, so a changed line can be traced to its test. */
   private testLines = new Map<string, number[]>();
   private captured = new Map<string, Captured>();
+  /** The screenshot sizes this run covers: each gets a manifest, even if it took none. */
+  private sizes = new Set<string>();
 
   onBegin(config: FullConfig, suite: Suite) {
     // The repository root: playwright.config.ts sits there.
     this.rootDir = config.configFile ? dirname(config.configFile) : process.cwd();
+    for (const project of suite.suites.map((s) => s.project())) {
+      const { viewport, browserName, defaultBrowserType } = project?.use ?? {};
+      const size = viewport ? `${viewport.width}x${viewport.height}` : '';
+      const chromium = (browserName ?? defaultBrowserType) === 'chromium';
+      if (chromium && (SCREEN_SIZES as readonly string[]).includes(size)) this.sizes.add(size);
+    }
     for (const test of suite.allTests()) {
       const file = this.file(test);
       const lines = this.testLines.get(file) ?? [];
@@ -153,8 +161,14 @@ export default class ScreensReporter implements Reporter {
       }
     }
     shots.sort((a, b) => a.title.localeCompare(b.title) || a.size.localeCompare(b.size));
-    const manifest: Manifest = { complete: result.status === 'passed', shots };
-    writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    // One manifest per size, so CI jobs that each run one size can share a folder.
+    for (const size of this.sizes) {
+      const manifest: Manifest = {
+        complete: result.status === 'passed',
+        shots: shots.filter((shot) => shot.size === size),
+      };
+      writeFileSync(join(out, manifestFile(size)), `${JSON.stringify(manifest, null, 2)}\n`);
+    }
     if (shots.length > 0) {
       console.log(`${shots.length} screenshots in ${relative(process.cwd(), out) || '.'}/`);
     }
