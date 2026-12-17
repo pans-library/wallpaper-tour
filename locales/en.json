@@ -224,6 +224,17 @@
       "zoomToFit": "Zoom to fit",
       "rename": "Rename",
       "remove": "Delete frame"
+    },
+    "present": {
+      "button": "Present",
+      "hint": "Play the tour as a slideshow, each frame fading into the next as in a dynamic wallpaper",
+      "label": "{name}, presented",
+      "caption": "Frame {number} of {count} · {time}",
+      "previous": "← Previous",
+      "next": "Next →",
+      "pause": "Pause",
+      "play": "Play",
+      "close": "Close"
     }
   },
   "review": {
