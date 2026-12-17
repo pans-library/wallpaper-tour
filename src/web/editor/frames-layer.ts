@@ -9,6 +9,9 @@ import { OpenSeadragon, type Viewer } from './viewer.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 
+/** Corner handles on the selected frame, in screen pixels. */
+const HANDLE_SIZE = 9;
+
 /** How many colours the frame palette has (`--frame-1`…`--frame-8` in tokens.css). */
 export const PALETTE_SIZE = 8;
 
@@ -23,6 +26,8 @@ export interface LayerState {
   hovered: string | null;
   /** The frame being drawn, not yet in the tour. */
   draft: Rect | null;
+  /** A frame being moved or resized, shown where it would go; the tour changes on release. */
+  preview: { id: string; rect: Rect } | null;
 }
 
 type Toolkit = Pick<Viewer, 'viewport'>;
@@ -31,7 +36,13 @@ export class FramesLayer {
   readonly #viewer: Viewer;
   readonly #main: SVGSVGElement;
   readonly #mini: SVGSVGElement;
-  #state: LayerState = { frames: [], selected: null, hovered: null, draft: null };
+  #state: LayerState = {
+    frames: [],
+    selected: null,
+    hovered: null,
+    draft: null,
+    preview: null,
+  };
 
   constructor(viewer: Viewer, stage: HTMLElement, minimap: HTMLElement) {
     this.#viewer = viewer;
@@ -57,16 +68,23 @@ export class FramesLayer {
   #drawMain() {
     const { frames, selected, hovered, draft } = this.#state;
     const nodes: SVGElement[] = frames.map((frame, i) =>
-      outline(this.#viewer, frame.rect, paletteSlot(i), {
+      outline(this.#viewer, this.#rectOf(frame), paletteSlot(i), {
         id: frame.id,
         number: i + 1,
         selected: frame.id === selected,
         hovered: frame.id === hovered,
+        // The selected frame's corners can be dragged to resize it.
+        handles: frame.id === selected && !draft,
       }),
     );
     if (draft)
       nodes.push(outline(this.#viewer, draft, paletteSlot(frames.length), { draft: true }));
     this.#main.replaceChildren(...nodes);
+  }
+
+  #rectOf(frame: Frame): Rect {
+    const { preview } = this.#state;
+    return preview?.id === frame.id ? preview.rect : frame.rect;
   }
 
   #drawMini() {
@@ -75,7 +93,7 @@ export class FramesLayer {
     const { frames, selected } = this.#state;
     this.#mini.replaceChildren(
       ...frames.map((frame, i) =>
-        outline(navigator, frame.rect, paletteSlot(i), {
+        outline(navigator, this.#rectOf(frame), paletteSlot(i), {
           id: frame.id,
           selected: frame.id === selected,
         }),
@@ -98,6 +116,7 @@ interface OutlineOptions {
   selected?: boolean;
   hovered?: boolean;
   draft?: boolean;
+  handles?: boolean;
 }
 
 /** One frame's outline, placed in `on`'s element coordinates, with its number at top left. */
@@ -135,6 +154,22 @@ function outline(on: Toolkit, rect: Rect, slot: number, options: OutlineOptions)
     label.setAttribute('y', String(a.y + 14));
     label.textContent = String(options.number);
     g.append(badge, label);
+  }
+  if (options.handles) {
+    for (const [x, y] of [
+      [a.x, a.y],
+      [b.x, a.y],
+      [b.x, b.y],
+      [a.x, b.y],
+    ] as const) {
+      const handle = document.createElementNS(NS, 'rect');
+      handle.setAttribute('class', 'frame-handle');
+      handle.setAttribute('x', String(x - HANDLE_SIZE / 2));
+      handle.setAttribute('y', String(y - HANDLE_SIZE / 2));
+      handle.setAttribute('width', String(HANDLE_SIZE));
+      handle.setAttribute('height', String(HANDLE_SIZE));
+      g.append(handle);
+    }
   }
   return g;
 }

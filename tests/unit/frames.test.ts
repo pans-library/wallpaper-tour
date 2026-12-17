@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   centreOf,
+  corners,
   frameAt,
   maxWidth,
+  moveRect,
   nextFrameId,
   rectAround,
   rectFromDrag,
@@ -118,5 +120,30 @@ describe('frameAt', () => {
   it('finds nothing outside every frame', () => {
     expect(frameAt(frames, { x: 150, y: 10 })).toBeUndefined();
     expect(frameAt([], { x: 0, y: 0 })).toBeUndefined();
+  });
+});
+
+describe('moveRect', () => {
+  const rect = { x: 100, y: 100, w: 1920, h: 1080 };
+
+  it('moves by whole source pixels and keeps the size', () => {
+    expect(moveRect(rect, 10.4, -20.6, SOURCE)).toEqual({ x: 110, y: 79, w: 1920, h: 1080 });
+  });
+
+  it('stops at the edges rather than shrinking', () => {
+    expect(moveRect(rect, -500, -500, SOURCE)).toEqual({ x: 0, y: 0, w: 1920, h: 1080 });
+    const far = moveRect(rect, 1e6, 1e6, SOURCE);
+    expect(far).toEqual({ x: SOURCE.width - 1920, y: SOURCE.height - 1080, w: 1920, h: 1080 });
+  });
+});
+
+describe('corners', () => {
+  it('lists the corners clockwise from top left', () => {
+    expect(corners({ x: 1, y: 2, w: 10, h: 5 })).toEqual([
+      { x: 1, y: 2 },
+      { x: 11, y: 2 },
+      { x: 11, y: 7 },
+      { x: 1, y: 7 },
+    ]);
   });
 });

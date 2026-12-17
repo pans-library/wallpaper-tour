@@ -452,6 +452,20 @@ a.tour:hover {
   stroke-width: 3;
   filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
 }
+.frame-handle {
+  fill: var(--bg);
+  stroke: var(--frame);
+  stroke-width: 2;
+}
+.editor-stage.over-selected .openseadragon-canvas {
+  cursor: move;
+}
+.editor-stage.over-corner-nwse .openseadragon-canvas {
+  cursor: nwse-resize;
+}
+.editor-stage.over-corner-nesw .openseadragon-canvas {
+  cursor: nesw-resize;
+}
 .frame.draft .frame-box {
   stroke-dasharray: 6 4;
 }
