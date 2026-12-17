@@ -74,13 +74,20 @@ test(
 
     // Hide the islands, so only the image is in the screenshot.
     await page.addStyleTag({ content: '.island { visibility: hidden !important; }' });
+    // WebKit can report every tile loaded a frame before it paints them; wait two frames.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
     const shot = await page.screenshot();
     const { data, info } = await sharp(shot)
       .removeAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
+    // Screenshots are in device pixels: twice the page's on a Retina-like screen (WebKit's).
+    const dpr = info.width / page.viewportSize()!.width;
     for (const [i, point] of points.entries()) {
-      const { x, y } = onScreen[i]!;
+      const x = Math.round(onScreen[i]!.x * dpr);
+      const y = Math.round(onScreen[i]!.y * dpr);
       expect(x >= 0 && y >= 0 && x < info.width && y < info.height, 'point on screen').toBe(true);
       const at = (y * info.width + x) * 3;
       const actual = [data[at]!, data[at + 1]!, data[at + 2]!];

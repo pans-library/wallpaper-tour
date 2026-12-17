@@ -305,9 +305,10 @@ test(
     [moved] = all;
     expect(moved!.rect.x).toBeLessThan(800 + 60 / scale - NEAR / scale);
 
-    // Dragged far past the image, it stops at the edge.
+    // Dragged far past the image, it stops at the edge. The drag ends in the window's corner,
+    // past the image's top left: browsers don't all report a test's moves outside the page.
     const last = await onScreen(page, moved!.rect);
-    await drag(page, { x: last.x + 20, y: last.y + 20 }, { x: last.x - 900, y: last.y - 900 });
+    await drag(page, { x: last.x + 20, y: last.y + 20 }, { x: 1, y: 1 });
     [moved] = await frames(page);
     expect([moved!.rect.x, moved!.rect.y]).toEqual([0, 0]);
 
