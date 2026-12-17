@@ -424,6 +424,52 @@ a.tour:hover {
   position: absolute;
   inset: 0;
 }
+.editor-stage.tool-add .openseadragon-canvas {
+  cursor: crosshair;
+}
+/* Hovering a frame means "click to select", whatever the tool. */
+.editor-stage.over-frame .openseadragon-canvas {
+  cursor: pointer;
+}
+.frames-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.frame-box {
+  fill: none;
+  stroke: var(--frame);
+  stroke-width: 2;
+}
+.frame.hovered .frame-box {
+  stroke-width: 3;
+}
+.frame.selected .frame-box {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
+}
+.frame.draft .frame-box {
+  stroke-dasharray: 6 4;
+}
+.frame-badge {
+  fill: var(--frame);
+}
+.frame-number {
+  fill: var(--bg);
+  font: 600 12px var(--font);
+  text-anchor: middle;
+}
+.frames-layer-mini .frame-box {
+  stroke-width: 1;
+}
+.frames-layer-mini .frame.selected .frame-box {
+  stroke-width: 2;
+  filter: none;
+}
 .island {
   position: absolute;
   z-index: 2;
@@ -632,6 +678,11 @@ a.tour:hover {
 .tool[aria-pressed='true'] {
   background: var(--panel-hover);
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tools-rule {
+  height: 1px;
+  margin: var(--space-1) 6px;
+  background: var(--line);
 }
 .filmstrip {
   left: 50%;

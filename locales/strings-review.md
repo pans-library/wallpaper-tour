@@ -74,10 +74,10 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
-| `editor.conflict.body` | editor | Awaiting merge | blackpan2 | #114 |  | 131dbbbe |
-| `editor.conflict.keepMine` | editor | Awaiting merge | blackpan2 | #114 |  | 5f3f9390 |
-| `editor.conflict.loadSaved` | editor | Awaiting merge | blackpan2 | #114 |  | 9ac4fb4a |
-| `editor.conflict.title` | editor | Awaiting merge | blackpan2 | #114 |  | 95873741 |
+| `editor.conflict.body` | editor | Reviewed | blackpan2 | #114 | 105548d | 131dbbbe |
+| `editor.conflict.keepMine` | editor | Reviewed | blackpan2 | #114 | 105548d | 5f3f9390 |
+| `editor.conflict.loadSaved` | editor | Reviewed | blackpan2 | #114 | 105548d | 9ac4fb4a |
+| `editor.conflict.title` | editor | Reviewed | blackpan2 | #114 | 105548d | 95873741 |
 | `editor.filmstrip.empty` | editor | Reviewed | blackpan2 | #113 | 858faf9 | bc193450 |
 | `editor.filmstrip.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | d9b59126 |
 | `editor.filmstrip.review` | editor | Reviewed | blackpan2 | #113 | 858faf9 | af788df6 |
@@ -91,27 +91,31 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.noTiles.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 1d82c243 |
 | `editor.noTiles.build` | editor | Reviewed | blackpan2 | #113 | 858faf9 | e3991b65 |
 | `editor.noTiles.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | b6995b7d |
-| `editor.save.conflict` | editor | Awaiting merge | blackpan2 | #114 |  | c54add95 |
-| `editor.save.failed` | editor | Awaiting merge | blackpan2 | #114 |  | 030bef1c |
-| `editor.save.pending` | editor | Awaiting merge | blackpan2 | #114 |  | a710c2b9 |
-| `editor.save.saved` | editor | Awaiting merge | blackpan2 | #114 |  | b5c120b3 |
-| `editor.save.saving` | editor | Awaiting merge | blackpan2 | #114 |  | 23e39291 |
-| `editor.size.apply` | editor | Awaiting merge | blackpan2 | #114 |  | 850521fc |
-| `editor.size.button` | editor | Awaiting merge | blackpan2 | #114 |  | d1a48a1c |
-| `editor.size.custom` | editor | Awaiting merge | blackpan2 | #114 |  | 494ca78f |
-| `editor.size.height` | editor | Awaiting merge | blackpan2 | #114 |  | fb343686 |
-| `editor.size.hint` | editor | Awaiting merge | blackpan2 | #114 |  | 217de7dc |
-| `editor.size.invalid` | editor | Awaiting merge | blackpan2 | #114 |  | afb10908 |
-| `editor.size.preset.4k` | editor | Awaiting merge | blackpan2 | #114 |  | 285df1de |
-| `editor.size.preset.5k` | editor | Awaiting merge | blackpan2 | #114 |  | 01513c56 |
-| `editor.size.preset.fhd` | editor | Awaiting merge | blackpan2 | #114 |  | c23b053b |
-| `editor.size.preset.mbp14` | editor | Awaiting merge | blackpan2 | #114 |  | c3fa1a38 |
-| `editor.size.preset.mbp16` | editor | Awaiting merge | blackpan2 | #114 |  | e5d8daab |
-| `editor.size.preset.qhd` | editor | Awaiting merge | blackpan2 | #114 |  | 98eb058b |
-| `editor.size.title` | editor | Awaiting merge | blackpan2 | #114 |  | 9a297409 |
-| `editor.size.width` | editor | Awaiting merge | blackpan2 | #114 |  | b3f8f713 |
-| `editor.title.nameLabel` | editor | Awaiting merge | blackpan2 | #114 |  | e076c9a3 |
-| `editor.title.rename` | editor | Awaiting merge | blackpan2 | #114 |  | 31c8d0c9 |
+| `editor.save.conflict` | editor | Reviewed | blackpan2 | #114 | 105548d | c54add95 |
+| `editor.save.failed` | editor | Reviewed | blackpan2 | #114 | 105548d | 030bef1c |
+| `editor.save.pending` | editor | Reviewed | blackpan2 | #114 | 105548d | a710c2b9 |
+| `editor.save.saved` | editor | Reviewed | blackpan2 | #114 | 105548d | b5c120b3 |
+| `editor.save.saving` | editor | Reviewed | blackpan2 | #114 | 105548d | 23e39291 |
+| `editor.size.apply` | editor | Reviewed | blackpan2 | #114 | 105548d | 850521fc |
+| `editor.size.button` | editor | Reviewed | blackpan2 | #114 | 105548d | d1a48a1c |
+| `editor.size.custom` | editor | Reviewed | blackpan2 | #114 | 105548d | 494ca78f |
+| `editor.size.height` | editor | Reviewed | blackpan2 | #114 | 105548d | fb343686 |
+| `editor.size.hint` | editor | Reviewed | blackpan2 | #114 | 105548d | 217de7dc |
+| `editor.size.invalid` | editor | Reviewed | blackpan2 | #114 | 105548d | afb10908 |
+| `editor.size.preset.4k` | editor | Reviewed | blackpan2 | #114 | 105548d | 285df1de |
+| `editor.size.preset.5k` | editor | Reviewed | blackpan2 | #114 | 105548d | 01513c56 |
+| `editor.size.preset.fhd` | editor | Reviewed | blackpan2 | #114 | 105548d | c23b053b |
+| `editor.size.preset.mbp14` | editor | Reviewed | blackpan2 | #114 | 105548d | c3fa1a38 |
+| `editor.size.preset.mbp16` | editor | Reviewed | blackpan2 | #114 | 105548d | e5d8daab |
+| `editor.size.preset.qhd` | editor | Reviewed | blackpan2 | #114 | 105548d | 98eb058b |
+| `editor.size.title` | editor | Reviewed | blackpan2 | #114 | 105548d | 9a297409 |
+| `editor.size.width` | editor | Reviewed | blackpan2 | #114 | 105548d | b3f8f713 |
+| `editor.title.nameLabel` | editor | Reviewed | blackpan2 | #114 | 105548d | e076c9a3 |
+| `editor.title.rename` | editor | Reviewed | blackpan2 | #114 | 105548d | 31c8d0c9 |
+| `editor.tools.addFrame` | editor | Draft |  |  |  | f4cd4651 |
+| `editor.tools.addFrameHint` | editor | Draft |  |  |  | b9184a12 |
+| `editor.tools.edgePan` | editor | Draft |  |  |  | 88c72499 |
+| `editor.tools.edgePanHint` | editor | Draft |  |  |  | 2a5a7ac2 |
 | `editor.tools.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ea93d6a2 |
 | `editor.tools.pan` | editor | Reviewed | blackpan2 | #113 | 858faf9 | fd92d952 |
 | `editor.tools.panHint` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f43aa166 |

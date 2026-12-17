@@ -151,7 +151,11 @@
     "tools": {
       "label": "Tools",
       "pan": "Pan",
-      "panHint": "Pan (V): drag to move around the image, scroll to zoom"
+      "panHint": "Pan (V): drag to move around the image, scroll to zoom",
+      "addFrame": "Add frame",
+      "addFrameHint": "Add frame (F): drag a box on the image. Hold Shift to draw from the centre",
+      "edgePan": "Edge panning",
+      "edgePanHint": "Edge panning: while you draw a frame, hold the pointer near an edge to scroll that way"
     },
     "filmstrip": {
       "label": "Filmstrip",

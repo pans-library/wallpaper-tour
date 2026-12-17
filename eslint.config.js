@@ -27,6 +27,8 @@ export default tseslint.config(
               'require',
               'addEventListener',
               'removeEventListener',
+              // OpenSeadragon's events, by name.
+              '(add|remove)Handler',
               'postMessage',
               'getElementById',
               'dispatch',

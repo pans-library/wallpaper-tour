@@ -28,6 +28,9 @@ export default defineConfig({
       // a new spec that merely starts with "tile-" (like the tile job screen's) still runs here.
       testIgnore: /tile-(render|rebuild|perf)\.spec|request-guard\.spec/,
       use: { ...devices['Desktop Chrome'], viewport: { width, height } },
+      // CI draws in software, so a window past 1440 × 900 has far more pixels and tiles to draw
+      // per step while other tests run. Long editor tests there can pass 30 s with nothing wrong.
+      ...(width * height > 1440 * 900 ? { timeout: 60_000 } : {}),
     })),
     // Tile caches in OpenSeadragon: once, at the mocks' laptop size (fewer tiles per screen
     // than a big window, so it stays quick on every PR).
