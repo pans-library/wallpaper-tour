@@ -3,14 +3,18 @@
  * coordinates, scale and estimated file size, in tour order. Cards are renamed in place and
  * reordered by dragging, or with Alt and an arrow key.
  *
+ * "Stills only" is the default view. "Dynamic wallpaper" adds each frame's time, the primary
+ * frame (the still macOS shows before the schedule takes over) and "Spread times evenly".
+ *
  * It works from thumbnails alone and never loads OpenSeadragon, so leaving the editor for this
  * page frees the viewer's memory. Changes save the same way as in the editor, and unsaved ones
  * survive a refresh the same way.
  */
-import { estimateExport } from '../../shared/estimates.ts';
+import { estimateExport, estimateHeic } from '../../shared/estimates.ts';
 import { formatBytes } from '../../shared/format.ts';
 import { moveFrame } from '../../shared/tour/frames.ts';
 import { scaleOf } from '../../shared/tour/rules.ts';
+import { parseTime, spreadTimes } from '../../shared/tour/time.ts';
 import type { Frame, Tour } from '../../shared/tour/types.ts';
 import { api, type LibrarySource, type LoadedTour } from '../api.ts';
 import type { I18n, Screens } from '../app.ts';
@@ -20,6 +24,8 @@ import { h } from '../dom.ts';
 import { paletteSlot } from '../editor/palette.ts';
 import { forgetEdits, keepEdits, readRecovery, startingPoint } from '../editor/recovery.ts';
 import { savesSettled, TourSession, type SaveStatus } from '../editor/session.ts';
+import { DYNAMIC, readMode, STILLS, writeMode, type ReviewMode } from '../review/mode.ts';
+import { shortTime, spreadControl } from '../review/spread.ts';
 import { toHash } from '../routes.ts';
 import { loadDzi, Thumbnails } from '../thumbnails.ts';
 
@@ -34,6 +40,9 @@ declare global {
   }
 }
 
+/** Thumbnails in the Spread dialog, in CSS pixels. */
+const ROW_THUMB_WIDTH = 64;
+
 /**
  * Thumbnails are drawn this wide, in CSS pixels, and scaled to the card. Cards are 260 px and
  * up; at 2560 px wide they stay under about 420 px.
@@ -41,6 +50,9 @@ declare global {
 export const CARD_THUMB_WIDTH = 420;
 
 const MIME = 'text/plain';
+/** Radio groups: one primary frame per tour, one view at a time. */
+const PRIMARY_GROUP = 'primary';
+const MODE_GROUP = 'review-mode';
 const MOVE: DataTransfer['effectAllowed'] = 'move';
 
 interface Card {
@@ -49,6 +61,8 @@ interface Card {
   canvas: HTMLCanvasElement;
   number: HTMLSpanElement;
   name: HTMLInputElement;
+  time: HTMLInputElement;
+  primary: HTMLInputElement;
   position: HTMLSpanElement;
   scale: HTMLSpanElement;
   size: HTMLSpanElement;
@@ -89,6 +103,16 @@ export const review: Screens['review'] = async (ctx) => {
   const credit = h.span({ class: 'review-credit' });
   const status = h.span({ class: 'save-status', role: 'status' });
   const estimate = h.span({ class: 'review-estimate' });
+  let mode: ReviewMode = readMode(route.slug);
+  const exportLink = h.a({
+    class: 'button review-export',
+    href: toHash({ screen: 'export', slug: route.slug }),
+  });
+  const modes = modeSwitch(i18n, mode, (next) => {
+    mode = next;
+    writeMode(route.slug, mode);
+    showMode();
+  });
   const count = h.p({ class: 'review-count' });
   const list = h.ol({ class: 'cards', 'aria-label': i18n.t('review.cards') });
   const empty = h.div(
@@ -99,37 +123,44 @@ export const review: Screens['review'] = async (ctx) => {
       i18n.t('review.backToEditor'),
     ),
   );
-  root.append(
-    h.div(
-      { class: 'review' },
-      h.header(
-        { class: 'review-bar' },
-        h.div(
-          { class: 'review-heading' },
-          h.a(
-            { class: 'back-link', href: toHash({ screen: 'editor', slug: route.slug }) },
-            i18n.t('review.backToEditor'),
-          ),
-          title,
-          credit,
-          status,
-        ),
+  const page = h.div({ class: 'review' });
+  const cards = storyboard(i18n, session, list, signal);
+  const spread = spreadControl(i18n, session, page, cards.drawSmall, signal);
+  root.append(page);
+  page.append(
+    h.header(
+      { class: 'review-bar' },
+      h.div(
+        { class: 'review-heading' },
         h.a(
-          { class: 'button review-export', href: toHash({ screen: 'export', slug: route.slug }) },
-          i18n.t('review.export.stills'),
+          { class: 'back-link', href: toHash({ screen: 'editor', slug: route.slug }) },
+          i18n.t('review.backToEditor'),
         ),
+        title,
+        credit,
+        status,
       ),
-      h.div({ class: 'review-tools' }, estimate),
-      h.main({ class: 'review-main' }, count, empty, list),
-      // Loading the saved file means opening the page again without this tab's stored edits.
-      conflictBanner(i18n, session, () => {
-        forgetEdits(route.slug);
-        ctx.go(route, { replace: true });
-      }),
+      h.div(
+        { class: 'review-bar-end' },
+        h.span({ class: 'review-needs dynamic-only' }, i18n.t('review.needsMac')),
+        exportLink,
+      ),
     ),
+    h.div(
+      { class: 'review-tools' },
+      modes,
+      h.span({ class: 'dynamic-only' }, spread.button),
+      spread.notice,
+      estimate,
+    ),
+    h.main({ class: 'review-main' }, count, empty, list),
+    // Loading the saved file means opening the page again without this tab's stored edits.
+    conflictBanner(i18n, session, () => {
+      forgetEdits(route.slug);
+      ctx.go(route, { replace: true });
+    }),
   );
 
-  const cards = storyboard(i18n, session, list, signal);
   // Thumbnails need the tile cache; without one the cards still work, just without pictures.
   if (source?.cache?.dzi && source.cache.status !== 'source-changed') {
     void loadDzi(source.cache.dzi, signal)
@@ -144,9 +175,14 @@ export const review: Screens['review'] = async (ctx) => {
       : '';
     credit.hidden = !tour.source.credit;
     const n = tour.frames.length;
-    estimate.textContent = i18n.t('review.estimate.stills', {
-      size: formatBytes(estimateExport(tour.output, n), i18n.language),
-    });
+    const frames = formatBytes(estimateExport(tour.output, n), i18n.language);
+    estimate.textContent =
+      mode === DYNAMIC
+        ? i18n.t('review.estimate.dynamic', {
+            frames,
+            heic: formatBytes(estimateHeic(n), i18n.language),
+          })
+        : i18n.t('review.estimate.stills', { size: frames });
     count.textContent = i18n.t('review.count', { count: n });
     count.hidden = n === 0;
     empty.hidden = n > 0;
@@ -155,9 +191,16 @@ export const review: Screens['review'] = async (ctx) => {
     status.dataset.status = s;
     status.textContent = i18n.t(`editor.save.${s}`);
   };
+  function showMode() {
+    page.dataset.mode = mode;
+    exportLink.textContent = i18n.t(
+      mode === DYNAMIC ? 'review.export.dynamic' : 'review.export.stills',
+    );
+    render(session.tour);
+  }
   session.on('change', render);
   session.on('status', renderStatus);
-  render(session.tour);
+  showMode();
   renderStatus(session.status);
 
   window.wallpaperTour = { ...window.wallpaperTour, review: { session } };
@@ -239,13 +282,56 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
         name.blur();
       }
     });
+    const time = h.input({ class: 'card-time', type: 'text', inputmode: 'numeric', maxlength: 8 });
+    time.addEventListener('change', () => {
+      const text = time.value.trim();
+      const parsed = text ? parseTime(text) : null;
+      if (text && !parsed) {
+        time.setAttribute('aria-invalid', 'true');
+        time.title = i18n.t('review.card.timeInvalid');
+        return;
+      }
+      time.removeAttribute('aria-invalid');
+      time.title = '';
+      session.change((tour) => ({
+        ...tour,
+        frames: tour.frames.map((f) => (f.id === id ? timed(f, parsed) : f)),
+      }));
+    });
+    time.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') time.blur();
+      else if (e.key === 'Escape') {
+        const t = session.tour.frames.find((f) => f.id === id)?.time;
+        time.value = t ? shortTime(t) : '';
+        time.removeAttribute('aria-invalid');
+        time.title = '';
+        time.blur();
+      }
+    });
+    const primary = h.input({ type: 'radio', name: PRIMARY_GROUP, value: id });
+    primary.addEventListener('change', () => {
+      if (!primary.checked) return;
+      session.change((tour) => ({
+        ...tour,
+        frames: tour.frames.map((f) => withPrimary(f, f.id === id)),
+      }));
+    });
     const position = h.span({ class: 'card-position' });
     const scale = h.span({ class: 'card-scale' });
     const size = h.span({ class: 'card-size' });
     const item = h.li(
       { class: 'card', 'data-id': id },
       handle,
-      h.div({ class: 'card-body' }, name, h.p({ class: 'card-meta' }, position, scale, size)),
+      h.div(
+        { class: 'card-body' },
+        name,
+        h.div(
+          { class: 'card-timing dynamic-only' },
+          h.label({ class: 'card-time-label' }, h.span({}, i18n.t('review.card.time')), time),
+          h.label({ class: 'card-primary' }, primary, i18n.t('review.card.primary')),
+        ),
+        h.p({ class: 'card-meta' }, position, scale, size),
+      ),
     );
     item.addEventListener('dragover', (e) => {
       if (!dragged || dragged === id) return;
@@ -261,7 +347,19 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
       const rest = session.tour.frames.filter((f) => f.id !== moving);
       move(moving, rest.findIndex((f) => f.id === id) + (after(item, e) ? 1 : 0));
     });
-    const card: Card = { item, handle, canvas, number, name, position, scale, size, drawn: '' };
+    const card: Card = {
+      item,
+      handle,
+      canvas,
+      number,
+      name,
+      time,
+      primary,
+      position,
+      scale,
+      size,
+      drawn: '',
+    };
     cards.set(id, card);
     return card;
   }
@@ -271,6 +369,7 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
     for (const id of cards.keys()) if (!frames.some((f) => f.id === id)) cards.delete(id);
     const frameSize = formatBytes(estimateExport(output, 1), i18n.language);
     const thumbHeight = Math.round((CARD_THUMB_WIDTH * output.height) / output.width);
+    const spread = spreadTimes(frames.length);
     list.replaceChildren(
       ...frames.map((frame, i) => {
         const card = cardFor(frame.id);
@@ -285,6 +384,13 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
         card.name.setAttribute('aria-label', i18n.t('review.card.nameLabel', { number: n }));
         card.name.placeholder = i18n.t('editor.frame.number', { number: n });
         if (document.activeElement !== card.name) card.name.value = frame.label ?? '';
+        card.time.setAttribute('aria-label', i18n.t('review.card.timeLabel', { number: n }));
+        card.time.placeholder = shortTime(spread[i]!);
+        if (document.activeElement !== card.time && !card.time.hasAttribute('aria-invalid')) {
+          card.time.value = frame.time ? shortTime(frame.time) : '';
+        }
+        card.primary.checked = frame.isPrimary === true;
+        card.primary.setAttribute('aria-label', i18n.t('review.card.primaryLabel', { number: n }));
         card.position.textContent = i18n.t('review.card.position', {
           x: numbers.format(frame.rect.x),
           y: numbers.format(frame.rect.y),
@@ -315,6 +421,14 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
       thumbnails = t;
       render();
     },
+    /** A small thumbnail of `frame`, for a list row. */
+    drawSmall(frame: Frame, canvas: HTMLCanvasElement) {
+      const { output } = session.tour;
+      const height = Math.round((ROW_THUMB_WIDTH * output.height) / output.width);
+      canvas.style.width = `${ROW_THUMB_WIDTH}px`;
+      canvas.style.height = `${height}px`;
+      void thumbnails?.draw(canvas, frame.rect, ROW_THUMB_WIDTH, height);
+    },
   };
 }
 
@@ -323,6 +437,39 @@ function named(frame: Frame, label: string): Frame {
   const copy: Frame = { ...frame, label };
   if (!label) delete copy.label;
   return copy;
+}
+
+/** The frame with its time set, or cleared (back to its spread time) when `time` is null. */
+function timed(frame: Frame, time: string | null): Frame {
+  const copy: Frame = { ...frame };
+  if (time) copy.time = time;
+  else delete copy.time;
+  return copy;
+}
+
+/** The frame marked as the primary one, or not; `isPrimary` is left out rather than false. */
+function withPrimary(frame: Frame, primary: boolean): Frame {
+  if (primary) return { ...frame, isPrimary: true };
+  if (frame.isPrimary === undefined) return frame;
+  const copy: Frame = { ...frame };
+  delete copy.isPrimary;
+  return copy;
+}
+
+/** "Stills only" or "Dynamic wallpaper", as a pair of radios styled as one switch. */
+function modeSwitch(i18n: I18n, mode: ReviewMode, pick: (mode: ReviewMode) => void) {
+  const option = (value: ReviewMode, label: string) => {
+    const input = h.input({ type: 'radio', name: MODE_GROUP, value });
+    input.checked = value === mode;
+    input.addEventListener('change', () => input.checked && pick(value));
+    return h.label({ class: 'segment' }, input, h.span({}, label));
+  };
+  return h.fieldset(
+    { class: 'segmented' },
+    h.legend({ class: 'visually-hidden' }, i18n.t('review.mode.label')),
+    option(STILLS, i18n.t('review.mode.stills')),
+    option(DYNAMIC, i18n.t('review.mode.dynamic')),
+  );
 }
 
 /** Whether a drop at the pointer goes after `item` rather than before it. */
