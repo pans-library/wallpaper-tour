@@ -3,10 +3,10 @@
  * is a small solid island: the title top centre, the minimap top right, the tool bar on the
  * left, the filmstrip at the bottom. Panels are fixed and always shown.
  */
-import { api, ApiError, type LibrarySource, type LoadedTour } from '../api.ts';
-import type { I18n, ScreenContext, Screens } from '../app.ts';
+import { api, type LibrarySource, type LoadedTour } from '../api.ts';
+import type { I18n, Screens } from '../app.ts';
 import { conflictBanner } from '../components/conflict.ts';
-import { topbar } from '../components/topbar.ts';
+import { problemPage, tourProblem } from '../components/problem.ts';
 import { h } from '../dom.ts';
 import { ADD_FRAME, FrameTool, PAN, type Tool } from '../editor/frame-tool.ts';
 import { filmstrip } from '../editor/filmstrip.ts';
@@ -19,8 +19,6 @@ import { TourSession } from '../editor/session.ts';
 import { titleIsland } from '../editor/title.ts';
 import { createViewer, OpenSeadragon, type Viewer } from '../editor/viewer.ts';
 import { toHash } from '../routes.ts';
-
-type Ctx = ScreenContext<{ screen: 'editor'; slug: string }>;
 
 /** What the editor exposes on `window.wallpaperTour`, for tests and the browser console. */
 export interface EditorHandle {
@@ -49,21 +47,14 @@ export const editor: Screens['editor'] = async (ctx) => {
     source = library.sources.find((s) => s.path === tour.tour.source.path);
   } catch (err) {
     if (signal.aborted) return;
-    const notFound = err instanceof ApiError && err.status === 404;
-    return problem(
-      ctx,
-      i18n.t(notFound ? 'editor.notFound.title' : 'editor.loadFailed.title'),
-      notFound
-        ? i18n.t('editor.notFound.body', { slug: route.slug })
-        : i18n.t('editor.loadFailed.body', { message: (err as Error).message }),
-    );
+    return tourProblem(ctx, route.slug, err);
   }
   if (signal.aborted) return;
 
   const tour = loaded.tour;
   const cache = source?.cache;
   if (!source || !cache?.dzi || cache.status === 'source-changed') {
-    return problem(
+    return problemPage(
       ctx,
       i18n.t('editor.noTiles.title'),
       i18n.t(source ? 'editor.noTiles.body' : 'editor.noSource.body', { path: tour.source.path }),
@@ -247,22 +238,5 @@ function typing(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable || target.matches('input, textarea, select'))
-  );
-}
-
-/** A page in place of the editor, when it can't open. */
-function problem({ root, i18n }: Ctx, title: string, body: string, action?: Node | null) {
-  root.append(
-    topbar(i18n, { back: true }),
-    h.main(
-      { class: 'page' },
-      h.h1({}, title),
-      h.p({ class: 'lead' }, body),
-      h.div(
-        { class: 'actions' },
-        action ?? null,
-        h.a({ class: 'button button-quiet', href: '#/' }, i18n.t('shell.back')),
-      ),
-    ),
   );
 }

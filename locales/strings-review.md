@@ -94,12 +94,8 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.frame.size` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 643f9bb6 |
 | `editor.frame.zoomToFit` | editor | Reviewed | blackpan2 | #129 | 566e7f5 | 543f1a82 |
 | `editor.image` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ba0b6b59 |
-| `editor.loadFailed.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f2a3abf2 |
-| `editor.loadFailed.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 0267fc56 |
 | `editor.minimap` | editor | Reviewed | blackpan2 | #113 | 858faf9 | c7626da9 |
 | `editor.noSource.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | be1ab40c |
-| `editor.notFound.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 4dbe8c61 |
-| `editor.notFound.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 56aaf6ef |
 | `editor.noTiles.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 1d82c243 |
 | `editor.noTiles.build` | editor | Reviewed | blackpan2 | #113 | 858faf9 | e3991b65 |
 | `editor.noTiles.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | b6995b7d |
@@ -262,3 +258,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `tour.issue.primaryCount` | tour | Reviewed | blackpan2 | #87 | 208d529 | bf7b069a |
 | `tour.issue.sameHour` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 28c725ae |
 | `tour.issue.schema` | tour | Reviewed | blackpan2 | #87 | 208d529 | 59602284 |
+| `tour.loadFailed.body` | tour | Draft |  |  |  | f2a3abf2 |
+| `tour.loadFailed.title` | tour | Draft |  |  |  | 0267fc56 |
+| `tour.notFound.body` | tour | Draft |  |  |  | 4dbe8c61 |
+| `tour.notFound.title` | tour | Draft |  |  |  | 56aaf6ef |

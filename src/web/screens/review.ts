@@ -12,18 +12,16 @@ import { formatBytes } from '../../shared/format.ts';
 import { moveFrame } from '../../shared/tour/frames.ts';
 import { scaleOf } from '../../shared/tour/rules.ts';
 import type { Frame, Tour } from '../../shared/tour/types.ts';
-import { api, ApiError, type LibrarySource, type LoadedTour } from '../api.ts';
-import type { I18n, ScreenContext, Screens } from '../app.ts';
+import { api, type LibrarySource, type LoadedTour } from '../api.ts';
+import type { I18n, Screens } from '../app.ts';
 import { conflictBanner } from '../components/conflict.ts';
-import { topbar } from '../components/topbar.ts';
+import { tourProblem } from '../components/problem.ts';
 import { h } from '../dom.ts';
 import { paletteSlot } from '../editor/palette.ts';
 import { forgetEdits, keepEdits, readRecovery, startingPoint } from '../editor/recovery.ts';
 import { savesSettled, TourSession, type SaveStatus } from '../editor/session.ts';
 import { toHash } from '../routes.ts';
 import { loadDzi, Thumbnails } from '../thumbnails.ts';
-
-type Ctx = ScreenContext<{ screen: 'review'; slug: string }>;
 
 /** What the review page exposes on `window.wallpaperTour`, for tests and the browser console. */
 export interface ReviewHandle {
@@ -75,14 +73,7 @@ export const review: Screens['review'] = async (ctx) => {
     source = library.sources.find((s) => s.path === tour.tour.source.path);
   } catch (err) {
     if (signal.aborted) return;
-    const notFound = err instanceof ApiError && err.status === 404;
-    return problem(
-      ctx,
-      i18n.t(notFound ? 'editor.notFound.title' : 'editor.loadFailed.title'),
-      notFound
-        ? i18n.t('editor.notFound.body', { slug: route.slug })
-        : i18n.t('editor.loadFailed.body', { message: (err as Error).message }),
-    );
+    return tourProblem(ctx, route.slug, err);
   }
   if (signal.aborted) return;
 
@@ -338,20 +329,4 @@ function named(frame: Frame, label: string): Frame {
 function after(item: HTMLElement, e: DragEvent): boolean {
   const box = item.getBoundingClientRect();
   return e.clientX > box.left + box.width / 2;
-}
-
-/** A page in place of the storyboard, when it can't open. */
-function problem({ root, i18n }: Ctx, title: string, body: string) {
-  root.append(
-    topbar(i18n, { back: true }),
-    h.main(
-      { class: 'page' },
-      h.h1({}, title),
-      h.p({ class: 'lead' }, body),
-      h.div(
-        { class: 'actions' },
-        h.a({ class: 'button button-quiet', href: '#/' }, i18n.t('shell.back')),
-      ),
-    ),
-  );
 }

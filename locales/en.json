@@ -175,14 +175,6 @@
       "namedFrame": "Frame {number}: {name}",
       "hint": "Click to zoom to this frame. Drag, or press Alt with an arrow key, to reorder"
     },
-    "notFound": {
-      "title": "Tour not found",
-      "body": "There's no tour called {slug} in the workspace."
-    },
-    "loadFailed": {
-      "title": "The tour didn't open",
-      "body": "The server didn't answer as expected ({message})."
-    },
     "noTiles": {
       "title": "This image needs tiles first",
       "body": "{path} has no usable tile cache, so the editor can't show it yet.",
@@ -265,6 +257,14 @@
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
   },
   "tour": {
+    "notFound": {
+      "title": "Tour not found",
+      "body": "There's no tour called {slug} in the workspace."
+    },
+    "loadFailed": {
+      "title": "The tour didn't open",
+      "body": "The server didn't answer as expected ({message})."
+    },
     "issue": {
       "schema": "The tour file isn't valid at {path}: {detail}",
       "noFrames": "This tour has no frames yet. Add at least one to export it.",
