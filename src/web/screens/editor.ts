@@ -8,6 +8,7 @@ import type { I18n, ScreenContext, Screens } from '../app.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
 import { ADD_FRAME, FrameTool, PAN, type Tool } from '../editor/frame-tool.ts';
+import { frameLabel } from '../editor/frame-label.ts';
 import { FramesLayer } from '../editor/frames-layer.ts';
 import { icon } from '../editor/icons.ts';
 import { TourSession } from '../editor/session.ts';
@@ -95,7 +96,9 @@ export const editor: Screens['editor'] = async (ctx) => {
   );
 
   const viewer = createViewer(stage, minimap, cache.dzi);
-  const frames = new FrameTool(viewer, session, new FramesLayer(viewer, stage, minimap), stage);
+  const layer = new FramesLayer(viewer, stage, minimap);
+  const frames = new FrameTool(viewer, session, layer, stage);
+  frameLabel(i18n, viewer, session, frames, layer, stage);
   toolBar(i18n, tools, frames);
   shortcuts(frames, signal);
   window.wallpaperTour = { ...window.wallpaperTour, editor: { viewer, session, frames } };
@@ -158,7 +161,10 @@ function toolBar(i18n: I18n, bar: HTMLElement, frames: FrameTool) {
   sync();
 }
 
-/** V pan, F add frame, [ and ] previous and next frame, Esc stops drawing or deselects. */
+/**
+ * V pan, F add frame, [ and ] previous and next frame, arrow keys nudge the selected frame by 1
+ * source pixel (Shift for 10), Delete removes it, Esc stops a drag or deselects.
+ */
 function shortcuts(frames: FrameTool, signal: AbortSignal) {
   addEventListener(
     'keydown',
@@ -169,6 +175,11 @@ function shortcuts(frames: FrameTool, signal: AbortSignal) {
       else if (key === 'f') frames.setTool(ADD_FRAME);
       else if (key === '[') frames.step(-1);
       else if (key === ']') frames.step(1);
+      else if (key in NUDGE) {
+        const [dx, dy] = NUDGE[key]!;
+        const by = e.shiftKey ? 10 : 1;
+        frames.nudge(dx * by, dy * by);
+      } else if (key === 'delete' || key === 'backspace') frames.removeSelected();
       else if (key === 'escape') {
         if (!frames.cancel()) frames.select(null);
       } else return;
@@ -177,6 +188,13 @@ function shortcuts(frames: FrameTool, signal: AbortSignal) {
     { signal },
   );
 }
+
+const NUDGE: Record<string, [number, number]> = {
+  arrowleft: [-1, 0],
+  arrowright: [1, 0],
+  arrowup: [0, -1],
+  arrowdown: [0, 1],
+};
 
 /** Shortcuts never fire while typing in a field. */
 function typing(target: EventTarget | null): boolean {

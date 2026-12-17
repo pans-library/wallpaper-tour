@@ -195,6 +195,32 @@ export class FrameTool {
     this.select(frames[(next + frames.length) % frames.length]!.id);
   }
 
+  /** Moves the selected frame by whole source pixels, stopping at the image's edges. */
+  nudge(dx: number, dy: number): void {
+    const frame = this.#selectedFrame();
+    if (!frame || this.#drag) return;
+    const rect = moveRect(frame.rect, dx, dy, this.#session.tour.source);
+    if (sameRect(rect, frame.rect)) return;
+    this.#edit(frame.id, (f) => ({ ...f, rect }));
+  }
+
+  /** Names a frame; an empty name goes back to its number. */
+  rename(id: string, name: string): void {
+    const label = name.trim();
+    this.#edit(id, (f) => {
+      const named: Frame = { ...f, label };
+      if (!label) delete named.label;
+      return named;
+    });
+  }
+
+  /** Removes the selected frame; the selection clears. */
+  removeSelected(): void {
+    const id = this.#selected;
+    if (!id || this.#drag) return;
+    this.#session.change((tour) => ({ ...tour, frames: tour.frames.filter((f) => f.id !== id) }));
+  }
+
   /** Drops a drag in progress, leaving the frames as they were. */
   cancel(): boolean {
     if (!this.#drag) return false;
@@ -268,12 +294,14 @@ export class FrameTool {
       return;
     }
     this.#layer.set({ preview: null });
-    if (rect && !sameRect(rect, g.from)) {
-      this.#session.change((tour) => ({
-        ...tour,
-        frames: tour.frames.map((f) => (f.id === g.id ? { ...f, rect } : f)),
-      }));
-    }
+    if (rect && !sameRect(rect, g.from)) this.#edit(g.id, (f) => ({ ...f, rect }));
+  }
+
+  #edit(id: string, change: (frame: Frame) => Frame) {
+    this.#session.change((tour) => ({
+      ...tour,
+      frames: tour.frames.map((f) => (f.id === id ? change(f) : f)),
+    }));
   }
 
   #add(rect: Rect) {

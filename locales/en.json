@@ -222,6 +222,17 @@
       "body": "Another tab or app saved it after this one opened it. Keep this version, or load the saved one and lose the changes made here since.",
       "keepMine": "Keep this version",
       "loadSaved": "Load the saved one"
+    },
+    "frame": {
+      "number": "Frame {number}",
+      "nameLabel": "Frame name",
+      "position": "x {x}, y {y}",
+      "size": "{w} × {h} px",
+      "scale": "Scale {scale}",
+      "actions": "{name} actions",
+      "zoomToFit": "Zoom to fit",
+      "rename": "Rename",
+      "remove": "Delete frame"
     }
   },
   "credits": {

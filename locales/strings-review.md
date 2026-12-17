@@ -81,6 +81,15 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.filmstrip.empty` | editor | Reviewed | blackpan2 | #113 | 858faf9 | bc193450 |
 | `editor.filmstrip.label` | editor | Reviewed | blackpan2 | #113 | 858faf9 | d9b59126 |
 | `editor.filmstrip.review` | editor | Reviewed | blackpan2 | #113 | 858faf9 | af788df6 |
+| `editor.frame.actions` | editor | Awaiting merge | blackpan2 | #129 |  | 97711388 |
+| `editor.frame.nameLabel` | editor | Awaiting merge | blackpan2 | #129 |  | 2d86985e |
+| `editor.frame.number` | editor | Awaiting merge | blackpan2 | #129 |  | faa4f896 |
+| `editor.frame.position` | editor | Awaiting merge | blackpan2 | #129 |  | e7dbc7f6 |
+| `editor.frame.remove` | editor | Awaiting merge | blackpan2 | #129 |  | b82cd84f |
+| `editor.frame.rename` | editor | Awaiting merge | blackpan2 | #129 |  | 3064d79a |
+| `editor.frame.scale` | editor | Awaiting merge | blackpan2 | #129 |  | 1337ede7 |
+| `editor.frame.size` | editor | Awaiting merge | blackpan2 | #129 |  | 643f9bb6 |
+| `editor.frame.zoomToFit` | editor | Awaiting merge | blackpan2 | #129 |  | 543f1a82 |
 | `editor.image` | editor | Reviewed | blackpan2 | #113 | 858faf9 | ba0b6b59 |
 | `editor.loadFailed.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | f2a3abf2 |
 | `editor.loadFailed.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 0267fc56 |
@@ -124,7 +133,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
-| `library.action.clear` | library | Draft |  |  |  | b40670ed |
+| `library.action.clear` | library | Reviewed | blackpan2 | #126 | 1d0c21d | b40670ed |
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
 | `library.action.open` | library | Reviewed | blackpan2 | #111 | 38cfb76 | ed077f3d |
@@ -140,13 +149,13 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.cache.staleHint` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 0d7a9df8 |
 | `library.cache.tiling` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 1fc97c4c |
 | `library.checkAgain` | library | Reviewed | blackpan2 | #111 | 38cfb76 | fb7099ad |
-| `library.clear.body` | library | Draft |  |  |  | c956be93 |
-| `library.clear.bodyNoSize` | library | Draft |  |  |  | 1b83c8c0 |
-| `library.clear.busy` | library | Draft |  |  |  | 48fce01b |
-| `library.clear.cancel` | library | Draft |  |  |  | 19766ed6 |
-| `library.clear.confirm` | library | Draft |  |  |  | b40670ed |
-| `library.clear.failed` | library | Draft |  |  |  | 6de187c9 |
-| `library.clear.title` | library | Draft |  |  |  | 31817605 |
+| `library.clear.body` | library | Reviewed | blackpan2 | #126 | 1d0c21d | c956be93 |
+| `library.clear.bodyNoSize` | library | Reviewed | blackpan2 | #126 | 1d0c21d | 1b83c8c0 |
+| `library.clear.busy` | library | Reviewed | blackpan2 | #126 | 1d0c21d | 48fce01b |
+| `library.clear.cancel` | library | Reviewed | blackpan2 | #126 | 1d0c21d | 19766ed6 |
+| `library.clear.confirm` | library | Reviewed | blackpan2 | #126 | 1d0c21d | b40670ed |
+| `library.clear.failed` | library | Reviewed | blackpan2 | #126 | 1d0c21d | 6de187c9 |
+| `library.clear.title` | library | Reviewed | blackpan2 | #126 | 1d0c21d | 31817605 |
 | `library.column.action` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 64cff131 |
 | `library.column.cache` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 09cb0a99 |
 | `library.column.file` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 50009ce1 |
