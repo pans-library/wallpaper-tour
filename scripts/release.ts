@@ -5,6 +5,7 @@
  *
  * Checks, all before anything is written:
  * - the version is vX.Y.Z and isn't tagged yet;
+ * - the summary doesn't repeat the version or the milestone, which the tag message adds;
  * - the milestone whose title ends in "(vX.Y.Z)" is closed with no open issues;
  * - both CI workflows (ci, e2e) passed on the commit (default: origin/main);
  * - no string marked ⚑ in locales/strings-review.md is unreviewed (docs/design.md, "A release
@@ -34,6 +35,25 @@ export const VERSION = /^v\d+\.\d+\.\d+$/;
 /** "M1 Server (v0.0.3)" → "M1 Server". */
 export function milestoneName(title: string): string {
   return title.replace(/\s*\(v\d+\.\d+\.\d+\)\s*$/, '').trim();
+}
+
+/**
+ * Why `summary` would read wrong in the tag message, or null. The message already says
+ * "vX.Y.Z: <milestone> milestone (…)", so the summary is only what goes in the brackets:
+ * pasting the whole line from a dry run would repeat the version or the milestone.
+ */
+export function summaryProblem(summary: string, milestoneTitle: string | null): string | null {
+  const text = summary.trim();
+  const repeats = 'The summary is only what the milestone delivered: the tag message adds';
+  if (/^v\d+\.\d+\.\d+/i.test(text)) return `${repeats} the version.`;
+  const name = milestoneTitle ? milestoneName(milestoneTitle) : '';
+  if (
+    /\bmilestone\s*\(/i.test(text) ||
+    (name && text.toLowerCase().startsWith(name.toLowerCase()))
+  ) {
+    return `${repeats} "${name || '<milestone>'} milestone (…)".`;
+  }
+  return null;
 }
 
 /** The tag message, in the format every release so far has used. */
@@ -119,6 +139,10 @@ export async function main(argv: string[], log = console.log): Promise<number> {
     `repos/${REPO}/milestones?state=all&per_page=100`,
   );
   const milestone = milestones.find((m) => m.title.endsWith(`(${version})`));
+  const summaryIssue = values.summary?.trim()
+    ? summaryProblem(values.summary, milestone?.title ?? null)
+    : null;
+  if (summaryIssue) problems.push(summaryIssue);
   if (!milestone) problems.push(`No milestone titled "… (${version})".`);
   else if (milestone.state !== 'closed' || milestone.open_issues > 0) {
     problems.push(
