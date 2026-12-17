@@ -923,6 +923,10 @@ a.tour:hover {
   flex: none;
   white-space: nowrap;
 }
+.review-spread {
+  /* The same size as the Stills / Dynamic switch beside it. */
+  font-size: var(--text-sm);
+}
 .review-estimate {
   margin-left: auto;
   color: var(--text-faint);
@@ -1197,9 +1201,5 @@ a.tour:hover {
 }
 .spread-by-hand {
   color: var(--warn);
-  font-size: var(--text-xs);
-}
-.spread-auto {
-  color: var(--text-faint);
   font-size: var(--text-xs);
 }

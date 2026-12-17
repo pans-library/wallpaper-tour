@@ -216,7 +216,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.spread.confirm` | review | Draft |  |  |  | fc2ed135 |
 | `review.spread.done` | review | Draft |  |  |  | 57da20eb |
 | `review.spread.kept` | review | Draft |  |  |  | 992e4791 |
-| `review.spread.notByHand` | review | Draft |  |  |  | 909802b2 |
 | `review.spread.title` | review | Draft |  |  |  | baaedc53 |
 | `review.spread.undo` | review | Draft |  |  |  | a8283ade |
 | `review.title` | review | Reviewed | blackpan2 | #149 | 16354b0 | 27201a45 |

@@ -78,7 +78,7 @@ export function spreadControl(
 
   const button = h.button(
     {
-      class: 'button button-quiet',
+      class: 'button button-quiet review-spread',
       type: 'button',
       on: {
         click: () => {
@@ -122,10 +122,9 @@ function confirmSpread(
         { class: 'spread-times' },
         i18n.t('review.spread.change', { from: shortTime(c.from), to: shortTime(c.to) }),
       ),
-      h.span(
-        { class: c.wasSet ? 'spread-by-hand' : 'spread-auto' },
-        i18n.t(c.wasSet ? 'review.spread.byHand' : 'review.spread.notByHand'),
-      ),
+      // A frame without a time already sits at its spread time, so every row that changes is
+      // one set by hand.
+      h.span({ class: 'spread-by-hand' }, i18n.t('review.spread.byHand')),
     );
   });
   const cancel = h.button(

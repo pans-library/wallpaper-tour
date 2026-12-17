@@ -4,7 +4,7 @@
  * loads OpenSeadragon. Thumbnail pixels are compared with the gradient's expected colours with
  * a tolerance, never exactly.
  */
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { closeTo, expectedColour } from '../helpers/source-image.ts';
 import type { Frame, Tour } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
@@ -253,7 +253,13 @@ test.describe('stills or dynamic wallpaper', () => {
 
       await dynamic(page).check();
       await expect(time(page, 1)).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Spread times evenly' })).toBeVisible();
+      const spread = page.getByRole('button', { name: 'Spread times evenly' });
+      await expect(spread).toBeVisible();
+      // Spread sits beside the switch and keeps the bar's height: neither is taller.
+      const height = async (l: Locator) => (await l.boundingBox())!.height;
+      expect(
+        Math.abs((await height(spread)) - (await height(page.locator('.segmented')))),
+      ).toBeLessThanOrEqual(1);
       await expect(page.getByText('Needs macOS and wallpapper to build the HEIC')).toBeVisible();
       await expect(page.getByRole('link', { name: 'Export for wallpaper' })).toBeVisible();
       // 3 frames × 12.9 MB, the measured HEIC figure per 5K frame.
@@ -307,7 +313,9 @@ test.describe('stills or dynamic wallpaper', () => {
       await time(page, 3).fill('25:00');
       await time(page, 3).press('Tab');
       await expect(time(page, 3)).toHaveAttribute('aria-invalid', 'true');
+      await expect(time(page, 3)).toHaveAttribute('title', /Enter a time of day as HH:MM/);
       await expect(page.getByRole('status').first()).toHaveText('Saved');
+      await screen(page, "Review, a time it can't read");
       expect((await saved(page, app.origin, slug))[2]?.time).toBeUndefined();
       // Escape puts the saved value back.
       await time(page, 3).focus();
