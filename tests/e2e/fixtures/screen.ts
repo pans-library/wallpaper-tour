@@ -7,13 +7,18 @@
  * and tests/e2e/screens-reporter.ts collects them for the gallery that CI uploads.
  */
 import { test, type Page } from '@playwright/test';
+import { SHOWN_STRINGS } from '../../../src/web/shown-strings.ts';
 
 /** Window sizes shown in a PR, widest first. */
 export const SCREEN_SIZES = ['1280x800', '1024x640'] as const;
 
-/** Attachment names: `screen › <title>` and `flow › <title> › <step caption>`. */
+/**
+ * Attachment names: `screen › <title>` and `flow › <title> › <step caption>`, and next to each
+ * image `strings › <title>`, the message keys the page had drawn (JSON).
+ */
 export const SCREEN_PREFIX = 'screen › ';
 export const FLOW_PREFIX = 'flow › ';
+export const STRINGS_PREFIX = 'strings › ';
 export const SEPARATOR = ' › ';
 
 function sizeOf(viewport: { width: number; height: number } | null | undefined) {
@@ -32,15 +37,24 @@ function checkTitle(text: string) {
   }
 }
 
-async function capture(page: Page, name: string) {
+async function capture(page: Page, name: string, title: string) {
   const body = await page.screenshot({ animations: 'disabled', caret: 'hide' });
   await test.info().attach(name, { body, contentType: 'image/png' });
+  // Which strings this screenshot shows, so a PR that edits one can highlight it.
+  const keys = await page.evaluate(
+    (name) => [...(window[name as typeof SHOWN_STRINGS] ?? [])],
+    SHOWN_STRINGS,
+  );
+  await test.info().attach(`${STRINGS_PREFIX}${title}`, {
+    body: JSON.stringify(keys),
+    contentType: 'application/json',
+  });
 }
 
 /** A still of the page, titled as its row in the PR's screenshot table. */
 export async function screen(page: Page, title: string): Promise<void> {
   checkTitle(title);
-  if (enabled()) await capture(page, `${SCREEN_PREFIX}${title}`);
+  if (enabled()) await capture(page, `${SCREEN_PREFIX}${title}`, title);
 }
 
 /**
@@ -52,7 +66,7 @@ export function screenFlow(page: Page, title: string) {
   return {
     async step(caption: string): Promise<void> {
       checkTitle(caption);
-      if (enabled()) await capture(page, `${FLOW_PREFIX}${title}${SEPARATOR}${caption}`);
+      if (enabled()) await capture(page, `${FLOW_PREFIX}${title}${SEPARATOR}${caption}`, title);
     },
   };
 }

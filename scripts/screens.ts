@@ -9,7 +9,12 @@
  * A screenshot is highlighted when:
  * - its test is new or changed: a line between the test's start and the next test's changed;
  * - its screen's code changed: `src/web/screens/<name>…` highlights tests tagged `@<name>`;
- * - shared interface code changed (anything else in `src/web/`, or `locales/*.json`): all of them;
+ * - a string it shows changed: a key added, edited or removed in `locales/en.json` that the page
+ *   had drawn when the screenshot was taken (`strings` in the manifest);
+ * - shared interface code changed (anything else in `src/web/`, or `locales/*.json`): all of them.
+ *   For `locales/en.json` that means a file that isn't a map of strings, or a changed key that
+ *   `src/web/` names but no screenshot shows. Keys `src/web/` never names (the CLI's, the export's)
+ *   highlight nothing;
  * - the PR has the `screenshots:all` label: all of them.
  * With the `no-screenshots` label, no comment is written.
  *
@@ -22,7 +27,7 @@
  * known only once CI has uploaded it.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,6 +48,11 @@ interface ShotBase {
   /** File name in `screens/`. */
   image: string;
   test: ShotTest;
+  /**
+   * Message keys (`locales/en.json`) the page had drawn when it was taken. Absent in a manifest
+   * from before the tests recorded them.
+   */
+  strings?: string[];
 }
 
 export type Shot =
@@ -110,8 +120,96 @@ export function parseDiff(diff: string): Changes {
   return changes;
 }
 
-/** Why a screenshot is highlighted, or null. */
-export function reasonFor(shot: Shot, changes: Changes, labels: string[]): string | null {
+/** The interface strings; the e2e run records which of its keys each screenshot shows. */
+export const STRINGS_FILE = 'locales/en.json';
+
+/** `{ a: { b: 'text' } }` as `a.b` → `text`; null if anything but nested objects and strings. */
+export function flattenMessages(json: unknown): Map<string, string> | null {
+  const out = new Map<string, string>();
+  const walk = (node: unknown, prefix: string): boolean => {
+    if (typeof node !== 'object' || node === null || Array.isArray(node)) return false;
+    for (const [name, value] of Object.entries(node)) {
+      const key = prefix ? `${prefix}.${name}` : name;
+      if (typeof value === 'string') out.set(key, value);
+      else if (!walk(value, key)) return false;
+    }
+    return true;
+  };
+  return walk(json, '') ? out : null;
+}
+
+/**
+ * Keys added, edited or removed between two versions of the strings file (null: no file on that
+ * side), sorted; `'unreadable'` when either side isn't a map of strings.
+ */
+export function changedKeys(before: string | null, after: string | null): string[] | 'unreadable' {
+  const read = (text: string | null) => {
+    if (text === null) return new Map<string, string>();
+    try {
+      return flattenMessages(JSON.parse(text));
+    } catch {
+      return null;
+    }
+  };
+  const [old, now] = [read(before), read(after)];
+  if (!old || !now) return 'unreadable';
+  const keys = new Set([...old.keys(), ...now.keys()]);
+  return [...keys].filter((key) => old.get(key) !== now.get(key)).sort();
+}
+
+/**
+ * Whether the web app's source names a key: as a string literal, or as a template literal that
+ * starts with the key's first segments (`` `tileJob.builtOn.${key}.name` ``). A key built wholly
+ * from a variable isn't seen; the screenshots that record it still are.
+ */
+export function webKeyMatcher(sources: string[]): (key: string) => boolean {
+  const literals = new Set<string>();
+  const prefixes: string[] = [];
+  for (const source of sources) {
+    for (const m of source.matchAll(/(['"])([A-Za-z][\w.-]*)\1/g)) literals.add(m[2]!);
+    for (const m of source.matchAll(/`([A-Za-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g)) prefixes.push(m[1]!);
+  }
+  return (key) => literals.has(key) || prefixes.some((prefix) => key.startsWith(prefix));
+}
+
+/** What changed in the strings file, as `reasonFor` uses it. */
+export interface StringChanges {
+  /** Keys added, edited or removed; `'unreadable'` when the file isn't a map of strings. */
+  keys: string[] | 'unreadable';
+  /** Changed keys the web app names that no screenshot shows: they may be anywhere. */
+  unshown: string[];
+}
+
+export function stringChanges(
+  keys: string[] | 'unreadable',
+  manifest: Manifest,
+  namedByWeb: (key: string) => boolean,
+): StringChanges {
+  if (keys === 'unreadable') return { keys, unshown: [] };
+  const shown = new Set(manifest.shots.flatMap((shot) => shot.strings ?? []));
+  return { keys, unshown: keys.filter((key) => !shown.has(key) && namedByWeb(key)) };
+}
+
+/** `` `a` ``, `` `a`, `b` `` … at most three, then how many more. */
+function keyList(keys: string[]): string {
+  const MAX = 3;
+  const named = keys
+    .slice(0, MAX)
+    .map((key) => `\`${key}\``)
+    .join(', ');
+  return keys.length > MAX ? `${named} and ${keys.length - MAX} more` : named;
+}
+
+/**
+ * Why a screenshot is highlighted, or null. Without `strings`, any change to the strings file
+ * counts as shared.
+ */
+export function reasonFor(
+  shot: Shot,
+  changes: Changes,
+  labels: string[],
+  strings?: StringChanges,
+): string | null {
   if (labels.includes(ALL_LABEL)) return `\`${ALL_LABEL}\` label`;
   const spec = changes.get(shot.test.file);
   if (spec === 'all') return 'new test';
@@ -119,16 +217,23 @@ export function reasonFor(shot: Shot, changes: Changes, labels: string[]): strin
     const end = shot.test.endLine ?? Number.POSITIVE_INFINITY;
     for (const line of spec) if (line >= shot.test.line && line <= end) return 'test changed';
   }
+  let shown: string | null = null;
   let shared: string | null = null;
   for (const file of changes.keys()) {
     const screenFile = /^src\/web\/screens\/([a-z0-9-]+)(?:\.ts|\/)/.exec(file);
     if (screenFile) {
       if (shot.test.tags.includes(`@${screenFile[1]}`)) return `\`${file}\` changed`;
+    } else if (file === STRINGS_FILE && strings && strings.keys !== 'unreadable') {
+      const own = strings.keys.filter((key) => shot.strings?.includes(key));
+      if (own.length > 0) shown = `${keyList(own)} changed`;
+      if (strings.unshown.length > 0) {
+        shared ??= `${keyList(strings.unshown)} changed, in no screenshot (shared)`;
+      }
     } else if (file.startsWith('src/web/') || /^locales\/[^/]+\.json$/.test(file)) {
       shared ??= `\`${file}\` changed (shared)`;
     }
   }
-  return shared;
+  return shown ?? shared;
 }
 
 export interface Row {
@@ -140,13 +245,18 @@ export interface Row {
 }
 
 /** One row per title, sizes side by side; highlighted rows first, both in title order. */
-export function rows(manifest: Manifest, changes: Changes, labels: string[]): Row[] {
+export function rows(
+  manifest: Manifest,
+  changes: Changes,
+  labels: string[],
+  strings?: StringChanges,
+): Row[] {
   const byTitle = new Map<string, Row>();
   for (const shot of manifest.shots) {
     const row = byTitle.get(shot.title) ?? {
       title: shot.title,
       kind: shot.kind,
-      reason: reasonFor(shot, changes, labels),
+      reason: reasonFor(shot, changes, labels, strings),
       test: shot.test,
       bySize: new Map(),
     };
@@ -445,7 +555,21 @@ function main() {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Manifest;
   const since = git(['merge-base', options.base, 'HEAD']).trim();
   const changes = parseDiff(git(['diff', '-U0', '--no-color', '--no-ext-diff', since]));
-  const all = rows(manifest, changes, options.labels);
+  let strings: StringChanges | undefined;
+  if (changes.has(STRINGS_FILE)) {
+    let before: string | null = null;
+    try {
+      before = git(['show', `${since}:${STRINGS_FILE}`]);
+    } catch {
+      // Not there at the base: every key is new.
+    }
+    const after = existsSync(STRINGS_FILE) ? readFileSync(STRINGS_FILE, 'utf8') : null;
+    const web = readdirSync('src/web', { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => readFileSync(join('src/web', file), 'utf8'));
+    strings = stringChanges(changedKeys(before, after), manifest, webKeyMatcher(web));
+  }
+  const all = rows(manifest, changes, options.labels, strings);
   const context: Context = {
     ...(options.head ? { head: options.head } : {}),
     ...(options.runUrl ? { runUrl: options.runUrl } : {}),

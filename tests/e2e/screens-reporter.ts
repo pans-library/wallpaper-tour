@@ -17,7 +17,13 @@ import type {
   TestResult,
 } from '@playwright/test/reporter';
 import sharp from 'sharp';
-import { FLOW_PREFIX, SCREEN_PREFIX, SCREEN_SIZES, SEPARATOR } from './fixtures/screen.ts';
+import {
+  FLOW_PREFIX,
+  SCREEN_PREFIX,
+  SCREEN_SIZES,
+  SEPARATOR,
+  STRINGS_PREFIX,
+} from './fixtures/screen.ts';
 import { slugify, type Manifest, type Shot } from '../../scripts/screens.ts';
 
 export const SCREENS_DIR = 'screens';
@@ -31,6 +37,8 @@ interface Captured {
   test: TestCase;
   /** One image for a still, one per step for a flow. */
   images: { caption: string; data: Buffer }[];
+  /** Message keys the page had drawn, over all of a flow's steps. */
+  strings: Set<string>;
 }
 
 export default class ScreensReporter implements Reporter {
@@ -64,6 +72,16 @@ export default class ScreensReporter implements Reporter {
     for (const [key, item] of this.captured) {
       if (item.test.id === test.id && item.size === size) this.captured.delete(key);
     }
+    const strings = new Map<string, Set<string>>();
+    for (const attachment of result.attachments) {
+      if (!attachment.name.startsWith(STRINGS_PREFIX)) continue;
+      const body = attachment.body ?? (attachment.path ? readFileSync(attachment.path) : null);
+      if (!body) continue;
+      const title = attachment.name.slice(STRINGS_PREFIX.length);
+      const keys = strings.get(title) ?? new Set();
+      for (const key of JSON.parse(body.toString('utf8')) as string[]) keys.add(key);
+      strings.set(title, keys);
+    }
     for (const attachment of result.attachments) {
       const isScreen = attachment.name.startsWith(SCREEN_PREFIX);
       const isFlow = attachment.name.startsWith(FLOW_PREFIX);
@@ -79,6 +97,7 @@ export default class ScreensReporter implements Reporter {
         size,
         test,
         images: [],
+        strings: strings.get(title) ?? new Set(),
       };
       if (current.test.id !== test.id || current.kind !== (isScreen ? 'screen' : 'flow')) {
         throw new Error(`Two screenshots are titled "${title}": titles must be unique`);
@@ -111,6 +130,7 @@ export default class ScreensReporter implements Reporter {
           title: item.test.titlePath().slice(3).join(' › '),
           tags: item.test.tags,
         },
+        strings: [...item.strings].sort(),
       };
       if (item.kind === 'screen') {
         const image = `${id}.png`;
