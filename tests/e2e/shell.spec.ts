@@ -6,6 +6,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { screen as takeScreen } from './fixtures/screen.ts';
+import { SHOWN_STRINGS } from '../../src/web/shown-strings.ts';
 
 async function overflow(page: Page) {
   return page.evaluate(() => {
@@ -104,6 +105,8 @@ test('the tab icon is an SVG, and /favicon.ico answers with it', async ({ page }
     };
     document.body.replaceChildren(row('var(--bg, #0b0d12)'), row('#ffffff'));
   }, href);
+  // The page no longer shows the Library, so its strings shouldn't tie this screenshot to them.
+  await page.evaluate((name) => window[name as typeof SHOWN_STRINGS]?.clear(), SHOWN_STRINGS);
   await expect(page.locator('img')).toHaveCount(8);
   await page.waitForFunction(() => [...document.images].every((img) => img.complete));
   await takeScreen(page, 'Favicon at 16, 32, 64 and 128 px');
