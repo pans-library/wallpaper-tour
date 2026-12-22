@@ -13,12 +13,41 @@ concurrency:
   cancel-in-progress: true
 
 # Each window size and browser runs in its own job, all at once on separate runners, so the wall
-# time is the slowest one's. Every leg names its Playwright projects and browsers below. The
+# time is the slowest one's. Every leg names its Playwright projects below. The
 # 1280 × 800 and 1024 × 640 legs take the PR screenshots; the screenshots job gathers them.
 jobs:
+  # The tag of the Playwright image the e2e legs run in. It comes from the lockfile, so the npm
+  # update that moves @playwright/test moves the image too, and the browsers always match it.
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: package-lock.json
+          sparse-checkout-cone-mode: false
+      - id: version
+        run: |
+          version=$(jq -r '.packages["node_modules/@playwright/test"].version // empty' package-lock.json)
+          if [ -z "$version" ]; then
+            echo "@playwright/test isn't in package-lock.json" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   e2e:
     name: e2e (${{ matrix.name }})
+    needs: playwright
     runs-on: ubuntu-latest
+    # Microsoft's Playwright image already holds the browsers and the system packages they need,
+    # so no leg downloads browsers or waits on the runner's apt mirror (which has stalled for
+    # minutes, once for good). Resolute is the Ubuntu release the runners use.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright.outputs.version }}-resolute
     # The slowest legs (chromium 2560 × 1440, webkit) take 4–6 min; without a limit a hang holds
     # the run for GitHub's 6-hour default.
     timeout-minutes: 20
@@ -31,56 +60,48 @@ jobs:
           - {
               id: chromium-1024,
               name: 'chromium 1024 × 640',
-              browsers: chromium,
               projects: '--project=chromium-1024x640',
               screens: true,
             }
           - {
               id: chromium-1280,
               name: 'chromium 1280 × 800',
-              browsers: chromium,
               projects: '--project=chromium-1280x800',
               screens: true,
             }
           - {
               id: chromium-1440,
               name: 'chromium 1440 × 900',
-              browsers: chromium,
               projects: '--project=chromium-1440x900',
               screens: false,
             }
           - {
               id: chromium-1920,
               name: 'chromium 1920 × 1080',
-              browsers: chromium,
               projects: '--project=chromium-1920x1080',
               screens: false,
             }
           - {
               id: chromium-2560,
               name: 'chromium 2560 × 1440',
-              browsers: chromium,
               projects: '--project=chromium-2560x1440',
               screens: false,
             }
           - {
               id: chromium-tiles-server,
               name: 'chromium tiles and server',
-              browsers: chromium,
               projects: '--project=tiles --project=server-in-browser',
               screens: false,
             }
           - {
               id: firefox,
               name: 'firefox 1280 × 800',
-              browsers: firefox,
               projects: '--project=firefox-1280x800',
               screens: false,
             }
           - {
               id: webkit,
               name: 'webkit 1280 × 800',
-              browsers: webkit,
               projects: '--project=webkit-1280x800',
               screens: false,
             }
@@ -91,11 +112,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Usually 15–70 s, but its apt step can stall on a slow mirror; fail fast and re-run.
-      - run: npx playwright install --with-deps ${{ matrix.browsers }}
-        timeout-minutes: 8
       - run: npm run e2e -- ${{ matrix.projects }}
         env:
+          # Steps in a container run as root, but GitHub points HOME at a folder root doesn't own,
+          # and Firefox won't start with that.
+          HOME: /root
           # On PRs the screenshot legs collect screenshots for review (tests/e2e/fixtures/screen.ts).
           SCREENS: ${{ github.event_name == 'pull_request' && matrix.screens && '1' || '' }}
       - if: ${{ !cancelled() && matrix.screens && hashFiles('screens/manifest-*.json') != '' }}
