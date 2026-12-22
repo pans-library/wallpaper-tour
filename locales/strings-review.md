@@ -132,43 +132,43 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
-| `export.dialog.busy` | export | Draft |  |  |  | 8d19ba08 |
-| `export.dialog.cancel` | export | Draft |  |  |  | 19766ed6 |
-| `export.dialog.cancelExport` | export | Draft |  |  |  | a3077040 |
-| `export.dialog.checkFailed` | export | Draft |  |  |  | f2a3abf2 |
-| `export.dialog.close` | export | Draft |  |  |  | 7d9eb7ac |
-| `export.dialog.done` | export | Draft |  |  |  | 11a6767d |
-| `export.dialog.eta` | export | Draft |  |  |  | fb8476b3 |
-| `export.dialog.etaUnknown` | export | Draft |  |  |  | d795ab3a |
-| `export.dialog.exported` | export | Draft |  |  |  | 0fe1a447 |
-| `export.dialog.exportedWhere` | export | Draft |  |  |  | f72f03f0 |
-| `export.dialog.exportedWhereNoSize` | export | Draft |  |  |  | 191e5efd |
-| `export.dialog.failed` | export | Draft |  |  |  | 337a1d5f |
-| `export.dialog.fingerprints` | export | Draft |  |  |  | 58ba2949 |
-| `export.dialog.fingerprintsHint` | export | Draft |  |  |  | 217b12d2 |
-| `export.dialog.fingerprintsNotSaved` | export | Draft |  |  |  | 16b87573 |
-| `export.dialog.format` | export | Draft |  |  |  | 49170618 |
-| `export.dialog.frame` | export | Draft |  |  |  | 01989923 |
-| `export.dialog.hashing` | export | Draft |  |  |  | 12e9aed3 |
-| `export.dialog.jobError.source-changed` | export | Draft |  |  |  | 9f50bf41 |
-| `export.dialog.jobError.source-hash-mismatch` | export | Draft |  |  |  | 12aa575e |
-| `export.dialog.jobError.source-missing` | export | Draft |  |  |  | 4c870efc |
-| `export.dialog.lost` | export | Draft |  |  |  | 23594e65 |
-| `export.dialog.noSpace` | export | Draft |  |  |  | d60cdb12 |
-| `export.dialog.png` | export | Draft |  |  |  | 2c3ad4dd |
-| `export.dialog.revealFailed` | export | Draft |  |  |  | b61a4a40 |
-| `export.dialog.revealUnsupported` | export | Draft |  |  |  | bd9f1304 |
-| `export.dialog.showFolder` | export | Draft |  |  |  | 10387299 |
-| `export.dialog.size` | export | Draft |  |  |  | d5f39d77 |
-| `export.dialog.sizeOfFree` | export | Draft |  |  |  | a82cf34a |
-| `export.dialog.sourceChanged` | export | Draft |  |  |  | 4b0d4806 |
-| `export.dialog.sourceMissing` | export | Draft |  |  |  | 8ffc1a60 |
-| `export.dialog.start` | export | Draft |  |  |  | b6e0dc76 |
-| `export.dialog.startFailed` | export | Draft |  |  |  | dc3315fb |
-| `export.dialog.summary` | export | Draft |  |  |  | a6223ff4 |
-| `export.dialog.tryAgain` | export | Draft |  |  |  | d8b8392e |
-| `export.dialog.unsaved` | export | Draft |  |  |  | dcc96264 |
-| `export.dialog.useFirstPrimary` | export | Draft |  |  |  | 705135d3 |
+| `export.dialog.busy` | export | Awaiting merge | blackpan2 | #153 |  | 8d19ba08 |
+| `export.dialog.cancel` | export | Awaiting merge | blackpan2 | #153 |  | 19766ed6 |
+| `export.dialog.cancelExport` | export | Awaiting merge | blackpan2 | #153 |  | a3077040 |
+| `export.dialog.checkFailed` | export | Awaiting merge | blackpan2 | #153 |  | f2a3abf2 |
+| `export.dialog.close` | export | Awaiting merge | blackpan2 | #153 |  | 7d9eb7ac |
+| `export.dialog.done` | export | Awaiting merge | blackpan2 | #153 |  | 11a6767d |
+| `export.dialog.eta` | export | Awaiting merge | blackpan2 | #153 |  | fb8476b3 |
+| `export.dialog.etaUnknown` | export | Awaiting merge | blackpan2 | #153 |  | d795ab3a |
+| `export.dialog.exported` | export | Awaiting merge | blackpan2 | #153 |  | 0fe1a447 |
+| `export.dialog.exportedWhere` | export | Awaiting merge | blackpan2 | #153 |  | f72f03f0 |
+| `export.dialog.exportedWhereNoSize` | export | Awaiting merge | blackpan2 | #153 |  | 191e5efd |
+| `export.dialog.failed` | export | Awaiting merge | blackpan2 | #153 |  | 337a1d5f |
+| `export.dialog.fingerprints` | export | Awaiting merge | blackpan2 | #153 |  | 58ba2949 |
+| `export.dialog.fingerprintsHint` | export | Awaiting merge | blackpan2 | #153 |  | 217b12d2 |
+| `export.dialog.fingerprintsNotSaved` | export | Awaiting merge | blackpan2 | #153 |  | 16b87573 |
+| `export.dialog.format` | export | Awaiting merge | blackpan2 | #153 |  | 49170618 |
+| `export.dialog.frame` | export | Awaiting merge | blackpan2 | #153 |  | 01989923 |
+| `export.dialog.hashing` | export | Awaiting merge | blackpan2 | #153 |  | 12e9aed3 |
+| `export.dialog.jobError.source-changed` | export | Awaiting merge | blackpan2 | #153 |  | 9f50bf41 |
+| `export.dialog.jobError.source-hash-mismatch` | export | Awaiting merge | blackpan2 | #153 |  | 12aa575e |
+| `export.dialog.jobError.source-missing` | export | Awaiting merge | blackpan2 | #153 |  | 4c870efc |
+| `export.dialog.lost` | export | Awaiting merge | blackpan2 | #153 |  | 23594e65 |
+| `export.dialog.noSpace` | export | Awaiting merge | blackpan2 | #153 |  | d60cdb12 |
+| `export.dialog.png` | export | Awaiting merge | blackpan2 | #153 |  | 2c3ad4dd |
+| `export.dialog.revealFailed` | export | Awaiting merge | blackpan2 | #153 |  | b61a4a40 |
+| `export.dialog.revealUnsupported` | export | Awaiting merge | blackpan2 | #153 |  | bd9f1304 |
+| `export.dialog.showFolder` | export | Awaiting merge | blackpan2 | #153 |  | 10387299 |
+| `export.dialog.size` | export | Awaiting merge | blackpan2 | #153 |  | d5f39d77 |
+| `export.dialog.sizeOfFree` | export | Awaiting merge | blackpan2 | #153 |  | a82cf34a |
+| `export.dialog.sourceChanged` | export | Awaiting merge | blackpan2 | #153 |  | 4b0d4806 |
+| `export.dialog.sourceMissing` | export | Awaiting merge | blackpan2 | #153 |  | 8ffc1a60 |
+| `export.dialog.start` | export | Awaiting merge | blackpan2 | #153 |  | b6e0dc76 |
+| `export.dialog.startFailed` | export | Awaiting merge | blackpan2 | #153 |  | dc3315fb |
+| `export.dialog.summary` | export | Awaiting merge | blackpan2 | #153 |  | a6223ff4 |
+| `export.dialog.tryAgain` | export | Awaiting merge | blackpan2 | #153 |  | d8b8392e |
+| `export.dialog.unsaved` | export | Awaiting merge | blackpan2 | #153 |  | dcc96264 |
+| `export.dialog.useFirstPrimary` | export | Awaiting merge | blackpan2 | #153 |  | 705135d3 |
 | `library.action.clear` | library | Reviewed | blackpan2 | #126 | 1d0c21d | b40670ed |
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
