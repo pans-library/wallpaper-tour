@@ -1250,7 +1250,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-fastify@5.12.9
+fastify@5.12.10
 License: MIT
 Source: https://github.com/fastify/fastify
 
@@ -1447,7 +1447,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-i18next@27.2.12
+i18next@27.2.14
 License: MIT
 Source: https://github.com/i18next/i18next
 
