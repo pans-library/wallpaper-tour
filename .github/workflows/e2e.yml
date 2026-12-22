@@ -19,6 +19,9 @@ jobs:
   e2e:
     name: e2e (${{ matrix.name }})
     runs-on: ubuntu-latest
+    # The slowest legs (chromium 2560 × 1440, webkit) take 4–6 min; without a limit a hang holds
+    # the run for GitHub's 6-hour default.
+    timeout-minutes: 20
     permissions:
       contents: read
     strategy:
@@ -88,7 +91,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Usually 15–70 s, but its apt step can stall on a slow mirror; fail fast and re-run.
       - run: npx playwright install --with-deps ${{ matrix.browsers }}
+        timeout-minutes: 8
       - run: npm run e2e -- ${{ matrix.projects }}
         env:
           # On PRs the screenshot legs collect screenshots for review (tests/e2e/fixtures/screen.ts).
@@ -114,6 +119,7 @@ jobs:
     needs: e2e
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       # Reads the PR's labels (screenshots:all, no-screenshots) when the job runs, so adding one
@@ -185,6 +191,7 @@ jobs:
     needs: screenshots
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && needs.screenshots.outputs.gallery-url != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: write
     steps:
