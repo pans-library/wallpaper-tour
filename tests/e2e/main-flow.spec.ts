@@ -91,12 +91,10 @@ test(
     );
     await expect(page.getByRole('button', { name: /^Output size 1920 × 1080/ })).toBeVisible();
 
-    // Export the stills. A tour built in the editor has no primary frame yet; the dialog says so
-    // and offers the fix.
+    // Export the stills. No primary frame was ever picked, so the first one stands in.
     await page.getByRole('link', { name: 'Review frames →' }).click();
     await page.getByRole('link', { name: 'Export stills' }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: 'Use frame 1' }).click();
     await dialog.getByRole('button', { name: 'Start export' }).click();
     await expect(dialog.getByText('Exported 3 frames')).toBeVisible({ timeout: 30_000 });
     await flow.step('Exported');

@@ -279,6 +279,27 @@ test.describe('stills or dynamic wallpaper', () => {
     },
   );
 
+  test(
+    'with no primary frame marked the first one is, unwritten, until another is picked',
+    review,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+      await open(page, app.origin, slug);
+      await dynamic(page).check();
+      const primary = (n: number) =>
+        page.getByRole('radio', { name: `Frame ${n} is the primary frame` });
+      await expect(primary(1)).toBeChecked();
+      for (const f of await saved(page, app.origin, slug))
+        expect(f).not.toHaveProperty('isPrimary');
+
+      await primary(2).check();
+      await expect(primary(1)).not.toBeChecked();
+      await expect
+        .poll(async () => (await saved(page, app.origin, slug)).map((f) => f.isPrimary === true))
+        .toEqual([false, true, false]);
+    },
+  );
+
   test('the primary radio marks exactly one frame', review, async ({ page, app }) => {
     const frames = FRAMES.map((f, i) => (i === 0 ? { ...f, isPrimary: true } : f));
     const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames });

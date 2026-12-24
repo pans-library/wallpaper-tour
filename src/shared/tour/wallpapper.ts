@@ -2,6 +2,7 @@
  * tour.json → wallpapper.json, time-of-day mode, in tour order.
  * Format: docs/design.md, "Export", and docs/research/wallpapper.md.
  */
+import { primaryFrame } from './frames.ts';
 import { validateTour } from './rules.ts';
 import { resolveTimes } from './time.ts';
 import type { Frame, Output, TourIssue } from './types.ts';
@@ -31,8 +32,8 @@ export function frameFileName(frame: Pick<Frame, 'id'>, output: Pick<Output, 'fo
 
 /**
  * Builds wallpapper's input from a parsed tour.json. Frames without a time get their spread
- * time. Light and dark are always false: appearance mode is a v1 non-goal, and wallpapper then
- * uses the primary frame for both.
+ * time, and the first frame is primary if none is marked. Light and dark are always false:
+ * appearance mode is a v1 non-goal, and wallpapper then uses the primary frame for both.
  */
 export function toWallpapper(data: unknown): WallpapperEntry[] {
   const { tour, issues } = validateTour(data);
@@ -40,9 +41,10 @@ export function toWallpapper(data: unknown): WallpapperEntry[] {
   if (!tour || errors.length > 0) throw new TourInvalidError(errors);
 
   const times = resolveTimes(tour.frames);
+  const primary = primaryFrame(tour.frames);
   return tour.frames.map((f, i) => ({
     fileName: frameFileName(f, tour.output),
-    isPrimary: f.isPrimary === true,
+    isPrimary: f === primary,
     isForLight: false,
     isForDark: false,
     time: times[i]!,

@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { primaryFrame } from '../../src/shared/tour/frames.ts';
 import { schemaIssues } from '../../src/shared/tour/schema.ts';
-import { heightForWidth, ruleIssues, scaleOf, validateTour } from '../../src/shared/tour/rules.ts';
+import { heightForWidth, scaleOf, validateTour } from '../../src/shared/tour/rules.ts';
 import type { Tour } from '../../src/shared/tour/types.ts';
+import { toWallpapper } from '../../src/shared/tour/wallpapper.ts';
 
 const minimal = (): Tour =>
   JSON.parse(readFileSync('tests/fixtures/tours/valid-minimal.json', 'utf8')) as Tour;
@@ -122,30 +124,29 @@ describe('aspect-ratio and scale rules', () => {
     expect(codes(tour)).toEqual(['outsideSource']);
   });
 
-  it('saves a tour still being built: no frames, or no primary, pass the schema but block export', () => {
+  it('saves a tour still being built: no frames pass the schema but block export', () => {
     const empty = Object.assign(minimal(), { frames: [] });
     expect(schemaIssues(empty)).toEqual([]);
     expect(validateTour(empty)).toMatchObject({ ok: false, issues: [{ code: 'noFrames' }] });
     expect(validateTour(empty).issues).toHaveLength(1);
-
-    const noPrimary = minimal();
-    noPrimary.frames[0]!.isPrimary = false;
-    expect(schemaIssues(noPrimary)).toEqual([]);
-    expect(validateTour(noPrimary)).toMatchObject({
-      ok: false,
-      issues: [{ code: 'primaryCount', params: { count: 0 } }],
-    });
   });
 
-  it('needs exactly one primary frame, also for tours built in code', () => {
+  it('needs no primary frame: the first one stands in, and the first of several marked counts', () => {
+    const { frames } = minimal();
+    const [f01] = frames;
+    delete f01!.isPrimary;
     const tour = minimal();
-    tour.frames.push({ id: 'f02', rect: { ...tour.frames[0]!.rect }, isPrimary: true });
-    expect(ruleIssues(tour)).toContainEqual({
-      severity: 'error',
-      code: 'primaryCount',
-      frameIds: ['f01', 'f02'],
-      params: { count: 2 },
-    });
+    tour.frames = [f01!, { ...f01!, id: 'f02' }, { ...f01!, id: 'f03' }];
+    expect(validateTour(tour)).toMatchObject({ ok: true, issues: [] });
+    expect(primaryFrame(tour.frames)?.id).toBe('f01');
+
+    tour.frames[1]!.isPrimary = true;
+    expect(primaryFrame(tour.frames)?.id).toBe('f02');
+    tour.frames[2]!.isPrimary = true;
+    expect(validateTour(tour).ok).toBe(true);
+    expect(primaryFrame(tour.frames)?.id).toBe('f02');
+    expect(toWallpapper(tour).map((e) => e.isPrimary)).toEqual([false, true, false]);
+    expect(primaryFrame([])).toBeUndefined();
   });
 
   it('rejects duplicate frame ids', () => {
@@ -161,7 +162,7 @@ describe('issue messages', () => {
     const i18n = await createI18n('en');
     for (const code of [
       'schema',
-      'primaryCount',
+      'noFrames',
       'duplicateId',
       'aspect',
       'outsideSource',
@@ -171,8 +172,5 @@ describe('issue messages', () => {
     ]) {
       expect(i18n.exists(`tour.issue.${code}`), code).toBe(true);
     }
-    expect(i18n.t('tour.issue.primaryCount', { count: 0 })).toBe(
-      'No frame is marked as primary. Mark exactly one.',
-    );
   });
 });
