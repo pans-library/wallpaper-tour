@@ -99,6 +99,15 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `editor.noTiles.body` | editor | Reviewed | blackpan2 | #113 | 858faf9 | 1d82c243 |
 | `editor.noTiles.build` | editor | Reviewed | blackpan2 | #113 | 858faf9 | e3991b65 |
 | `editor.noTiles.title` | editor | Reviewed | blackpan2 | #113 | 858faf9 | b6995b7d |
+| `editor.present.button` | editor | Awaiting merge | blackpan2 | #154 |  | 43f9b89c |
+| `editor.present.caption` | editor | Awaiting merge | blackpan2 | #154 |  | 5c350809 |
+| `editor.present.close` | editor | Awaiting merge | blackpan2 | #154 |  | 7d9eb7ac |
+| `editor.present.hint` | editor | Awaiting merge | blackpan2 | #154 |  | f6eb377b |
+| `editor.present.label` | editor | Awaiting merge | blackpan2 | #154 |  | d7f5d9da |
+| `editor.present.next` | editor | Awaiting merge | blackpan2 | #154 |  | bcf0489a |
+| `editor.present.pause` | editor | Awaiting merge | blackpan2 | #154 |  | 858e4ba7 |
+| `editor.present.play` | editor | Awaiting merge | blackpan2 | #154 |  | 436e6101 |
+| `editor.present.previous` | editor | Awaiting merge | blackpan2 | #154 |  | 435567b1 |
 | `editor.save.conflict` | editor | Reviewed | blackpan2 | #114 | 105548d | c54add95 |
 | `editor.save.failed` | editor | Reviewed | blackpan2 | #114 | 105548d | 030bef1c |
 | `editor.save.pending` | editor | Reviewed | blackpan2 | #114 | 105548d | a710c2b9 |
