@@ -11,8 +11,14 @@ import { screen, screenFlow } from './fixtures/screen.ts';
 
 const editor = { tag: '@editor' };
 
-const W = 4000;
-const H = 3000;
+/**
+ * The viewer uses half-size tiles when they are sharp enough for the window. At 1280 × 800 and
+ * 2×, that takes an image more than 3200 pixels tall. A smaller one loads its full-size tiles,
+ * more than twice as many, about one per animation frame: where frames are drawn slowly, in
+ * software, opening the editor then takes nearly all of a test's time.
+ */
+const W = 4400;
+const H = 3300;
 const NEAR = 3;
 
 interface Box {
@@ -192,7 +198,8 @@ test(
     await page.keyboard.press('Escape');
     expect(await selected(page)).toBeNull();
 
-    await page.mouse.click(inFirst.x, inFirst.y);
+    // Away from the first click, or the two make a double-click, which zooms in.
+    await page.mouse.click(inFirst.x + 40, inFirst.y);
     expect(await selected(page)).toBe('f01');
     // Clear of both frames and every island.
     await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
