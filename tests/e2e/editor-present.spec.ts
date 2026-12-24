@@ -127,14 +127,27 @@ test(
 
     const seeThrough = () =>
       shownFrame(page).evaluate((el: HTMLCanvasElement) => {
-        const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+        const { width, height } = el;
+        const { data } = el.getContext('2d')!.getImageData(0, 0, width, height);
+        const columns = new Map<number, number>();
+        const rows = new Map<number, number>();
         let count = 0;
-        for (let i = 3; i < data.length; i += 4) if (data[i]! < 255) count++;
-        return count;
+        for (let i = 0; i < width * height; i++) {
+          if (data[i * 4 + 3] === 255) continue;
+          count++;
+          const [x, y] = [i % width, Math.floor(i / width)];
+          columns.set(x, (columns.get(x) ?? 0) + 1);
+          rows.set(y, (rows.get(y) ?? 0) + 1);
+        }
+        // Where they are, for a failure's message: a line fills one column or row, a missing
+        // tile many.
+        const most = (lines: Map<number, number>) =>
+          [...lines].sort((a, b) => b[1] - a[1]).slice(0, 8);
+        return { count, columns: most(columns), rows: most(rows) };
       });
     await expect(shownFrame(page)).toHaveAttribute('data-id', 'f01');
     await expect(shownFrame(page)).toHaveCSS('opacity', '1');
-    expect(await seeThrough()).toBe(0);
+    expect(await seeThrough()).toEqual({ count: 0, columns: [], rows: [] });
 
     // Through the whole fade, one of the two frames stays solid.
     const fade = page.evaluate(
@@ -161,7 +174,7 @@ test(
     );
     await page.keyboard.press('ArrowRight');
     expect(await fade).toEqual({ solidest: 1, faded: true });
-    expect(await seeThrough()).toBe(0);
+    expect(await seeThrough()).toEqual({ count: 0, columns: [], rows: [] });
   },
 );
 

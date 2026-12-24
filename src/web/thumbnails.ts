@@ -19,6 +19,9 @@ export async function loadDzi(url: string, signal?: AbortSignal): Promise<TileGr
 
 const SMOOTH: ImageSmoothingQuality = 'high';
 
+/** How far the copy under each tile reaches past it, in canvas pixels. */
+const UNDERLAP = 2;
+
 /** Draws frame thumbnails from one tile grid, sharing tile images between them. */
 export class Thumbnails {
   readonly #grid: TileGrid;
@@ -53,13 +56,28 @@ export class Thumbnails {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.imageSmoothingQuality = SMOOTH;
-    pieces.forEach((p, i) => {
-      const img = loaded[i];
-      if (!img) return;
-      const tile = { width: img.naturalWidth, height: img.naturalHeight };
-      const at = placeTile(p, tile, rect, w, hgt, grid);
-      ctx.drawImage(img, at.sx, at.sy, at.sw, at.sh, at.dx, at.dy, at.dw, at.dh);
-    });
+    // Some browsers soften the edges of a scaled image even on whole pixels, which would let the
+    // background show between tiles. So every tile is drawn twice: first a slightly larger copy
+    // that reaches under its neighbours, then all of them again in their exact places.
+    for (const grow of [UNDERLAP, 0]) {
+      pieces.forEach((p, i) => {
+        const img = loaded[i];
+        if (!img) return;
+        const tile = { width: img.naturalWidth, height: img.naturalHeight };
+        const at = placeTile(p, tile, rect, w, hgt, grid);
+        ctx.drawImage(
+          img,
+          at.sx,
+          at.sy,
+          at.sw,
+          at.sh,
+          at.dx - grow,
+          at.dy - grow,
+          at.dw + 2 * grow,
+          at.dh + 2 * grow,
+        );
+      });
+    }
     canvas.dataset.drawn = key;
   }
 
