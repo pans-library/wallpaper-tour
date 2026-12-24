@@ -125,19 +125,24 @@ test(
     const release = await holdSaves(page);
     await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
     await page.keyboard.press('ArrowDown');
-    await release();
+    await expect(page.getByRole('status')).toHaveText(/couldn.t save|not saved/i);
 
-    // Another tab saves first.
+    // Another tab saves first. This tab's saves stay held until it has: let through any
+    // earlier, the nudge could reach the file first, and there would be no edit left to drop.
     const disk = await onDisk(page, app.origin, slug);
-    await page.request.put(`${app.origin}/api/tours/${slug}`, {
+    expect(disk.tour.frames).toEqual(FRAMES);
+    const other = await page.request.put(`${app.origin}/api/tours/${slug}`, {
       data: { ...disk.tour, name: 'Saved by another tab' },
       headers: { 'if-match': `"${disk.version}"` },
     });
+    expect(other.ok()).toBe(true);
 
-    // Keep this tab from saving on its way out, so the edit is still waiting on reload.
-    await holdSaves(page);
+    // The file has moved on, so the server refuses this tab's save on its way out, and the edit
+    // is still waiting on reload. Released before the reload, not after, so the first save of
+    // the reopened editor always reaches the server and is refused there.
+    await release();
     await page.reload();
-    await page.unrouteAll();
+    await ready(page);
     const conflict = page.getByRole('alertdialog');
     await expect(conflict).toBeVisible();
     expect((await onDisk(page, app.origin, slug)).tour.name).toBe('Saved by another tab');
