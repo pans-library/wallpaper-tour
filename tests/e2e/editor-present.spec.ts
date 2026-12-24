@@ -31,10 +31,14 @@ const slideshow = (page: Page) => page.getByRole('dialog', { name: /presented$/ 
 const caption = (page: Page) => page.locator('.present-caption');
 const shownFrame = (page: Page) => page.locator('.present-frame.shown');
 
-/** The colour at the middle of the frame on show, against the gradient at the frame's centre. */
+/**
+ * The colour at the middle of the frame on show, against the gradient at the frame's centre.
+ * The canvas is found by the frame it holds: while the slideshow plays, "the one on show" can
+ * be the next frame by the time its pixels are read.
+ */
 async function showsFrame(page: Page, frame: Frame) {
-  await expect(shownFrame(page)).toHaveAttribute('data-id', frame.id);
-  const rgb = await shownFrame(page).evaluate((el: HTMLCanvasElement) => {
+  const canvas = page.locator(`.present-frame.shown[data-id="${frame.id}"]`);
+  const rgb = await canvas.evaluate((el: HTMLCanvasElement) => {
     const [r, g, b] = el.getContext('2d')!.getImageData(el.width / 2, el.height / 2, 1, 1).data;
     return [r!, g!, b!];
   });
@@ -57,6 +61,12 @@ test(
     await page.getByRole('button', { name: 'Present' }).click();
 
     await expect(slideshow(page)).toBeVisible();
+    // Paused, so on a slow machine it can't move on by itself between a step and its checks.
+    await page.keyboard.press(' ');
+    await expect(page.getByRole('button', { name: 'Play' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(caption(page)).toHaveText('Frame 2 of 3 · 08:00');
     await showsFrame(page, FRAMES[1]!);
     // As large as the window allows, at the output's aspect ratio.
@@ -81,11 +91,6 @@ test(
       await page.evaluate(() => window.wallpaperTour!.editor!.session.tour.frames.length),
     ).toBe(3);
 
-    await page.keyboard.press(' ');
-    await expect(page.getByRole('button', { name: 'Play' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
     await page.keyboard.press('Escape');
     await expect(slideshow(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Present' })).toBeFocused();
