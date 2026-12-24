@@ -1,4 +1,6 @@
 import { buildApp, DEFAULT_PORT, HOST } from './app.ts';
+import { DEFAULT_DISCONNECT_TIMEOUT_MS, parseDisconnectTimeout } from '../shared/connection.ts';
+import { createI18n } from '../shared/i18n.ts';
 import { ensureWorkspace, resolveWorkspace } from '../shared/workspace.ts';
 import { sweepLeftovers } from './sweep.ts';
 
@@ -14,7 +16,18 @@ const alreadyRunning = await fetch(`http://${HOST}:${port}/api/health`, {
   () => false,
 );
 const swept = alreadyRunning ? [] : (await sweepLeftovers(workspace)).lines;
-const app = buildApp({ workspace, port, dev: process.env.WT_DEV === '1' });
+const timeout = parseDisconnectTimeout(process.env.DISCONNECT_TIMEOUT);
+const disconnectTimeoutMs = timeout ?? DEFAULT_DISCONNECT_TIMEOUT_MS;
+const app = buildApp({ workspace, port, disconnectTimeoutMs, dev: process.env.WT_DEV === '1' });
+if (timeout === null) {
+  const i18n = await createI18n('en');
+  app.log.warn(
+    i18n.t('server.disconnectTimeoutInvalid', {
+      value: process.env.DISCONNECT_TIMEOUT,
+      seconds: disconnectTimeoutMs / 1000,
+    }),
+  );
+}
 for (const line of swept) app.log.info(line);
 
 try {

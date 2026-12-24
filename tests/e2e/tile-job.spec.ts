@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
 import { failRequest } from './fixtures/requests.ts';
-import { nextCheck } from './fixtures/page.ts';
+import { disconnected, nextCheck } from './fixtures/page.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
 import { CRASH_WORKER, standIn, STUBBORN_WORKER } from './fixtures/workers.ts';
 
@@ -293,6 +293,65 @@ test.describe('a job that waits', () => {
       await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
       const jobs = await (await page.request.get(`${app.origin}/api/jobs`)).json();
       expect(jobs.running).toMatchObject({ kind: 'tile', params: { source } });
+    },
+  );
+});
+
+test.describe('contact with the server during a job', () => {
+  // The worker reports once and then has nothing to say, like a long tile level.
+  test.use({ jobs: { workerPath: SLOW_WORKER, progressThrottleMs: 0 }, disconnectTimeoutMs: 1000 });
+
+  test(
+    'a job with no news but heartbeats keeps its stream, and nothing says disconnected',
+    tileJob,
+    async ({ page, app }) => {
+      const source = await app.addSource('frame_1', 600, 400);
+      const streams = await recordStreams(page);
+      await page.addInitScript(() => {
+        const seen = { beats: 0, notices: 0 };
+        Object.assign(window, { seen });
+        const Recorded = window.EventSource;
+        window.EventSource = class extends Recorded {
+          constructor(url: string | URL, init?: EventSourceInit) {
+            super(url, init);
+            this.addEventListener('heartbeat', () => seen.beats++);
+          }
+        };
+        new MutationObserver(() => {
+          if (document.querySelector('.connection')) seen.notices++;
+        }).observe(document, { childList: true, subtree: true });
+      });
+      const seen = () =>
+        page.evaluate(
+          () => (window as unknown as { seen: { beats: number; notices: number } }).seen,
+        );
+      await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+      await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+      // Four beats fit in the timeout, so by the tenth it has passed twice with no other news.
+      await expect.poll(async () => (await seen()).beats).toBeGreaterThanOrEqual(10);
+      expect((await seen()).notices).toBe(0);
+      const log = await streams();
+      expect(log.opened).toBe(1);
+      expect(log.closed).toBe(0);
+    },
+  );
+
+  test(
+    'says it is disconnected when the server stops, then that the job was lost',
+    tileJob,
+    async ({ page, app }) => {
+      const source = await app.addSource('frame_1', 600, 400);
+      await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
+      await expect(page.getByTestId('tile-progress')).toHaveText('30% · 3 of 10 tiles');
+      await app.stop();
+      await expect(disconnected(page)).toBeVisible();
+      await screen(page, 'Tile job, disconnected from the server');
+
+      await app.start();
+      await expect(disconnected(page)).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Tiling was interrupted' })).toBeVisible({
+        timeout: 15_000,
+      });
     },
   );
 });

@@ -69,7 +69,7 @@ export const editor: Screens['editor'] = async (ctx) => {
   // Unsaved edits from before a refresh go on top of the version they were made from.
   const recovery = readRecovery(route.slug);
   const start = startingPoint(loaded, recovery);
-  const session = new TourSession(start.loaded);
+  const session = new TourSession(start.loaded, signal);
   if (start.edits) {
     const edits = start.edits;
     session.change(() => edits);

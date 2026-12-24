@@ -1398,3 +1398,68 @@ a.tour:hover {
 .present-controls .button {
   font-size: var(--text-sm);
 }
+
+/* The server can't be reached: under the top bar, above every screen and dialog. Kept low, since
+   the editor can still be used under it. */
+.connection {
+  inset: 72px auto auto 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(560px, calc(100% - 2 * var(--space-4)));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warn);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.connection:popover-open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.connection[data-state='connected'] {
+  width: max-content;
+  border-color: var(--ok);
+}
+.connection p {
+  margin: 0;
+}
+.connection-text {
+  flex: 1;
+  min-width: 0;
+}
+.connection-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.connection-trying {
+  margin-left: var(--space-2);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.connection .button {
+  flex: none;
+  font-size: var(--text-sm);
+}
+.connection-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--line);
+  border-top-color: var(--warn);
+  border-radius: 50%;
+  animation: connection-spin 1s linear infinite;
+}
+@keyframes connection-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connection-spinner {
+    animation: none;
+  }
+}

@@ -1,5 +1,7 @@
 import { createI18n } from '../shared/i18n.ts';
 import { startApp } from './app.ts';
+import { connectionNotice } from './components/connection-notice.ts';
+import { connection } from './connection.ts';
 import { library } from './screens/library.ts';
 import { tileJob } from './screens/tile-job.ts';
 import { recordShownStrings } from './shown-strings.ts';
@@ -10,6 +12,8 @@ document.documentElement.lang = i18n.language;
 const root = document.querySelector<HTMLElement>('#app');
 
 if (root) {
+  connectionNotice(i18n, connection);
+  connection.start();
   startApp(root, i18n, {
     library,
     tile: tileJob,

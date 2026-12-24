@@ -4,7 +4,15 @@
     "tagline": "Turn one huge image into a macOS dynamic wallpaper."
   },
   "shell": {
-    "back": "Back to Library"
+    "back": "Back to Library",
+    "connection": {
+      "title": "Disconnected from the server",
+      "body": "Check that Wallpaper Tour is still running at {address}. Keep this page open: your changes save once it's back.",
+      "trying": "Trying to reconnect…",
+      "tryNow": "Try now",
+      "tryingNow": "Trying…",
+      "reconnected": "Reconnected"
+    }
   },
   "library": {
     "title": "Source images",
@@ -461,6 +469,7 @@
     }
   },
   "server": {
+    "disconnectTimeoutInvalid": "DISCONNECT_TIMEOUT is {value}, but it must be a number of seconds from 1 to 3600. Using {seconds}.",
     "sweep": {
       "removed": "Removed {count, plural, one {# half-written folder} other {# half-written folders}} left by jobs that didn't finish, freeing {size}: {names}.",
       "restored": "Put back {to}: a rebuild stopped after moving it aside to {name}."

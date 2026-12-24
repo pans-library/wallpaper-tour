@@ -5,6 +5,8 @@
 import type { Page, Route } from '@playwright/test';
 import type { Frame } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
+import { disconnected } from './fixtures/page.ts';
+import { screen } from './fixtures/screen.ts';
 
 const tagged = { tag: '@editor' };
 
@@ -169,4 +171,33 @@ test('unreadable stored state is ignored', tagged, async ({ page, app }) => {
   await ready(page);
   expect(await editor.frames(page)).toEqual(FRAMES);
   expect(await editor.selected(page)).toBeNull();
+});
+
+test.describe('the server stops while editing', () => {
+  test.use({ disconnectTimeoutMs: 1000 });
+
+  test(
+    'editing goes on while disconnected, and the last change saves by itself afterwards',
+    tagged,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { frames: FRAMES });
+      await page.goto(`${app.origin}/#/tours/${slug}`);
+      await ready(page);
+      await app.stop();
+      // Nothing is being asked of the server here: the page notices by itself. Drawing the image
+      // can hold a slow machine up for seconds first.
+      await expect(disconnected(page)).toBeVisible({ timeout: 20_000 });
+      await page.evaluate(() => window.wallpaperTour!.editor!.frames.select('f01'));
+      await page.keyboard.press('ArrowDown');
+      const status = page.locator('.save-status');
+      await expect(status).toHaveText(/not saved/i);
+      await screen(page, 'Editor, disconnected from the server');
+
+      await app.start();
+      await expect(disconnected(page)).toHaveCount(0);
+      // No further edit: the failed save is tried again on its own.
+      await expect(status).toHaveText('Saved');
+      expect((await onDisk(page, app.origin, slug)).tour.frames[0]!.rect.y).toBe(601);
+    },
+  );
 });

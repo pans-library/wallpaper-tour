@@ -6,7 +6,8 @@
  *   GET    /api/jobs              → { running, jobs }
  *   GET    /api/jobs/:id          → job
  *   DELETE /api/jobs/:id          → 202 while it stops | 409 if it isn't running
- *   GET    /api/jobs/:id/events   → server-sent events: one `job` event per update, then closes
+ *   GET    /api/jobs/:id/events   → server-sent events: one `job` event per update, then closes;
+ *                                  a `heartbeat` event every so often, so silence means trouble
  */
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -19,7 +20,12 @@ type JobRequest =
   { kind: 'tile'; source: string } | { kind: 'export'; tour: string; fingerprints?: boolean };
 import { JobBusyError, type JobRunner } from './job-runner.ts';
 
-export function jobRoutes(app: FastifyInstance, runner: JobRunner, workspace: Workspace) {
+export function jobRoutes(
+  app: FastifyInstance,
+  runner: JobRunner,
+  workspace: Workspace,
+  heartbeatMs: number,
+) {
   app.post<{ Body: JobRequest }>(
     '/api/jobs',
     {
@@ -107,13 +113,18 @@ export function jobRoutes(app: FastifyInstance, runner: JobRunner, workspace: Wo
       write(info);
       if (info.state !== 'running') stop();
     };
-    const stop = () => {
+    const heartbeat = setInterval(() => res.write('event: heartbeat\ndata: {}\n\n'), heartbeatMs);
+    const unfollow = () => {
+      clearInterval(heartbeat);
       runner.off('update', onUpdate);
+    };
+    const stop = () => {
+      unfollow();
       res.end();
     };
     write(job);
     if (job.state !== 'running') return stop();
     runner.on('update', onUpdate);
-    req.raw.on('close', () => runner.off('update', onUpdate));
+    res.on('close', unfollow);
   });
 }

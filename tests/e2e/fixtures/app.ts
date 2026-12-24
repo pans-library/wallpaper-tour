@@ -14,6 +14,7 @@ import { test as base } from '@playwright/test';
 import type { FastifyInstance } from 'fastify';
 import { buildTileCache } from '../../../src/jobs/tile.ts';
 import { buildApp, HOST, type AppOptions } from '../../../src/server/app.ts';
+import { DEFAULT_DISCONNECT_TIMEOUT_MS } from '../../../src/shared/connection.ts';
 import { MANIFEST_FILE } from '../../../src/shared/tiles/cache.ts';
 import type { TileManifest } from '../../../src/shared/tiles/manifest.ts';
 import {
@@ -60,10 +61,16 @@ export interface AppFixture {
   tourOn(folder: string, width: number, height: number, tour?: Partial<Tour>): Promise<string>;
 }
 
-export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
+export const test = base.extend<{
+  app: AppFixture;
+  jobs: AppOptions['jobs'];
+  disconnectTimeoutMs: number;
+}>({
+  /** How long pages wait before saying they are disconnected; tests of that make it short. */
+  disconnectTimeoutMs: [DEFAULT_DISCONNECT_TIMEOUT_MS, { option: true }],
   /** Job runner settings for the app, e.g. a stand-in worker: `test.use({ jobs: { … } })`. */
   jobs: [{}, { option: true }],
-  app: async ({ jobs }, use) => {
+  app: async ({ jobs, disconnectTimeoutMs }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'wt-e2e-'));
     const workspace = resolveWorkspace({ WORKSPACE: dir });
     await ensureWorkspace(workspace);
@@ -73,6 +80,7 @@ export const test = base.extend<{ app: AppFixture; jobs: AppOptions['jobs'] }>({
         workspace,
         port,
         logger: false,
+        disconnectTimeoutMs,
         reveal: async (folder) => void revealed.push(folder),
         ...(jobs ? { jobs } : {}),
       });
