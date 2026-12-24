@@ -399,8 +399,9 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
     const thumbHeight = Math.round((CARD_THUMB_WIDTH * output.height) / output.width);
     const spread = spreadTimes(frames.length);
     const primary = primaryFrame(frames);
-    list.replaceChildren(
-      ...frames.map((frame, i) => {
+    arrange(
+      list,
+      frames.map((frame, i) => {
         const card = cardFor(frame.id);
         const n = i + 1;
         const frameName = frame.label
@@ -469,6 +470,30 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
       void thumbnails?.draw(canvas, frame.rect, ROW_THUMB_WIDTH, height);
     },
   };
+}
+
+/**
+ * Makes `items` the children of `list`, in that order, moving the others around the one that
+ * has focus. An element taken out of the page loses focus even if it goes straight back in, and
+ * Safari and Firefox then drop what was typed into it without a `change` event.
+ */
+function arrange(list: HTMLElement, items: HTMLElement[]) {
+  for (const child of [...list.children]) {
+    if (!items.includes(child as HTMLElement)) child.remove();
+  }
+  const focused = items.findIndex((item) => item.contains(document.activeElement));
+  const fixed = Math.max(0, focused);
+  const start = items[fixed];
+  if (!start) return;
+  if (start.parentElement !== list) list.prepend(start);
+  for (let i = fixed - 1; i >= 0; i--) {
+    const next = items[i + 1]!;
+    if (next.previousElementSibling !== items[i]) next.before(items[i]!);
+  }
+  for (let i = fixed + 1; i < items.length; i++) {
+    const previous = items[i - 1]!;
+    if (previous.nextElementSibling !== items[i]) previous.after(items[i]!);
+  }
 }
 
 /** The frame with its name set, or cleared when `label` is empty. */
