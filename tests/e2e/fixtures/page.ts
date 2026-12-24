@@ -26,3 +26,11 @@ export async function setHidden(page: Page, hidden: boolean): Promise<void> {
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
 }
+
+/** The notice every screen shows when the server can't be reached. */
+export const disconnected = (page: Page) =>
+  page.getByRole('alert').filter({ hasText: 'Disconnected from the server' });
+
+/** Its short goodbye, once the server answers again. */
+export const reconnected = (page: Page) =>
+  page.getByRole('alert').filter({ hasText: 'Reconnected' });

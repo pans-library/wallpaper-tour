@@ -2,7 +2,8 @@
  * The tour being edited, and its saves. Every change is saved on its own shortly after it's
  * made: one PUT at a time, naming the version it was edited from. If the file changed since
  * (another tab, or a hand edit), the server refuses and returns what's on disk; the session
- * stops saving and reports a conflict for the user to settle.
+ * stops saving and reports a conflict for the user to settle. A save that didn't reach the server
+ * is tried again until it does, so the last change isn't left waiting for another one.
  */
 import type { Tour } from '../../shared/tour/types.ts';
 import { api, ApiError, type LoadedTour } from '../api.ts';
@@ -19,6 +20,9 @@ export interface SessionEvents {
 
 /** How long after the last change a save starts. Drags change the tour many times a second. */
 export const SAVE_DELAY_MS = 600;
+
+/** How long after a save that didn't reach the server it is tried again. */
+export const RETRY_DELAY_MS = 3000;
 
 const INITIAL_STATUS: SaveStatus = 'saved';
 
@@ -46,7 +50,11 @@ export class TourSession {
     status: new Set(),
     conflict: new Set(),
   };
-  constructor(loaded: LoadedTour) {
+  readonly #signal: AbortSignal;
+
+  /** `signal` is the screen's: a failed save isn't tried again once the user has left. */
+  constructor(loaded: LoadedTour, signal: AbortSignal) {
+    this.#signal = signal;
     this.slug = loaded.slug;
     this.#tour = loaded.tour;
     this.#version = loaded.version;
@@ -95,17 +103,20 @@ export class TourSession {
     await this.flush();
   }
 
-  #schedule() {
+  #schedule(delay = SAVE_DELAY_MS) {
     if (this.#timer) clearTimeout(this.#timer);
     this.#timer = setTimeout(() => {
       this.#timer = null;
+      // A failed save's retry; the flush on leaving was its last try.
+      if (this.#status === 'failed' && this.#signal.aborted) return;
       void this.flush();
-    }, SAVE_DELAY_MS);
+    }, delay);
   }
 
   async #save(): Promise<void> {
     const sent = this.#tour;
-    this.#setStatus('saving');
+    // A retry keeps saying "Not saved" until it works, rather than flickering with each try.
+    if (this.#status !== 'failed') this.#setStatus('saving');
     this.#saving = (async () => {
       try {
         const saved = await api<LoadedTour>(`/api/tours/${this.slug}`, {
@@ -126,6 +137,9 @@ export class TourSession {
           this.#emit('conflict', err.body.current as LoadedTour);
         } else {
           this.#setStatus('failed');
+          // The server refusing the tour itself won't change by asking again.
+          const refused = err instanceof ApiError && err.status < 500;
+          if (!refused && !this.#signal.aborted) this.#schedule(RETRY_DELAY_MS);
         }
       } finally {
         this.#saving = null;

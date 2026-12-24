@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import type { Frame, Tour } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
+import { disconnected } from './fixtures/page.ts';
 import { screen } from './fixtures/screen.ts';
 import { standIn } from './fixtures/workers.ts';
 
@@ -206,4 +207,30 @@ test('an example tour records fingerprints by default', tagged, async ({ page, a
   });
   await openExport(page, app.origin, slug);
   await expect(dialog(page).getByRole('checkbox', { name: /Record fingerprints/ })).toBeChecked();
+});
+
+test.describe('the server stops while the dialog is open', () => {
+  test.use({ disconnectTimeoutMs: 1000 });
+
+  test(
+    'the notice shows above the dialog with a working button, and outlives the dialog',
+    tagged,
+    async ({ page, app }) => {
+      const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+      await openExport(page, app.origin, slug);
+      await app.stop();
+      const notice = disconnected(page);
+      await expect(notice).toBeVisible();
+      await screen(page, 'Export, disconnected from the server');
+      // A modal dialog blocks everything outside it, so this click proves the notice is inside.
+      await notice.getByRole('button', { name: 'Try now' }).click();
+      await expect(notice.getByRole('button', { name: 'Trying…' })).toBeVisible();
+
+      await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+      await expect(dialog(page)).toHaveCount(0);
+      await expect(notice).toBeVisible();
+      await app.start();
+      await expect(notice).toHaveCount(0);
+    },
+  );
 });

@@ -24,10 +24,10 @@ describe('server', () => {
     expect(HOST).toBe('127.0.0.1');
   });
 
-  it('answers the health check', async () => {
+  it('answers the health check, with the timeout the page should use', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/health' });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ ok: true });
+    expect(res.json()).toEqual({ ok: true, disconnectTimeoutMs: 10_000 });
   });
 
   it('reports the workspace folder and the free space on its disk', async () => {

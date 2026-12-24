@@ -102,7 +102,7 @@ export async function reviewPage(ctx: Ctx): Promise<void> {
   if (signal.aborted) return;
 
   const start = startingPoint(loaded, readRecovery(route.slug));
-  const session = new TourSession(start.loaded);
+  const session = new TourSession(start.loaded, signal);
   if (start.edits) {
     const edits = start.edits;
     session.change(() => edits);

@@ -284,6 +284,8 @@ Decided 2026-12-14, when M2 started:
 - **Provisional tokens.** Colours, type and spacing come from the canvas as CSS variables in `src/web/tokens.css`, with system fonts rather than a web font request. The frame palette grows from the canvas's three colours to eight, leaving a gap around the accent blue and the warning amber. The design system pass reviews and adjusts them.
 - **New tour.** "New tour" in the Library, or the editor opening after a tile job, creates the tour straight away, named after the source with 5K output. The name and size can be changed in the editor. The tour's folder name comes from that first name.
 
+- **Lost contact.** When the page can't reach the server for 10 s, one notice shared by every screen says "Disconnected from the server", with the address to check, a sign that it is trying again and a "Try now" button, so nobody refreshes a page that still works. It clears by itself. Editing goes on meanwhile, and a save that failed is tried again until it works. The page asks `/api/health` every few seconds, and a job's event stream carries a heartbeat, so a quiet job isn't taken for a lost one. `DISCONNECT_TIMEOUT` sets the seconds (decided 2026-12-23).
+
 ### Editor layout
 
 The editor is for taking high-quality frames. Timing waits until export, and a user can stop at stills without ever making a HEIC. The image fills the whole screen, edge to edge, and every control is a small, solid, fixed element with a minimal border: the floating islands of mock 4A, with 4B's out-of-the-way placement and 4C's title and tool bar. Panels can't be hidden. The canvas's "Editor alternates" page holds the three mocks this direction comes from.

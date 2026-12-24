@@ -10,6 +10,7 @@ import { listSources } from './library.ts';
 import { registerRequestGuard } from './request-guard.ts';
 import { tileRoutes } from './tiles-routes.ts';
 import { tourRoutes } from './tours-routes.ts';
+import { DEFAULT_DISCONNECT_TIMEOUT_MS, signOfLifeMs, type Health } from '../shared/connection.ts';
 import type { Workspace } from '../shared/workspace.ts';
 
 /** The server only ever listens on loopback. Remote access is parked (laptop only). */
@@ -31,6 +32,8 @@ export interface AppOptions {
   logger?: boolean;
   /** Job runner settings; tests shorten the progress intervals. */
   jobs?: Omit<JobRunnerOptions, 'workspace'>;
+  /** How long a page waits without contact before it says it is disconnected. */
+  disconnectTimeoutMs?: number;
   /** Shows an export folder; Finder by default. Tests record the call instead. */
   reveal?: Reveal;
 }
@@ -40,6 +43,7 @@ export function buildApp({
   port = DEFAULT_PORT,
   dev = false,
   jobs,
+  disconnectTimeoutMs = DEFAULT_DISCONNECT_TIMEOUT_MS,
   reveal = revealInFinder,
   logger = process.env.NODE_ENV !== 'test',
 }: AppOptions) {
@@ -50,7 +54,7 @@ export function buildApp({
   const runner = new JobRunner({ workspace, ...jobs });
   app.addHook('onClose', () => runner.close());
 
-  app.get('/api/health', async () => ({ ok: true }));
+  app.get('/api/health', async (): Promise<Health> => ({ ok: true, disconnectTimeoutMs }));
 
   // Free space is what the Library header shows next to the tile caches' size.
   app.get('/api/workspace', async () => {
@@ -60,7 +64,7 @@ export function buildApp({
 
   app.get('/api/library', async () => ({ sources: await listSources(workspace) }));
 
-  jobRoutes(app, runner, workspace);
+  jobRoutes(app, runner, workspace, signOfLifeMs(disconnectTimeoutMs));
   tileRoutes(app, workspace, runner);
   tourRoutes(app, workspace);
   exportRoutes(app, workspace, reveal);

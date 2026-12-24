@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
 import { failRequest } from './fixtures/requests.ts';
-import { nextCheck, setHidden } from './fixtures/page.ts';
+import { disconnected, nextCheck, reconnected, setHidden } from './fixtures/page.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
 
 async function noOverflow(page: Page) {
@@ -412,4 +412,42 @@ test('a check under way when the tab is hidden is the last one', library, async 
   });
   await page.clock.runFor('01:00');
   expect(checks, 'no checks after the one under way').toBe(0);
+});
+
+test.describe('the server stops while the Library is open', () => {
+  test.use({ disconnectTimeoutMs: 1000 });
+
+  test(
+    'says it is disconnected and trying again, then catches up without a reload',
+    library,
+    async ({ page, app }) => {
+      await app.addSource('frame_1', 600, 400);
+      await page.goto(`${app.origin}/#/`);
+      const row = (n: number) => page.getByRole('row', { name: new RegExp(`Frame ${n}`) });
+      await expect(row(1)).toBeVisible();
+      await page.evaluate(() => Object.assign(window, { sameLoad: true }));
+
+      await app.stop();
+      const notice = disconnected(page);
+      await expect(notice).toBeVisible();
+      await expect(notice).toContainText(new URL(app.origin).host);
+      await expect(notice).toContainText('Trying to reconnect…');
+      await expect(notice).toContainText('Keep this page open');
+      await expect(row(1)).toBeVisible();
+      await screen(page, 'Library, disconnected from the server');
+      // Trying by hand while it is still stopped says so, and leaves the notice up.
+      await notice.getByRole('button', { name: 'Try now' }).click();
+      await expect(notice.getByRole('button', { name: 'Trying…' })).toBeDisabled();
+      await expect(notice.getByRole('button', { name: 'Try now' })).toBeEnabled();
+      await expect(notice).toBeVisible();
+
+      await app.addSource('frame_2', 600, 400);
+      await app.start();
+      await expect(reconnected(page)).toBeVisible();
+      await expect(notice).toHaveCount(0);
+      await expect(row(2)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      expect(await page.evaluate(() => 'sameLoad' in window)).toBe(true);
+    },
+  );
 });

@@ -289,6 +289,29 @@ describe('job runner', () => {
       await expect(server.close()).resolves.toBeUndefined();
     });
 
+    it('sends heartbeats while a followed job has no news', async () => {
+      const server = buildApp({
+        workspace: ws,
+        jobs: { workerPath: fixture('slow.ts') },
+        disconnectTimeoutMs: 40,
+      });
+      try {
+        const res = await server.inject({
+          method: 'POST',
+          url: '/api/jobs',
+          payload: { kind: 'tile', source: 'sources/source.tif' },
+        });
+        const id = res.json<JobInfo>().id;
+        const streamed = server.inject({ method: 'GET', url: `/api/jobs/${id}/events` });
+        await new Promise((r) => setTimeout(r, 300));
+        await server.inject({ method: 'DELETE', url: `/api/jobs/${id}` });
+        const { body } = await streamed;
+        expect(body.split('event: heartbeat\n').length - 1).toBeGreaterThanOrEqual(2);
+      } finally {
+        await server.close();
+      }
+    });
+
     it('closes while a browser is still following a job', async () => {
       const server = buildApp({ workspace: ws, jobs: { workerPath: fixture('slow.ts') } });
       await server.listen({ host: '127.0.0.1', port: 0 });
