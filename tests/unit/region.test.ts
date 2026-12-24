@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelFor, levelStep, tilesCovering } from '../../src/shared/tiles/region.ts';
+import { levelFor, levelStep, placeTile, tilesCovering } from '../../src/shared/tiles/region.ts';
 
 // 6000 × 4000 needs 13 levels above 1 × 1: 2^13 = 8192 ≥ 6000.
 const P = { width: 6000, height: 4000, maxLevel: 13, tileSize: 512, overlap: 0 };
@@ -44,5 +44,47 @@ describe('tilesCovering', () => {
   it('starts tiles after the first one overlap pixels early', () => {
     const [, second] = tilesCovering({ x: 0, y: 0, w: 1000, h: 10 }, 13, { ...P, overlap: 1 });
     expect(second).toMatchObject({ col: 1, x: 511 });
+  });
+});
+
+describe('placeTile', () => {
+  // Frames whose tiles land between pixels at this size, on an image of 6000 × 4000.
+  const rects = [
+    { x: 1111, y: 777, w: 3333, h: 1875 },
+    { x: 2667, y: 2125, w: 3333, h: 1875 },
+    { x: 7, y: 13, w: 1493, h: 840 },
+  ];
+  const [WIDTH, HEIGHT] = [1277, 718];
+
+  /** How many tiles cover each pixel along one axis. */
+  const cover = (spans: Map<number, [number, number]>, length: number) => {
+    const count = new Array<number>(length).fill(0);
+    for (const [from, size] of spans.values())
+      for (let i = Math.max(0, from); i < Math.min(length, from + size); i++) count[i]!++;
+    return count;
+  };
+
+  it.each([0, 1])('covers every pixel exactly once, with an overlap of %i', (overlap) => {
+    const p = { ...P, overlap };
+    for (const rect of rects) {
+      const level = levelFor(rect.w, WIDTH, p.maxLevel);
+      const step = levelStep(level, p.maxLevel);
+      const size = (index: number, full: number) =>
+        Math.min(p.tileSize + overlap, Math.ceil(full / step) - index * p.tileSize) +
+        (index > 0 ? overlap : 0);
+      const columns = new Map<number, [number, number]>();
+      const rows = new Map<number, [number, number]>();
+      for (const piece of tilesCovering(rect, level, p)) {
+        const tile = { width: size(piece.col, p.width), height: size(piece.row, p.height) };
+        const at = placeTile(piece, tile, rect, WIDTH, HEIGHT, p);
+        expect([at.dx, at.dy, at.dw, at.dh].every(Number.isInteger)).toBe(true);
+        expect(at.sx + at.sw).toBeLessThanOrEqual(tile.width);
+        columns.set(piece.col, [at.dx, at.dw]);
+        rows.set(piece.row, [at.dy, at.dh]);
+      }
+      expect(columns.size).toBeGreaterThan(1);
+      expect(new Set(cover(columns, WIDTH))).toEqual(new Set([1]));
+      expect(new Set(cover(rows, HEIGHT))).toEqual(new Set([1]));
+    }
   });
 });

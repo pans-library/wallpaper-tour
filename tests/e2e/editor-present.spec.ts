@@ -111,6 +111,60 @@ test(
   },
 );
 
+test(
+  'tiles meet without a line between them, and a fade never lets the background through',
+  editor,
+  async ({ page, app }) => {
+    // Sizes that put tile edges between pixels, unlike the frames above.
+    const frames: Frame[] = [
+      { id: 'f01', rect: { x: 1111, y: 777, w: 3333, h: 1875 } },
+      { id: 'f02', rect: { x: 2003, y: 1501, w: 3001, h: 1688 } },
+    ];
+    const slug = await app.tourOn('frame_1', W, H, { frames });
+    await open(page, app.origin, slug);
+    await page.getByRole('button', { name: 'Present' }).click();
+    await page.keyboard.press(' ');
+
+    const seeThrough = () =>
+      shownFrame(page).evaluate((el: HTMLCanvasElement) => {
+        const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+        let count = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i]! < 255) count++;
+        return count;
+      });
+    await expect(shownFrame(page)).toHaveAttribute('data-id', 'f01');
+    await expect(shownFrame(page)).toHaveCSS('opacity', '1');
+    expect(await seeThrough()).toBe(0);
+
+    // Through the whole fade, one of the two frames stays solid.
+    const fade = page.evaluate(
+      () =>
+        new Promise<{ solidest: number; faded: boolean }>((resolve) => {
+          let solidest = 1;
+          let faded = false;
+          const look = () => {
+            const all = [...document.querySelectorAll('.present-frame')];
+            solidest = Math.min(
+              solidest,
+              Math.max(...all.map((el) => Number(getComputedStyle(el).opacity))),
+            );
+            const shown = document.querySelector<HTMLElement>('.present-frame.shown')!;
+            const opacity = Number(getComputedStyle(shown).opacity);
+            if (shown.dataset.id === 'f02') {
+              if (opacity === 1) return resolve({ solidest, faded });
+              if (opacity > 0) faded = true;
+            }
+            requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
+    await page.keyboard.press('ArrowRight');
+    expect(await fade).toEqual({ solidest: 1, faded: true });
+    expect(await seeThrough()).toBe(0);
+  },
+);
+
 test('Present is off until the tour has a frame', editor, async ({ page, app }) => {
   const slug = await app.tourOn('frame_1', W, H);
   await open(page, app.origin, slug);

@@ -69,3 +69,51 @@ export function tilesCovering(rect: Rect, level: number, p: Pyramid): TilePiece[
   }
   return pieces;
 }
+
+/** Where one tile goes in a picture: the part of the tile to use, and whole pixels to fill. */
+export interface TilePlacement {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+}
+
+/**
+ * Places a tile in a `width` × `height` picture of `rect`. Its edges are rounded to whole pixels,
+ * and tiles that meet round the same edge, so they meet exactly. Drawn at fractions of a pixel,
+ * both tiles would only partly cover the pixels between them, and the background would show
+ * through as a line. `tile` is the tile image's own size; its overlap is left out.
+ */
+export function placeTile(
+  piece: Pick<TilePiece, 'col' | 'row' | 'step'>,
+  tile: { width: number; height: number },
+  rect: Rect,
+  width: number,
+  height: number,
+  p: Pick<Pyramid, 'tileSize' | 'overlap'>,
+): TilePlacement {
+  const axis = (index: number, size: number, from: number, scale: number) => {
+    const skip = index > 0 ? p.overlap : 0;
+    const used = Math.min(p.tileSize, size - skip);
+    const start = index * p.tileSize;
+    const edge = (at: number) => Math.round((at * piece.step - from) * scale);
+    const near = edge(start);
+    return { skip, used, near, length: edge(start + used) - near };
+  };
+  const x = axis(piece.col, tile.width, rect.x, width / rect.w);
+  const y = axis(piece.row, tile.height, rect.y, height / rect.h);
+  return {
+    sx: x.skip,
+    sy: y.skip,
+    sw: x.used,
+    sh: y.used,
+    dx: x.near,
+    dy: y.near,
+    dw: x.length,
+    dh: y.length,
+  };
+}

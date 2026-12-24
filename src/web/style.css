@@ -1358,13 +1358,18 @@ a.tour:hover {
 .present-frame {
   grid-area: 1 / 1;
   opacity: 0;
-  transition: opacity var(--fade) linear;
+  /* The old frame stays solid under the new one until the fade is over. Fading both at once
+     would let the background through and darken the picture halfway. */
+  transition: opacity 0s linear var(--fade);
 }
 .present-frame.shown {
+  z-index: 1;
   opacity: 1;
+  transition: opacity var(--fade) linear;
 }
 .present-bar {
   position: absolute;
+  z-index: 2;
   left: 50%;
   bottom: var(--space-4);
   transform: translateX(-50%);

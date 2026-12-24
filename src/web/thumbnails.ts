@@ -5,7 +5,7 @@
  * Either way the tiles come from the same URLs, so the browser's cache usually has them.
  */
 import { parseDzi, type TileGrid } from '../shared/tiles/dzi.ts';
-import { levelFor, tilesCovering } from '../shared/tiles/region.ts';
+import { levelFor, placeTile, tilesCovering } from '../shared/tiles/region.ts';
 import type { Rect } from '../shared/tour/types.ts';
 
 export type { TileGrid };
@@ -53,17 +53,12 @@ export class Thumbnails {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.imageSmoothingQuality = SMOOTH;
-    const k = w / rect.w;
     pieces.forEach((p, i) => {
       const img = loaded[i];
       if (!img) return;
-      ctx.drawImage(
-        img,
-        (p.x - rect.x) * k,
-        (p.y - rect.y) * k,
-        img.naturalWidth * p.step * k,
-        img.naturalHeight * p.step * k,
-      );
+      const tile = { width: img.naturalWidth, height: img.naturalHeight };
+      const at = placeTile(p, tile, rect, w, hgt, grid);
+      ctx.drawImage(img, at.sx, at.sy, at.sw, at.sh, at.dx, at.dy, at.dw, at.dh);
     });
     canvas.dataset.drawn = key;
   }
