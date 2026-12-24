@@ -267,16 +267,16 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.spread.title` | review | Reviewed | blackpan2 | #150 | ee24f43 | baaedc53 |
 | `review.spread.undo` | review | Reviewed | blackpan2 | #150 | ee24f43 | a8283ade |
 | `review.title` | review | Reviewed | blackpan2 | #149 | 16354b0 | 27201a45 |
-| `server.disconnectTimeoutInvalid` | server | Awaiting merge | blackpan2 | #165 |  | d8264395 |
+| `server.disconnectTimeoutInvalid` | server | Reviewed | blackpan2 | #165 | 62dbb62 | d8264395 |
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
-| `shell.connection.body` | shell | Awaiting merge | blackpan2 | #165 |  | ecec0685 |
-| `shell.connection.reconnected` | shell | Awaiting merge | blackpan2 | #165 |  | 20a447db |
-| `shell.connection.title` | shell | Awaiting merge | blackpan2 | #165 |  | 33fc6742 |
-| `shell.connection.trying` | shell | Awaiting merge | blackpan2 | #165 |  | 5dca38fb |
-| `shell.connection.tryingNow` | shell | Awaiting merge | blackpan2 | #165 |  | 3ff51b0b |
-| `shell.connection.tryNow` | shell | Awaiting merge | blackpan2 | #165 |  | 549f5e23 |
+| `shell.connection.body` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | ecec0685 |
+| `shell.connection.reconnected` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 20a447db |
+| `shell.connection.title` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 33fc6742 |
+| `shell.connection.trying` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 5dca38fb |
+| `shell.connection.tryingNow` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 3ff51b0b |
+| `shell.connection.tryNow` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 549f5e23 |
 | `tileJob.aiLabel` | tileJob ⚑ | Reviewed | blackpan2 | #112 | b0a73b6 | b5dcc7c8 |
 | `tileJob.builtOn.libvips.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | aa5140c5 |
 | `tileJob.builtOn.libvips.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 06423e0a |
