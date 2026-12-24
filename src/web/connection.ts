@@ -7,6 +7,9 @@
 import { DEFAULT_DISCONNECT_TIMEOUT_MS, signOfLifeMs, type Health } from '../shared/connection.ts';
 import { api } from './api.ts';
 
+/** When a check is given up, so that a server that hangs doesn't hold up the next one. */
+const GIVE_UP_MS = 5000;
+
 type Listener = (connected: boolean) => void;
 
 export class Connection {
@@ -51,14 +54,18 @@ export class Connection {
     clearTimeout(this.#next);
     const asked = Date.now();
     let answered = false;
+    // A late answer starts the countdown but still counts when it comes: on a page busy drawing,
+    // it can be the page that is slow to read it. Giving up here would discard every answer.
+    const late = setTimeout(() => this.#failed(asked), this.#timeoutMs / 2);
     try {
-      const signal = AbortSignal.timeout(this.#timeoutMs / 2);
+      const signal = AbortSignal.timeout(GIVE_UP_MS);
       const health = await api<Partial<Health>>('/api/health', { signal });
       if (health.disconnectTimeoutMs) this.#timeoutMs = health.disconnectTimeoutMs;
       answered = true;
     } catch {
-      // Refused, too slow, or something else on this port: no contact.
+      // Refused, given up, or something else on this port: no contact.
     }
+    clearTimeout(late);
     if (answered) {
       this.#lastContact = Date.now();
       this.#clearDeadline();

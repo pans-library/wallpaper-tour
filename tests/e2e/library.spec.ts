@@ -418,6 +418,26 @@ test.describe('the server stops while the Library is open', () => {
   test.use({ disconnectTimeoutMs: 1000 });
 
   test(
+    'reconnects when every answer is slow, as on a busy computer',
+    library,
+    async ({ page, app }) => {
+      await app.addSource('frame_1', 600, 400);
+      await page.goto(`${app.origin}/#/`);
+      await expect(page.getByRole('row', { name: /Frame 1/ })).toBeVisible();
+      await app.stop();
+      await expect(disconnected(page)).toBeVisible();
+
+      // Slower than half the timeout, when the page starts to doubt the server is there.
+      await page.route('**/api/health', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await route.continue().catch(() => {});
+      });
+      await app.start();
+      await expect(reconnected(page)).toBeVisible();
+    },
+  );
+
+  test(
     'says it is disconnected and trying again, then catches up without a reload',
     library,
     async ({ page, app }) => {

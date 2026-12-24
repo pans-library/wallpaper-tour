@@ -174,7 +174,8 @@ test('unreadable stored state is ignored', tagged, async ({ page, app }) => {
 });
 
 test.describe('the server stops while editing', () => {
-  test.use({ disconnectTimeoutMs: 1000 });
+  // Long enough that a big window drawn in software, a second a frame, isn't taken for it.
+  test.use({ disconnectTimeoutMs: 4000 });
 
   test(
     'editing goes on while disconnected, and the last change saves by itself afterwards',
@@ -194,9 +195,9 @@ test.describe('the server stops while editing', () => {
       await screen(page, 'Editor, disconnected from the server');
 
       await app.start();
-      await expect(disconnected(page)).toHaveCount(0);
+      await expect(disconnected(page)).toHaveCount(0, { timeout: 20_000 });
       // No further edit: the failed save is tried again on its own.
-      await expect(status).toHaveText('Saved');
+      await expect(status).toHaveText('Saved', { timeout: 20_000 });
       expect((await onDisk(page, app.origin, slug)).tour.frames[0]!.rect.y).toBe(601);
     },
   );
