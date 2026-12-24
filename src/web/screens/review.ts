@@ -12,7 +12,7 @@
  */
 import { estimateExport, estimateHeic } from '../../shared/estimates.ts';
 import { formatBytes } from '../../shared/format.ts';
-import { moveFrame } from '../../shared/tour/frames.ts';
+import { moveFrame, primaryFrame } from '../../shared/tour/frames.ts';
 import { scaleOf } from '../../shared/tour/rules.ts';
 import { parseTime, spreadTimes } from '../../shared/tour/time.ts';
 import type { Frame, Tour } from '../../shared/tour/types.ts';
@@ -398,6 +398,7 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
     const frameSize = formatBytes(estimateExport(output, 1), i18n.language);
     const thumbHeight = Math.round((CARD_THUMB_WIDTH * output.height) / output.width);
     const spread = spreadTimes(frames.length);
+    const primary = primaryFrame(frames);
     list.replaceChildren(
       ...frames.map((frame, i) => {
         const card = cardFor(frame.id);
@@ -417,7 +418,7 @@ function storyboard(i18n: I18n, session: TourSession, list: HTMLOListElement, si
         if (document.activeElement !== card.time && !card.time.hasAttribute('aria-invalid')) {
           card.time.value = frame.time ? shortTime(frame.time) : '';
         }
-        card.primary.checked = frame.isPrimary === true;
+        card.primary.checked = frame === primary;
         card.primary.setAttribute('aria-label', i18n.t('review.card.primaryLabel', { number: n }));
         card.position.textContent = i18n.t('review.card.position', {
           x: numbers.format(frame.rect.x),

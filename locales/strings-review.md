@@ -177,7 +177,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.dialog.summary` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | a6223ff4 |
 | `export.dialog.tryAgain` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | d8b8392e |
 | `export.dialog.unsaved` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | dcc96264 |
-| `export.dialog.useFirstPrimary` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 705135d3 |
 | `library.action.clear` | library | Reviewed | blackpan2 | #126 | 1d0c21d | b40670ed |
 | `library.action.follow` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 46d0200e |
 | `library.action.newTour` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 645547c7 |
@@ -325,7 +324,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `tour.issue.manyFrames` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 8f6067a4 |
 | `tour.issue.noFrames` | tour | Reviewed | blackpan2 | #105 | 7c72c10 | 9416617e |
 | `tour.issue.outsideSource` | tour | Reviewed | blackpan2 | #87 | 208d529 | cd4a558a |
-| `tour.issue.primaryCount` | tour | Reviewed | blackpan2 | #87 | 208d529 | bf7b069a |
 | `tour.issue.sameHour` | tour ⚑ | Reviewed | blackpan2 | #88 | 3cb4e9c | 28c725ae |
 | `tour.issue.schema` | tour | Reviewed | blackpan2 | #87 | 208d529 | 59602284 |
 | `tour.loadFailed.body` | tour | Reviewed | blackpan2 | #149 | 16354b0 | f2a3abf2 |

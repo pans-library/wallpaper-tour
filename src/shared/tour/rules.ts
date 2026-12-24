@@ -28,18 +28,9 @@ export function ruleIssues(tour: Tour): TourIssue[] {
   const issues: TourIssue[] = [];
   const { output, source, frames } = tour;
 
-  // Not in the schema, so tours being built can be saved; both block export.
+  // Not in the schema, so a tour being built can be saved; it blocks export.
   if (frames.length === 0) {
     issues.push({ severity: 'error', code: 'noFrames' });
-  }
-  const primaries = frames.filter((f) => f.isPrimary === true).map((f) => f.id);
-  if (frames.length > 0 && primaries.length !== 1) {
-    issues.push({
-      severity: 'error',
-      code: 'primaryCount',
-      frameIds: primaries,
-      params: { count: primaries.length },
-    });
   }
 
   const seen = new Map<string, number>();

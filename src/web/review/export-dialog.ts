@@ -222,19 +222,7 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
     const items: HTMLElement[] = [];
     const errors = loaded.issues.filter((i) => i.severity === 'error');
     for (const issue of errors) {
-      const text = issueText(i18n, issue);
-      const fix =
-        issue.code === 'primaryCount' && loaded.tour.frames.length > 0
-          ? h.button(
-              {
-                class: 'link-button',
-                type: 'button',
-                on: { click: () => void markFirstPrimary() },
-              },
-              t('export.dialog.useFirstPrimary'),
-            )
-          : null;
-      items.push(h.li({ 'data-code': issue.code }, text, fix && ' ', fix));
+      items.push(h.li({ 'data-code': issue.code }, issueText(i18n, issue)));
     }
     const { status } = loaded.source;
     if (status !== 'ok') {
@@ -248,20 +236,6 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
       );
     }
     return items;
-  }
-
-  /** The fix offered when no frame is primary: the first frame becomes the primary one. */
-  async function markFirstPrimary() {
-    session.change((tour) => ({
-      ...tour,
-      frames: tour.frames.map((f, i) => {
-        const copy = { ...f };
-        if (i === 0) copy.isPrimary = true;
-        else delete copy.isPrimary;
-        return copy;
-      }),
-    }));
-    await check();
   }
 
   async function startExport() {

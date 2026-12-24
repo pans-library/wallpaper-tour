@@ -148,34 +148,26 @@ test.describe('a job that fails', () => {
 });
 
 test(
-  'errors that block export are listed instead; a missing primary frame can be fixed in place',
+  'errors that block export are listed instead; a tour with no primary frame is not one',
   tagged,
   async ({ page, app }) => {
-    const noPrimary = FRAMES.map((f) => {
-      const copy = { ...f };
-      delete copy.isPrimary;
-      return copy;
-    });
-    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: noPrimary });
-    await page.goto(`${app.origin}/#/tours/${slug}/export`);
-    const blockers = dialog(page).locator('.export-blockers');
-    await expect(blockers).toContainText('No frame is marked as primary. Mark exactly one.');
-    await expect(start(page)).toBeDisabled();
-    await screen(page, 'Export, blocked by a tour with no primary frame');
-
-    await blockers.getByRole('button', { name: 'Use frame 1' }).click();
-    await expect(blockers).toBeHidden();
-    await expect(start(page)).toBeEnabled();
-    const saved = await (await page.request.get(`${app.origin}/api/tours/${slug}`)).json();
-    expect(saved.tour.frames.map((f: Frame) => f.isPrimary === true)).toEqual([true, false, false]);
-
     const empty = await app.tourOn('frame_2', W, H, { output: OUTPUT });
     await page.goto(`${app.origin}/#/tours/${empty}/export`);
     await expect(dialog(page).locator('.export-blockers')).toContainText(
       'This tour has no frames yet. Add at least one to export it.',
     );
-    await expect(dialog(page).getByRole('button', { name: 'Use frame 1' })).toHaveCount(0);
     await expect(start(page)).toBeDisabled();
+    await screen(page, 'Export, blocked by a tour with no frames');
+
+    const unmarked = FRAMES.map((f) => {
+      const copy = { ...f };
+      delete copy.isPrimary;
+      return copy;
+    });
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: unmarked });
+    await page.goto(`${app.origin}/#/tours/${slug}/export`);
+    await expect(start(page)).toBeEnabled();
+    await expect(dialog(page).locator('.export-blockers')).toBeHidden();
   },
 );
 

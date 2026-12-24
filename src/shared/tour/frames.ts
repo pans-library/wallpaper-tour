@@ -146,3 +146,15 @@ export function moveFrame<F extends Pick<Frame, 'id'>>(
   rest.splice(to, 0, frame);
   return rest;
 }
+
+/**
+ * The still a dynamic wallpaper shows before its schedule takes over: the frame marked primary,
+ * or the first frame when none is. Only a dynamic wallpaper uses it, so an unmarked tour is
+ * complete as it is, and nothing is written to the tour until someone picks a frame. In a file
+ * edited by hand to mark several, the first of them counts.
+ */
+export function primaryFrame<T extends Pick<Frame, 'isPrimary'>>(
+  frames: readonly T[],
+): T | undefined {
+  return frames.find((f) => f.isPrimary === true) ?? frames[0];
+}
