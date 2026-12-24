@@ -7,7 +7,7 @@ import { listSources } from '../../src/server/library.ts';
 import { buildTileCache } from '../../src/jobs/tile.ts';
 import { cacheName, MANIFEST_FILE } from '../../src/shared/tiles/cache.ts';
 import type { TileManifest } from '../../src/shared/tiles/manifest.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 
 const solid = (width: number, height: number) =>
   sharp({ create: { width, height, channels: 3, background: '#203040' } });
@@ -18,7 +18,7 @@ describe('library', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-library-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await mkdir(join(ws.sources, 'nested', 'deeper'), { recursive: true });
     await solid(40, 30)

@@ -7,6 +7,8 @@ playwright-report/
 /screens/
 .env*
 .DS_Store
+# this checkout's own settings (README, "Settings")
+/config.json
 # local workspace data: sources, tile caches and exports never go in git
 /workspace/
 /tiles/

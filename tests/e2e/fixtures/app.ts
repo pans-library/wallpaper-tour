@@ -17,11 +17,7 @@ import { buildApp, HOST, type AppOptions } from '../../../src/server/app.ts';
 import { DEFAULT_DISCONNECT_TIMEOUT_MS } from '../../../src/shared/connection.ts';
 import { MANIFEST_FILE } from '../../../src/shared/tiles/cache.ts';
 import type { TileManifest } from '../../../src/shared/tiles/manifest.ts';
-import {
-  ensureWorkspace,
-  resolveWorkspace,
-  type Workspace,
-} from '../../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../../src/shared/workspace.ts';
 import { createTour } from '../../../src/shared/tour/store.ts';
 import type { Tour } from '../../../src/shared/tour/types.ts';
 import { makeSourceImage } from '../../helpers/source-image.ts';
@@ -72,7 +68,7 @@ export const test = base.extend<{
   jobs: [{}, { option: true }],
   app: async ({ jobs, disconnectTimeoutMs }, use) => {
     const dir = await mkdtemp(join(tmpdir(), 'wt-e2e-'));
-    const workspace = resolveWorkspace({ WORKSPACE: dir });
+    const workspace = workspaceAt(dir);
     await ensureWorkspace(workspace);
     const revealed: string[] = [];
     const build = (port: number) =>

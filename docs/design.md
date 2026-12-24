@@ -184,7 +184,7 @@ The server itself never does heavy pixel work. Tiling and export run as jobs: th
 The job runner starts each tile or export job as a child process running the same code as the `tile` and `export` commands. It streams the job's progress to the browser over server-sent events. One job runs at a time, and each process exits when finished, freeing its memory.
 
 1. The user opens the app.
-2. The server works in one workspace folder, set with the `WORKSPACE` environment variable when it starts (`WORKSPACE=~/Pictures/tours npm start`). Without it, the workspace is `workspace/` in the checkout, which git ignores. Nothing is stored between runs (decided 2026-12-14). The app opens on the Library, which lists the source images inside the workspace. A browser can't pass a file path to the server, and uploading a multi-GB file to your own machine would be wasteful.
+2. The server works in one workspace folder, a setting read when it starts (see Settings below). Without it, the workspace is `workspace/` in the checkout, which git ignores. The app stores nothing between runs (decided 2026-12-14). The app opens on the Library, which lists the source images inside the workspace. A browser can't pass a file path to the server, and uploading a multi-GB file to your own machine would be wasteful.
 
    The server creates four fixed subfolders: `sources/` (the Library lists images at any depth here, so `source.path` reads like `sources/orion-nebula/Full-Res-For-Print.tif`; a large image can be a link to a file elsewhere, but links to folders aren't followed, so the Library never walks outside `sources/`: decided 2026-12-14), `tiles/` (one cache per source, see below), `tours/<name>/tour.json` and `exports/<name>/`.
 3. The user picks an image.
@@ -195,6 +195,15 @@ The job runner starts each tile or export job as a child process running the sam
 8. The user clicks "Review frames". The editor closes, freeing the viewer's memory, and the storyboard page opens: reorder, name, primary frame and timing.
 9. The user clicks "Export". The job runner starts an export job from `tour.json`.
 10. The app shows a progress bar, then opens the export folder.
+
+### Settings
+
+A few things can be set: the workspace, the port and the disconnected timeout. The [README](../README.md#settings) lists them with their defaults. `src/shared/settings.ts` is the only place they are read, so the server, the jobs and the commands always agree (decided 2026-12-24):
+
+- **Where from:** the environment variable, else an optional `config.json` at the top of the checkout, else the default. Variables come first so that a single run, a test or `npm run review` can differ without touching the file. The file can't live in the workspace, because it says where the workspace is.
+- **Only people write the file.** The app reads it when it starts and never changes it, so it still stores nothing between runs. It is plain JSON, like the tours.
+- **Mistakes stop the start.** A bad value, or a name that isn't a setting, is reported with where it was found, and nothing runs. Guessing could mean working in the wrong folder.
+- **Development settings** (`WT_DEV`, and `WT_PROGRESS_MS` from the server to its jobs) are read in the same place but only from the environment.
 
 ### Browser vs Electron
 
@@ -280,11 +289,11 @@ Decided 2026-12-14, when M2 started:
 
 - **Plain TypeScript and the DOM, no UI framework.** Each screen is a function that draws into the page and is torn down through an `AbortSignal` when the user leaves it. This adds no dependency and suits OpenSeadragon's imperative API. Elements are built with a small helper (`h.div(…)`) whose tag is a property name, so the lint rule against hard-coded text still checks every text child.
 - **Hash routing** (`#/`, `#/tile/<source>`, `#/tours/<name>`, `…/review`, `…/export`). The server only serves `index.html`, and every screen survives a reload.
-- **No workspace chooser.** The workspace is set only by `WORKSPACE` (see Job runner and the user workflow), so screen 1 of the canvas becomes the Library's first-run state. When `sources/` is empty, the Library says where the workspace is, what goes in `sources/` and how to start with a different folder.
+- **No workspace chooser.** The workspace is set only by the `workspace` setting (see Job runner and the user workflow), so screen 1 of the canvas becomes the Library's first-run state. When `sources/` is empty, the Library says where the workspace is, what goes in `sources/` and how to start with a different folder.
 - **Provisional tokens.** Colours, type and spacing come from the canvas as CSS variables in `src/web/tokens.css`, with system fonts rather than a web font request. The frame palette grows from the canvas's three colours to eight, leaving a gap around the accent blue and the warning amber. The design system pass reviews and adjusts them.
 - **New tour.** "New tour" in the Library, or the editor opening after a tile job, creates the tour straight away, named after the source with 5K output. The name and size can be changed in the editor. The tour's folder name comes from that first name.
 
-- **Lost contact.** When the page can't reach the server for 10 s, one notice shared by every screen says "Disconnected from the server", with the address to check, a sign that it is trying again and a "Try now" button, so nobody refreshes a page that still works. It clears by itself. Editing goes on meanwhile, and a save that failed is tried again until it works. The page asks `/api/health` every few seconds, and a job's event stream carries a heartbeat, so a quiet job isn't taken for a lost one. `DISCONNECT_TIMEOUT` sets the seconds (decided 2026-12-23).
+- **Lost contact.** When the page can't reach the server for 10 s, one notice shared by every screen says "Disconnected from the server", with the address to check, a sign that it is trying again and a "Try now" button, so nobody refreshes a page that still works. It clears by itself. Editing goes on meanwhile, and a save that failed is tried again until it works. The page asks `/api/health` every few seconds, and a job's event stream carries a heartbeat, so a quiet job isn't taken for a lost one. The `disconnectTimeout` setting changes the 10 s (decided 2026-12-23).
 
 ### Editor layout
 

@@ -18,7 +18,7 @@ import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { buildTileCache } from '../../src/jobs/tile.ts';
 import { buildApp } from '../../src/server/app.ts';
-import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt } from '../../src/shared/workspace.ts';
 import { closeTo, expectedColour, makeSourceImage, TOLERANCE } from '../helpers/source-image.ts';
 
 const OSD_SCRIPT = createRequire(import.meta.url).resolve(
@@ -154,7 +154,7 @@ test('a cache rebuilt while it is viewed keeps loading, and a reload shows the n
 }) => {
   test.setTimeout(60_000);
   const dir = await mkdtemp(join(tmpdir(), 'wt-rebuild-e2e-'));
-  const workspace = resolveWorkspace({ WORKSPACE: join(dir, 'workspace') });
+  const workspace = workspaceAt(join(dir, 'workspace'));
   await ensureWorkspace(workspace);
   const app = buildApp({ workspace, port: 0, logger: false });
   // Tile answers as the server sent them (the browser reports a revalidated tile as a 200).

@@ -14,6 +14,7 @@ import { rm } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { JobError, JobInfo, JobKind, JobParams, WorkerMessage } from '../shared/jobs.ts';
+import { workerEnv } from '../shared/settings.ts';
 import type { Workspace } from '../shared/workspace.ts';
 
 const WORKER = fileURLToPath(new URL('../jobs/worker.ts', import.meta.url));
@@ -111,8 +112,7 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
       env: {
         ...process.env,
         ...this.#workerEnv,
-        WORKSPACE: this.#workspace.root,
-        WT_PROGRESS_MS: String(this.#workerProgressMs),
+        ...workerEnv(this.#workspace, this.#workerProgressMs),
       },
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
       serialization: 'json',

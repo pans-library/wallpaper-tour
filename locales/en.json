@@ -468,8 +468,19 @@
       }
     }
   },
+  "settings": {
+    "error": {
+      "title": "Wallpaper Tour didn't start. Fix this in its settings, then try again:",
+      "workspace": "{setting} is {value}, but it must be the path of a folder.",
+      "port": "{setting} is {value}, but it must be a whole number from 1 to 65535.",
+      "disconnectTimeout": "{setting} is {value}, but it must be a number of seconds from 1 to 3600.",
+      "unknown": "{file}: there is no setting called {name}. The settings are: {names}.",
+      "notJson": "{file} isn't valid JSON. {detail}",
+      "notObject": "{file} must be a JSON object: settings inside one pair of braces.",
+      "unreadable": "{file} couldn't be read. {detail}"
+    }
+  },
   "server": {
-    "disconnectTimeoutInvalid": "DISCONNECT_TIMEOUT is {value}, but it must be a number of seconds from 1 to 3600. Using {seconds}.",
     "sweep": {
       "removed": "Removed {count, plural, one {# half-written folder} other {# half-written folders}} left by jobs that didn't finish, freeing {size}: {names}.",
       "restored": "Put back {to}: a rebuild stopped after moving it aside to {name}."

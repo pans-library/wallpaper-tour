@@ -21,11 +21,11 @@ import {
   removeCaches,
   sha256File,
 } from '../shared/tiles/inventory.ts';
+import { startSettings } from '../shared/settings.ts';
 import {
   ensureWorkspace,
   isInside,
   resolveInWorkspace,
-  resolveWorkspace,
   toWorkspacePath,
   type Workspace,
 } from '../shared/workspace.ts';
@@ -48,7 +48,7 @@ export function toSourcePath(ws: Workspace, arg: string, cwd = process.cwd()): s
 }
 
 /** Runs the command; returns the exit code. */
-export async function main(argv: string[], io: Io, env = process.env): Promise<number> {
+export async function main(argv: string[], io: Io, ws: Workspace): Promise<number> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -61,7 +61,6 @@ export async function main(argv: string[], io: Io, env = process.env): Promise<n
     },
   });
   const { t } = await createI18n();
-  const ws = resolveWorkspace(env);
   await ensureWorkspace(ws);
 
   if (values.help) {
@@ -200,7 +199,8 @@ async function verify(ws: Workspace, sourcePath: string, t: T, io: Io): Promise<
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const tty = process.stdout.isTTY;
   let last = 0;
-  const code = await main(process.argv.slice(2), {
+  const { workspace } = await startSettings();
+  const io: Io = {
     out: (line) => {
       if (tty && last) process.stdout.write('\n');
       last = 0;
@@ -214,6 +214,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       else console.log(line);
       last = now;
     },
-  });
-  process.exitCode = code;
+  };
+  process.exitCode = await main(process.argv.slice(2), io, workspace);
 }

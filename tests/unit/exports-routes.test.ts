@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../src/server/app.ts';
 import { RevealUnsupportedError } from '../../src/server/exports-routes.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 
 describe('POST /api/exports/:slug/reveal', () => {
   let dir: string;
@@ -15,7 +15,7 @@ describe('POST /api/exports/:slug/reveal', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-exports-'));
-    workspace = resolveWorkspace({ WORKSPACE: dir });
+    workspace = workspaceAt(dir);
     await ensureWorkspace(workspace);
     await mkdir(join(workspace.exports, 'orion'));
     app = buildApp({

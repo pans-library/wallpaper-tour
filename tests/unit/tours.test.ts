@@ -6,7 +6,7 @@ import { buildApp } from '../../src/server/app.ts';
 import { versionFromIfMatch } from '../../src/server/tours-routes.ts';
 import { isSlug, slugify, type LoadedTour } from '../../src/shared/tour/store.ts';
 import type { Tour } from '../../src/shared/tour/types.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
 
 const fixture = async (): Promise<Tour> =>
@@ -45,7 +45,7 @@ describe('project API', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-tours-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await makeSourceImage(ws.sources, 2000, 1200, 'tif');
     app = buildApp({ workspace: ws });

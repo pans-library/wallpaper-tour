@@ -2,12 +2,10 @@
  * The workspace folder: where sources, tile caches, tours and exports live. Node only (server,
  * jobs and CLI). See docs/design.md, "Job runner and the user workflow".
  *
- * The folder comes from the WORKSPACE environment variable, and defaults to `workspace/` in the
- * checkout (git-ignored). Nothing is stored between runs.
+ * Which folder it is comes from settings.ts.
  */
 import { mkdir } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /** The fixed subfolders, created on start. */
 export const WORKSPACE_FOLDERS = ['sources', 'tiles', 'tours', 'exports'] as const;
@@ -21,18 +19,9 @@ export interface Workspace {
   exports: string;
 }
 
-const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
-
-/** The default workspace: `workspace/` in the checkout. */
-export const DEFAULT_WORKSPACE = resolve(repoRoot, 'workspace');
-
-/** Resolves the workspace from WORKSPACE (relative paths are taken from `cwd`). */
-export function resolveWorkspace(
-  env: Record<string, string | undefined> = process.env,
-  cwd: string = process.cwd(),
-): Workspace {
-  const configured = env.WORKSPACE?.trim();
-  const root = configured ? resolve(cwd, configured) : DEFAULT_WORKSPACE;
+/** The workspace in this folder. Which folder is a setting: see settings.ts. */
+export function workspaceAt(folder: string): Workspace {
+  const root = resolve(folder);
   return {
     root,
     sources: resolve(root, 'sources'),

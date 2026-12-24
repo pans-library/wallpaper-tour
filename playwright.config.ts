@@ -82,6 +82,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm start',
     url: 'http://127.0.0.1:4317/api/health',
+    // Whatever port the checkout's config.json sets, the tests look here.
+    env: { PORT: '4317' },
     reuseExistingServer: !process.env.CI,
   },
 });

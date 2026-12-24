@@ -4,19 +4,13 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { main, toSourcePath } from '../../src/jobs/tile-cli.ts';
 import { sha256File } from '../../src/shared/tiles/inventory.ts';
-import { resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
 
 async function run(ws: Workspace, ...argv: string[]) {
   const out: string[] = [];
   const err: string[] = [];
-  const code = await main(
-    argv,
-    { out: (l) => out.push(l), err: (l) => err.push(l) },
-    {
-      WORKSPACE: ws.root,
-    },
-  );
+  const code = await main(argv, { out: (l) => out.push(l), err: (l) => err.push(l) }, ws);
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
 
@@ -29,7 +23,7 @@ describe('tile CLI', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-cli-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await mkdir(ws.sources, { recursive: true });
     await makeSourceImage(ws.sources, 300, 200, 'png');
     await mkdir(join(ws.sources, 'b'), { recursive: true });

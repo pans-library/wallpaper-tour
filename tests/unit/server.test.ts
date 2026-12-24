@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, HOST } from '../../src/server/app.ts';
-import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt } from '../../src/shared/workspace.ts';
 
 describe('server', () => {
   let dir: string;
@@ -11,7 +11,7 @@ describe('server', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-server-'));
-    const workspace = resolveWorkspace({ WORKSPACE: dir });
+    const workspace = workspaceAt(dir);
     await ensureWorkspace(workspace);
     app = buildApp({ workspace });
   });

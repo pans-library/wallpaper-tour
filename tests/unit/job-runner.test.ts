@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../src/server/app.ts';
 import { JobBusyError, JobRunner } from '../../src/server/job-runner.ts';
 import type { JobInfo } from '../../src/shared/jobs.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
 
 const fixture = (name: string) => resolve(import.meta.dirname, '../fixtures/workers', name);
@@ -37,7 +37,7 @@ describe('job runner', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-jobs-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await makeSourceImage(ws.sources, 600, 400, 'tif');
   });
@@ -45,7 +45,8 @@ describe('job runner', () => {
 
   describe('one job at a time', () => {
     const runner = new JobRunner({
-      workspace: resolveWorkspace({}),
+      // Its worker stands in for a job and touches no files.
+      workspace: workspaceAt(tmpdir()),
       workerPath: fixture('slow.ts'),
       progressThrottleMs: 0,
     });

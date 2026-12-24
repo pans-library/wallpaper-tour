@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import { buildTileCache } from '../../src/jobs/tile.ts';
 import { buildApp } from '../../src/server/app.ts';
 import { TILE_SETTINGS, type TileSettings } from '../../src/shared/tiles/manifest.ts';
-import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt } from '../../src/shared/workspace.ts';
 
 const OSD_SCRIPT = createRequire(import.meta.url).resolve(
   'openseadragon/build/openseadragon/openseadragon.min.js',
@@ -34,7 +34,7 @@ export interface CacheInfo {
  */
 export async function twoCaches(page: Page, width: number, height: number) {
   const dir = await mkdtemp(join(tmpdir(), 'wt-tiles-e2e-'));
-  const workspace = resolveWorkspace({ WORKSPACE: dir });
+  const workspace = workspaceAt(dir);
   await ensureWorkspace(workspace);
   const app = buildApp({ workspace, port: 0, logger: false });
   const close = async () => {
