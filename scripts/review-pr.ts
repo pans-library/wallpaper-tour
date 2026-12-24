@@ -31,8 +31,7 @@ import {
 } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
-
-export const DEFAULT_PORT = 4317;
+import { DEFAULT_PORT, readSettings } from '../src/shared/settings.ts';
 
 export interface ReviewArgs {
   /** A PR number, or `all` with `--clean`. */
@@ -256,10 +255,7 @@ async function main(argv: readonly string[]) {
 
   const workspace =
     args.workspace ??
-    prepareWorkspace(
-      dir,
-      process.env.WORKSPACE ? resolve(process.env.WORKSPACE) : join(mainCheckout, 'workspace'),
-    );
+    prepareWorkspace(dir, readSettings(process.env, { checkout: mainCheckout }).workspace.root);
   const port = args.port ?? (await pickPort(DEFAULT_PORT, portIsFree));
   const url = `http://127.0.0.1:${port}/`;
 

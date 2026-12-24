@@ -2,13 +2,13 @@
  * A job's child process. The server's job runner forks this file with the job's kind and
  * parameters; it runs the same code as the CLI, reports over IPC and exits, freeing its memory.
  *   node src/jobs/worker.ts <kind> <params-json>
- * WORKSPACE says which workspace; WT_PROGRESS_MS how often to report progress.
+ * Its environment says which workspace, and how often to report progress (settings.ts).
  * Cancelling is SIGTERM's default: the process ends at once, libvips with it, and the runner
  * removes the temporary folder this reported.
  */
 import { basename } from 'node:path';
 import type { JobKind, JobParams, WorkerMessage } from '../shared/jobs.ts';
-import { resolveWorkspace } from '../shared/workspace.ts';
+import { workerSettings } from '../shared/settings.ts';
 import { exportTour, ExportJobError } from './export.ts';
 import { buildTileCache, TileJobError } from './tile.ts';
 
@@ -22,15 +22,14 @@ function send(message: WorkerMessage): Promise<void> {
 }
 
 async function run(kind: JobKind, params: unknown): Promise<unknown> {
-  const workspace = resolveWorkspace();
-  const progressIntervalMs = Number(process.env.WT_PROGRESS_MS ?? 1000);
+  const { workspace, progressMs } = workerSettings();
   switch (kind) {
     case 'tile': {
       const { source } = params as JobParams['tile'];
       const { dir, manifest } = await buildTileCache({
         workspace,
         sourcePath: source,
-        progressIntervalMs,
+        progressIntervalMs: progressMs,
         onTempDir: (dir) => void send({ type: 'temp', dir }),
         onProgress: ({ done, total }) => void send({ type: 'progress', done, total }),
       });

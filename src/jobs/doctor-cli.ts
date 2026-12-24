@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { formatBytes } from '../shared/format.ts';
 import { createI18n } from '../shared/i18n.ts';
-import { ensureWorkspace, resolveWorkspace } from '../shared/workspace.ts';
+import { startSettings, type Settings } from '../shared/settings.ts';
+import { ensureWorkspace } from '../shared/workspace.ts';
 import { removeHalfWritten, runChecks, type CheckResult, type DoctorOptions } from './doctor.ts';
 
 type T = Awaited<ReturnType<typeof createI18n>>['t'];
@@ -45,7 +46,7 @@ export function printChecks(t: T, checks: CheckResult[], out: (line: string) => 
 export async function main(
   argv: string[],
   out: (line: string) => void,
-  env = process.env,
+  { workspace, port }: Pick<Settings, 'workspace' | 'port'>,
   options: Omit<DoctorOptions, 'workspace'> & {
     /** For tests: whether the server is running a job. */
     jobRunning?: () => Promise<boolean>;
@@ -53,12 +54,11 @@ export async function main(
 ): Promise<number> {
   const { values } = parseArgs({ args: argv, options: { fix: { type: 'boolean' } } });
   const { t } = await createI18n();
-  const workspace = resolveWorkspace(env);
   await ensureWorkspace(workspace);
   out(t('cli.doctor.title', { workspace: workspace.root }));
   out('');
   if (values.fix) {
-    const jobRunning = options.jobRunning ?? (() => serverJobRunning(env));
+    const jobRunning = options.jobRunning ?? (() => serverJobRunning(port));
     if (await jobRunning()) {
       out(t('cli.doctor.fixBusy'));
     } else {
@@ -77,11 +77,10 @@ export async function main(
  * Whether the server on this Mac reports a running job. No server answering means nothing is
  * running: jobs are the server's child processes and stop with it.
  */
-export async function serverJobRunning(env = process.env): Promise<boolean> {
+export async function serverJobRunning(port: number): Promise<boolean> {
   try {
     // Loaded here so a broken install still gets every other check.
-    const { DEFAULT_PORT, HOST } = await import('../server/app.ts');
-    const port = Number(env.PORT ?? DEFAULT_PORT);
+    const { HOST } = await import('../server/app.ts');
     const res = await fetch(`http://${HOST}:${port}/api/jobs`, {
       signal: AbortSignal.timeout(2000),
     });
@@ -94,5 +93,9 @@ export async function serverJobRunning(env = process.env): Promise<boolean> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = await main(process.argv.slice(2), (line) => console.log(line));
+  process.exitCode = await main(
+    process.argv.slice(2),
+    (line) => console.log(line),
+    await startSettings(),
+  );
 }

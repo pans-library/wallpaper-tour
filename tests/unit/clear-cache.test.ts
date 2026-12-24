@@ -6,7 +6,7 @@ import { buildTileCache } from '../../src/jobs/tile.ts';
 import { buildApp } from '../../src/server/app.ts';
 import type { JobInfo } from '../../src/shared/jobs.ts';
 import { clearCache } from '../../src/shared/tiles/clear.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
 
 const slow = resolve(import.meta.dirname, '../fixtures/workers/slow.ts');
@@ -20,7 +20,7 @@ describe('clearing a tile cache', () => {
 
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-clear-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     for (const [folder, w, h] of [
       ['frame_1', 600, 400],

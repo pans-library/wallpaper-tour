@@ -7,7 +7,7 @@ import { buildTileCache } from '../../src/jobs/tile.ts';
 import { buildApp } from '../../src/server/app.ts';
 import { MANIFEST_FILE } from '../../src/shared/tiles/cache.ts';
 import type { TileManifest } from '../../src/shared/tiles/manifest.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { closeTo, expectedColour, makeSourceImage } from '../helpers/source-image.ts';
 
 const W = 600;
@@ -20,7 +20,7 @@ describe('tile serving', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-serve-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await makeSourceImage(ws.sources, W, H, 'tif');
     await buildTileCache({ workspace: ws, sourcePath: 'sources/source.tif' });

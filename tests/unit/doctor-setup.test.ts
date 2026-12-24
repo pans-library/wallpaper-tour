@@ -7,7 +7,8 @@ import { main as doctor } from '../../src/jobs/doctor-cli.ts';
 import { checkNode, runChecks } from '../../src/jobs/doctor.ts';
 import { main as setup } from '../../src/jobs/setup-cli.ts';
 import { buildTileCache } from '../../src/jobs/tile.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { DEFAULT_PORT } from '../../src/shared/settings.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
 
 const noWallpapper = { findWallpapper: async () => null };
@@ -52,7 +53,7 @@ describe('doctor and setup', () => {
   let ws: Workspace;
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-doctor-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
   });
   afterEach(() => rm(dir, { recursive: true, force: true }));
@@ -61,7 +62,8 @@ describe('doctor and setup', () => {
     const out: string[] = [];
     return { out, push: (l: string) => out.push(l) };
   };
-  const env = () => ({ WORKSPACE: dir });
+
+  const at = () => ({ workspace: ws, port: DEFAULT_PORT });
 
   it('needs Node 26 or later', () => {
     expect(checkNode('26.15.0').status).toBe('ok');
@@ -70,12 +72,12 @@ describe('doctor and setup', () => {
 
   it('passes a fresh workspace, and only warns when wallpapper is missing', async () => {
     const { out, push } = lines();
-    expect(await doctor([], push, env(), withWallpapper)).toBe(0);
+    expect(await doctor([], push, at(), withWallpapper)).toBe(0);
     expect(out.slice(2, -2).every((l) => l.startsWith('✓ '))).toBe(true);
     expect(out.at(-1)).toBe('Everything looks fine.');
 
     const missing = lines();
-    expect(await doctor([], missing.push, env(), noWallpapper)).toBe(0);
+    expect(await doctor([], missing.push, at(), noWallpapper)).toBe(0);
     expect(missing.out).toContain(
       "! wallpapper isn't installed. It's only needed to turn an export into a HEIC, on a Mac.",
     );
@@ -84,7 +86,7 @@ describe('doctor and setup', () => {
 
   it('fails on an old Node, and exits 1', async () => {
     const { out, push } = lines();
-    expect(await doctor([], push, env(), { ...withWallpapper, nodeVersion: '24.0.0' })).toBe(1);
+    expect(await doctor([], push, at(), { ...withWallpapper, nodeVersion: '24.0.0' })).toBe(1);
     expect(out.find((l) => l.startsWith('✗'))).toMatch(/^✗ Node 24\.0\.0 is too old/);
     expect(out.at(-1)).toBe('1 problem needs fixing before the app will work.');
   });
@@ -121,7 +123,7 @@ describe('doctor and setup', () => {
     expect(checks.every((c) => c.status !== 'fail')).toBe(true);
 
     const { out, push } = lines();
-    expect(await doctor(['--fix'], push, env(), { ...withWallpapper, jobRunning: idle })).toBe(0);
+    expect(await doctor(['--fix'], push, at(), { ...withWallpapper, jobRunning: idle })).toBe(0);
     expect(out).toContain('Removed .tmp-a-1x1-ab (3 bytes).');
     expect(out).toContain('Removed .tmp-tour-cd (3 bytes).');
     expect(out.join('\n')).not.toContain('half-written');
@@ -139,7 +141,7 @@ describe('doctor and setup', () => {
       await writeFile(join(aside, 'kept'), 'old');
     }
     const { out, push } = lines();
-    await doctor(['--fix'], push, env(), { ...withWallpapper, jobRunning: idle });
+    await doctor(['--fix'], push, at(), { ...withWallpapper, jobRunning: idle });
     expect(await readFile(join(ws.tiles, 'frame_1-10x10', 'kept'), 'utf8')).toBe('old');
     expect(await readFile(join(ws.exports, 'frame_2', 'kept'), 'utf8')).toBe('old');
     expect(await readdir(ws.tiles)).toEqual(['frame_1-10x10']);
@@ -154,7 +156,7 @@ describe('doctor and setup', () => {
     await mkdir(live);
     await writeFile(join(live, 'x'), 'abc');
     const { out, push } = lines();
-    await doctor(['--fix'], push, env(), { ...withWallpapper, jobRunning: async () => true });
+    await doctor(['--fix'], push, at(), { ...withWallpapper, jobRunning: async () => true });
     expect(await readdir(ws.tiles)).toEqual(['.tmp-frame_1-10x10-0123abcd']);
     expect(out).toContain(
       'A job is running, so --fix left the half-written folders alone. Run it again once the job has finished.',
@@ -163,7 +165,7 @@ describe('doctor and setup', () => {
 
   it('setup: explains where to put a source when there is none', async () => {
     const { out, push } = lines();
-    expect(await setup([], { out: push, err: push }, env(), withWallpapper)).toBe(0);
+    expect(await setup([], { out: push, err: push }, ws, withWallpapper)).toBe(0);
     expect(out.at(-1)).toBe(
       `No source images yet. Download one (examples/README.md links the Orion Nebula image), put it in ${ws.sources}, and run scripts/setup again.`,
     );
@@ -172,7 +174,7 @@ describe('doctor and setup', () => {
   it('setup: tiles the only untiled source, then says how to start the app', async () => {
     await makeSourceImage(ws.sources, 300, 200, 'png');
     const { out, push } = lines();
-    expect(await setup([], { out: push, err: push }, env(), withWallpapper)).toBe(0);
+    expect(await setup([], { out: push, err: push }, ws, withWallpapper)).toBe(0);
     expect(out.join('\n')).toMatch(
       /Tiling sources\/source\.png \(300 × 200 px\)\. It needs about .+ of disk; .+ is free\.\n/,
     );
@@ -183,7 +185,7 @@ describe('doctor and setup', () => {
     expect(await readdir(ws.tiles)).toEqual(['source-300x200']);
 
     const again = lines();
-    expect(await setup([], { out: again.push, err: again.push }, env(), withWallpapper)).toBe(0);
+    expect(await setup([], { out: again.push, err: again.push }, ws, withWallpapper)).toBe(0);
     expect(again.out).toContain('Every source in the workspace already has a tile cache.');
   });
 
@@ -192,18 +194,13 @@ describe('doctor and setup', () => {
     await mkdir(join(ws.sources, 'b'));
     await makeSourceImage(join(ws.sources, 'b'), 100, 80, 'jpg');
     const { out, push } = lines();
-    expect(await setup([], { out: push, err: push }, env(), withWallpapper)).toBe(2);
+    expect(await setup([], { out: push, err: push }, ws, withWallpapper)).toBe(2);
     expect(out.at(-1)).toBe(
       'Several sources have no tile cache yet. Run scripts/setup again with the one to tile first:\n  sources/b/source.jpg\n  sources/source.png',
     );
     const pick = lines();
     expect(
-      await setup(
-        ['sources/b/source.jpg'],
-        { out: pick.push, err: pick.push },
-        env(),
-        withWallpapper,
-      ),
+      await setup(['sources/b/source.jpg'], { out: pick.push, err: pick.push }, ws, withWallpapper),
     ).toBe(0);
     expect(await readdir(ws.tiles)).toEqual(['b-source-100x80']);
   });
@@ -211,14 +208,14 @@ describe('doctor and setup', () => {
   it('setup: stops before tiling a source the disk has no room for, and on a failed check', async () => {
     await hugePng(join(ws.sources, 'huge.png'), 100_000_000, 100_000_000);
     const { out, push } = lines();
-    expect(await setup([], { out: push, err: push }, env(), withWallpapper)).toBe(1);
+    expect(await setup([], { out: push, err: push }, ws, withWallpapper)).toBe(1);
     expect(out.at(-1)).toMatch(
       /^Not enough free disk space to tile sources\/huge\.png: it needs about [\d,.]+ TB, and .+ is free\.$/,
     );
     expect(await readdir(ws.tiles)).toEqual([]);
 
     const old = lines();
-    const code = await setup([], { out: old.push, err: old.push }, env(), {
+    const code = await setup([], { out: old.push, err: old.push }, ws, {
       ...withWallpapper,
       nodeVersion: '20.0.0',
     });

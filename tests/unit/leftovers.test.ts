@@ -7,14 +7,14 @@ import { serverJobRunning } from '../../src/jobs/doctor-cli.ts';
 import { buildApp } from '../../src/server/app.ts';
 import { sweepLeftovers } from '../../src/server/sweep.ts';
 import { asideName } from '../../src/shared/tiles/cache.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 
 describe('half-written job folders', () => {
   let dir: string;
   let ws: Workspace;
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-leftovers-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
   });
   afterEach(() => rm(dir, { recursive: true, force: true }));
@@ -88,18 +88,18 @@ describe('half-written job folders', () => {
     await app.listen({ host: '127.0.0.1', port: 0 });
     const { port } = app.server.address() as { port: number };
     try {
-      expect(await serverJobRunning({ PORT: String(port) })).toBe(false);
+      expect(await serverJobRunning(port)).toBe(false);
     } finally {
       await app.close();
     }
-    expect(await serverJobRunning({ PORT: String(port) })).toBe(false);
+    expect(await serverJobRunning(port)).toBe(false);
 
     // What the server answers with a job running, as GET /api/jobs shapes it.
     const busy = createServer((_req, res) => res.end(JSON.stringify({ running: { id: 'j1' } })));
     await new Promise<void>((resolve) => busy.listen(0, '127.0.0.1', resolve));
     try {
       const busyPort = (busy.address() as { port: number }).port;
-      expect(await serverJobRunning({ PORT: String(busyPort) })).toBe(true);
+      expect(await serverJobRunning(busyPort)).toBe(true);
     } finally {
       busy.close();
     }

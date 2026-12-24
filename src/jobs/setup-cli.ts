@@ -12,7 +12,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatBytes } from '../shared/format.ts';
 import { createI18n } from '../shared/i18n.ts';
-import { ensureWorkspace, resolveWorkspace } from '../shared/workspace.ts';
+import { startSettings } from '../shared/settings.ts';
+import { ensureWorkspace, type Workspace } from '../shared/workspace.ts';
 import { printChecks } from './doctor-cli.ts';
 import { freeBytes, runChecks, untiledSources, type DoctorOptions } from './doctor.ts';
 import { main as tileMain, toSourcePath } from './tile-cli.ts';
@@ -26,11 +27,10 @@ interface Io {
 export async function main(
   argv: string[],
   io: Io,
-  env = process.env,
+  ws: Workspace,
   options: Omit<DoctorOptions, 'workspace'> = {},
 ): Promise<number> {
   const { t } = await createI18n();
-  const ws = resolveWorkspace(env);
   await ensureWorkspace(ws);
 
   io.out(t('cli.setup.checking'));
@@ -46,7 +46,7 @@ export async function main(
     choice = untiled.find((s) => s.path === path);
     if (!choice) {
       // Already tiled, or not a source: the tile command says which.
-      return tileMain([arg], io, env);
+      return tileMain([arg], io, ws);
     }
   } else if (untiled.length === 1) {
     choice = untiled[0]!;
@@ -74,7 +74,7 @@ export async function main(
     return 1;
   }
   io.out(t('cli.setup.tiling', params));
-  const code = await tileMain([choice.path], io, env);
+  const code = await tileMain([choice.path], io, ws);
   if (code === 0) {
     io.out('');
     io.out(t('cli.setup.next'));
@@ -85,7 +85,8 @@ export async function main(
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const tty = process.stdout.isTTY;
   let last = 0;
-  process.exitCode = await main(process.argv.slice(2), {
+  const { workspace } = await startSettings();
+  const io: Io = {
     out: (line) => {
       if (tty && last) process.stdout.write('\n');
       last = 0;
@@ -99,5 +100,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       else console.log(line);
       last = now;
     },
-  });
+  };
+  process.exitCode = await main(process.argv.slice(2), io, workspace);
 }

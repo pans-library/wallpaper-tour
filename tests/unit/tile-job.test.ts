@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildTileCache, pyramidLevels, tileCount, TileJobError } from '../../src/jobs/tile.ts';
 import { cacheStatus, MANIFEST_FILE } from '../../src/shared/tiles/cache.ts';
 import { TILE_SETTINGS, type TileManifest } from '../../src/shared/tiles/manifest.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { closeTo, expectedColour, makeSourceImage, pixelAt } from '../helpers/source-image.ts';
 
 // 3 × 2 tiles of 512 px at full size, so placement is checked across rows and columns.
@@ -39,7 +39,7 @@ describe('tile job', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-tile-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await makeSourceImage(ws.sources, W, H, 'tif');
   });

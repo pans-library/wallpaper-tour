@@ -267,9 +267,16 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.spread.title` | review | Reviewed | blackpan2 | #150 | ee24f43 | baaedc53 |
 | `review.spread.undo` | review | Reviewed | blackpan2 | #150 | ee24f43 | a8283ade |
 | `review.title` | review | Reviewed | blackpan2 | #149 | 16354b0 | 27201a45 |
-| `server.disconnectTimeoutInvalid` | server | Reviewed | blackpan2 | #165 | 62dbb62 | d8264395 |
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
+| `settings.error.disconnectTimeout` | settings | Awaiting merge | blackpan2 | #169 |  | 9467efb6 |
+| `settings.error.notJson` | settings | Awaiting merge | blackpan2 | #169 |  | 3750506c |
+| `settings.error.notObject` | settings | Awaiting merge | blackpan2 | #169 |  | 5061cb97 |
+| `settings.error.port` | settings | Awaiting merge | blackpan2 | #169 |  | 1be5f288 |
+| `settings.error.title` | settings | Awaiting merge | blackpan2 | #169 |  | 12d0e0fa |
+| `settings.error.unknown` | settings | Awaiting merge | blackpan2 | #169 |  | c10f9028 |
+| `settings.error.unreadable` | settings | Awaiting merge | blackpan2 | #169 |  | 4f5985dd |
+| `settings.error.workspace` | settings | Awaiting merge | blackpan2 | #169 |  | e44a8238 |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.connection.body` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | ecec0685 |
 | `shell.connection.reconnected` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 20a447db |

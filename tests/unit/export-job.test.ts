@@ -12,7 +12,7 @@ import {
 } from '../../src/jobs/export.ts';
 import { createTour, loadTour, saveTour } from '../../src/shared/tour/store.ts';
 import type { Tour } from '../../src/shared/tour/types.ts';
-import { ensureWorkspace, resolveWorkspace, type Workspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt, type Workspace } from '../../src/shared/workspace.ts';
 import { closeTo, expectedColour, makeSourceImage, pixelAt } from '../helpers/source-image.ts';
 
 const SRC_W = 2000;
@@ -40,7 +40,7 @@ describe('export job', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-export-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await makeSourceImage(ws.sources, SRC_W, SRC_H, 'tif');
   });
@@ -266,7 +266,7 @@ describe('export through the job API', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-export-api-'));
-    ws = resolveWorkspace({ WORKSPACE: dir });
+    ws = workspaceAt(dir);
     await ensureWorkspace(ws);
     await makeSourceImage(ws.sources, SRC_W, SRC_H, 'tif');
     await mkdir(join(ws.tours, 'grid'), { recursive: true });

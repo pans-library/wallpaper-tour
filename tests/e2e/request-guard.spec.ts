@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { buildApp } from '../../src/server/app.ts';
-import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt } from '../../src/shared/workspace.ts';
 import { makeSourceImage } from '../helpers/source-image.ts';
 import { listenOnFreePort } from './fixtures/port.ts';
 
@@ -31,7 +31,7 @@ const TILE_JOB = { kind: 'tile', source: 'sources/source.tif' };
 
 async function startApp() {
   const dir = await mkdtemp(join(tmpdir(), 'wt-guard-e2e-'));
-  const workspace = resolveWorkspace({ WORKSPACE: dir });
+  const workspace = workspaceAt(dir);
   await ensureWorkspace(workspace);
   await makeSourceImage(workspace.sources, 64, 64);
   // What reached the server, for the report: not asserted, since Chrome decides that.

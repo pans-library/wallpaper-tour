@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, DEV_PORT } from '../../src/server/app.ts';
 import { allowedOrigins, hostnameOf } from '../../src/server/request-guard.ts';
-import { ensureWorkspace, resolveWorkspace } from '../../src/shared/workspace.ts';
+import { ensureWorkspace, workspaceAt } from '../../src/shared/workspace.ts';
 
 const PORT = 4317;
 
@@ -18,7 +18,7 @@ describe('request guard', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wt-guard-'));
-    const workspace = resolveWorkspace({ WORKSPACE: dir });
+    const workspace = workspaceAt(dir);
     await ensureWorkspace(workspace);
     // A route that changes something, standing in for POST /api/jobs and later ones.
     for (const a of [

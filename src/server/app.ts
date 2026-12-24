@@ -11,11 +11,11 @@ import { registerRequestGuard } from './request-guard.ts';
 import { tileRoutes } from './tiles-routes.ts';
 import { tourRoutes } from './tours-routes.ts';
 import { DEFAULT_DISCONNECT_TIMEOUT_MS, signOfLifeMs, type Health } from '../shared/connection.ts';
+import { DEFAULT_PORT } from '../shared/settings.ts';
 import type { Workspace } from '../shared/workspace.ts';
 
 /** The server only ever listens on loopback. Remote access is parked (laptop only). */
 export const HOST = '127.0.0.1';
-export const DEFAULT_PORT = 4317;
 
 const webRoot = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 
