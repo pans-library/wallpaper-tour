@@ -201,6 +201,7 @@ The job runner starts each tile or export job as a child process running the sam
 A few things can be set: the workspace, the port and the disconnected timeout. The [README](../README.md#settings) lists them with their defaults. `src/shared/settings.ts` is the only place they are read, so the server, the jobs and the commands always agree (decided 2026-12-24):
 
 - **Where from:** the environment variable, else an optional `config.json` at the top of the checkout, else the default. Variables come first so that a single run, a test or `npm run review` can differ without touching the file. The file can't live in the workspace, because it says where the workspace is.
+- **The workspace is a full path**, in both places, so it means the same folder wherever it's read. A relative path or `~` in the file is refused.
 - **Only people write the file.** The app reads it when it starts and never changes it, so it still stores nothing between runs. It is plain JSON, like the tours.
 - **Mistakes stop the start.** A bad value, or a name that isn't a setting, is reported with where it was found, and nothing runs. Guessing could mean working in the wrong folder.
 - **Development settings** (`WT_DEV`, and `WT_PROGRESS_MS` from the server to its jobs) are read in the same place but only from the environment.

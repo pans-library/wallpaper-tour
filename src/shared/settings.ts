@@ -7,8 +7,7 @@
  * README.md, "Settings", lists them.
  */
 import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_DISCONNECT_TIMEOUT_MS } from './connection.ts';
 import { workspaceAt, type Workspace } from './workspace.ts';
@@ -49,7 +48,8 @@ type Env = Record<string, string | undefined>;
 const USER_SETTINGS = {
   workspace: {
     env: 'WORKSPACE',
-    valid: (v: unknown) => typeof v === 'string' && v.trim() !== '',
+    // Full paths only: what a relative one or `~` means depends on who reads it.
+    valid: (v: unknown) => typeof v === 'string' && isAbsolute(v),
     number: false,
   },
   port: {
@@ -70,20 +70,18 @@ const NAMES = Object.keys(USER_SETTINGS) as Name[];
 export interface ReadOptions {
   /** The checkout whose `config.json` and default workspace count; this one by default. */
   checkout?: string;
-  /** What a relative WORKSPACE is relative to. In the file, it's relative to the file. */
-  cwd?: string;
 }
 
 /** Reads the settings, or throws a SettingsError that lists everything wrong with them. */
 export function readSettings(
   env: Env = process.env,
-  { checkout = CHECKOUT, cwd = process.cwd() }: ReadOptions = {},
+  { checkout = CHECKOUT }: ReadOptions = {},
 ): Settings {
   const problems: SettingsProblem[] = [];
   const file = join(checkout, CONFIG_FILE);
   const config = readConfig(file, problems);
 
-  const pick = (name: Name): { value: unknown; from: 'env' | 'file' } | null => {
+  const pick = (name: Name): unknown => {
     const { env: variable, valid, number } = USER_SETTINGS[name];
     const check = (value: unknown, setting: string, written: string) => {
       if (!valid(value)) problems.push({ key: name, params: { setting, value: written } });
@@ -94,9 +92,9 @@ export function readSettings(
     if (text) {
       const value = number ? Number(text) : text;
       check(value, variable, text);
-      return { value, from: 'env' };
+      return value;
     }
-    return name in config ? { value: config[name], from: 'file' } : null;
+    return config[name];
   };
 
   const workspace = pick('workspace');
@@ -104,14 +102,11 @@ export function readSettings(
   const disconnectTimeout = pick('disconnectTimeout');
   if (problems.length > 0) throw new SettingsError(problems);
 
-  const root = workspace
-    ? resolve(workspace.from === 'env' ? cwd : checkout, expandHome(workspace.value as string))
-    : join(checkout, 'workspace');
   return {
-    workspace: workspaceAt(root),
-    port: (port?.value as number | undefined) ?? DEFAULT_PORT,
+    workspace: workspaceAt((workspace as string | undefined) ?? join(checkout, 'workspace')),
+    port: (port as number | undefined) ?? DEFAULT_PORT,
     disconnectTimeoutMs: disconnectTimeout
-      ? Math.round((disconnectTimeout.value as number) * 1000)
+      ? Math.round((disconnectTimeout as number) * 1000)
       : DEFAULT_DISCONNECT_TIMEOUT_MS,
     dev: env.WT_DEV === '1',
   };
@@ -181,9 +176,4 @@ function readConfig(file: string, problems: SettingsProblem[]): Record<string, u
     }
   }
   return { ...config };
-}
-
-/** `~` at the start of a path: a shell expands it, but not in quotes or in a file. */
-function expandHome(path: string): string {
-  return path === '~' || path.startsWith('~/') ? join(homedir(), path.slice(1)) : path;
 }

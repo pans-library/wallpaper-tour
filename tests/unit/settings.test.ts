@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createI18n } from '../../src/shared/i18n.ts';
@@ -25,8 +25,7 @@ describe('settings', () => {
 
   const config = (content: unknown) =>
     writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
-  const read = (env: Record<string, string> = {}) =>
-    readSettings(env, { checkout, cwd: '/some/where' });
+  const read = (env: Record<string, string> = {}) => readSettings(env, { checkout });
 
   /** The messages for what's wrong, as they are printed. */
   async function errors(env: Record<string, string> = {}): Promise<string[]> {
@@ -76,17 +75,14 @@ describe('settings', () => {
     expect(read({ WORKSPACE: ' ', PORT: '', DISCONNECT_TIMEOUT: '' })).toEqual(read());
   });
 
-  it('takes a relative folder from the file, or from where the command runs', () => {
-    config({ workspace: 'tours-here' });
-    expect(read().workspace.root).toBe(join(checkout, 'tours-here'));
-    expect(read({ WORKSPACE: 'mine' }).workspace.root).toBe('/some/where/mine');
-  });
-
-  it('expands ~ in both', () => {
-    config({ workspace: '~/Pictures/tours' });
-    expect(read().workspace.root).toBe(join(homedir(), 'Pictures/tours'));
-    expect(read({ WORKSPACE: '~' }).workspace.root).toBe(homedir());
-    expect(read({ WORKSPACE: '/a/~b' }).workspace.root).toBe('/a/~b');
+  it('takes only a full path for the workspace, in the file or the variable', async () => {
+    const message = "but it must be a folder's full path, starting with /.";
+    for (const path of ['tours', './tours', '../tours', '~', '~/Pictures/tours']) {
+      expect(await errors({ WORKSPACE: path })).toEqual([`WORKSPACE is ${path}, ${message}`]);
+      config({ workspace: path });
+      expect(await errors()).toEqual([`${file}: workspace is "${path}", ${message}`]);
+      rmSync(file);
+    }
   });
 
   it.each([
@@ -103,7 +99,7 @@ describe('settings', () => {
   it('refuses bad values in the file, all at once, even under a variable', async () => {
     config({ workspace: 7, port: '4317', disconnectTimeout: null });
     expect(await errors({ PORT: '5000' })).toEqual([
-      `${file}: workspace is 7, but it must be the path of a folder.`,
+      `${file}: workspace is 7, but it must be a folder's full path, starting with /.`,
       `${file}: port is "4317", but it must be a whole number from 1 to 65535.`,
       `${file}: disconnectTimeout is null, but it must be a number of seconds from 1 to 3600.`,
     ]);

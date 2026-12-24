@@ -276,7 +276,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `settings.error.title` | settings | Draft |  |  |  | 12d0e0fa |
 | `settings.error.unknown` | settings | Draft |  |  |  | c10f9028 |
 | `settings.error.unreadable` | settings | Draft |  |  |  | 4f5985dd |
-| `settings.error.workspace` | settings | Draft |  |  |  | fa5135dd |
+| `settings.error.workspace` | settings | Draft |  |  |  | e44a8238 |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.connection.body` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | ecec0685 |
 | `shell.connection.reconnected` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 20a447db |

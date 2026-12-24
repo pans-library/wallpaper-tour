@@ -471,7 +471,7 @@
   "settings": {
     "error": {
       "title": "Wallpaper Tour didn't start. Fix this in its settings, then try again:",
-      "workspace": "{setting} is {value}, but it must be the path of a folder.",
+      "workspace": "{setting} is {value}, but it must be a folder's full path, starting with /.",
       "port": "{setting} is {value}, but it must be a whole number from 1 to 65535.",
       "disconnectTimeout": "{setting} is {value}, but it must be a number of seconds from 1 to 3600.",
       "unknown": "{file}: there is no setting called {name}. The settings are: {names}.",

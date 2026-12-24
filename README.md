@@ -31,17 +31,17 @@ All optional. Set one for a single run with its environment variable (`PORT=5000
 
 ```json
 {
-  "workspace": "~/Pictures/tours",
+  "workspace": "/Users/you/Pictures/tours",
   "port": 4317,
   "disconnectTimeout": 10
 }
 ```
 
-| In `config.json`    | Variable             | Default                      | What it sets                                                                                                                                           |
-| ------------------- | -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `workspace`         | `WORKSPACE`          | `workspace/` in the checkout | The folder that holds sources, tile caches, tours and exports. A relative path starts from `config.json`, or for the variable from the current folder. |
-| `port`              | `PORT`               | `4317`                       | The port the app is served on, from 1 to 65535.                                                                                                        |
-| `disconnectTimeout` | `DISCONNECT_TIMEOUT` | `10`                         | Seconds without an answer before a page says it is disconnected from the server, from 1 to 3600.                                                       |
+| In `config.json`    | Variable             | Default                      | What it sets                                                                                              |
+| ------------------- | -------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `workspace`         | `WORKSPACE`          | `workspace/` in the checkout | The folder that holds sources, tile caches, tours and exports. It must be a full path, starting with `/`. |
+| `port`              | `PORT`               | `4317`                       | The port the app is served on, from 1 to 65535.                                                           |
+| `disconnectTimeout` | `DISCONNECT_TIMEOUT` | `10`                         | Seconds without an answer before a page says it is disconnected from the server, from 1 to 3600.          |
 
 A variable wins over the file. Restart the app after a change. With a value it can't use, or a name it doesn't know, the app says which and doesn't start.
 
