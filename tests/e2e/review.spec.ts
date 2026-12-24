@@ -8,6 +8,7 @@ import type { Locator, Page } from '@playwright/test';
 import { closeTo, expectedColour } from '../helpers/source-image.ts';
 import type { Frame, Tour } from '../../src/shared/tour/types.ts';
 import { expect, test } from './fixtures/app.ts';
+import { failRequest } from './fixtures/requests.ts';
 import { screen } from './fixtures/screen.ts';
 
 const review = { tag: '@review' };
@@ -132,6 +133,76 @@ test(
     await expect.poll(async () => (await saved(page, app.origin, slug))[0]?.label).toBeUndefined();
     await expect(first).toHaveValue('');
     await expect(first).toHaveAttribute('placeholder', 'Frame 1');
+  },
+);
+
+test(
+  'thumbnails arriving while a name or time is typed leave the field, its text and caret alone',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+
+    /** Types `before`, moves the caret `back`, lets the thumbnails in, then types `rest`. */
+    const typeAcrossRedraw = async (label: string, before: string, back: number, rest: string) => {
+      const dzi = await failRequest(page, 'GET', /\.dzi$/, { hold: true });
+      await open(page, app.origin, slug);
+      const field = page.getByRole('textbox', { name: label });
+      await field.click();
+      await page.keyboard.type(before);
+      for (let i = 0; i < back; i++) await page.keyboard.press('ArrowLeft');
+      await expect.poll(() => dzi.hits()).toBe(1);
+      await expect(page.locator('.card-image[data-drawn]')).toHaveCount(0);
+
+      await dzi.release();
+      await expect(page.locator('.card-image[data-drawn]')).toHaveCount(FRAMES.length);
+      await expect(field).toBeFocused();
+      await page.keyboard.type(rest);
+      await page.keyboard.press('Enter');
+    };
+
+    await typeAcrossRedraw('Frame 2 name', 'frame2', 1, '_');
+    await expect.poll(async () => (await saved(page, app.origin, slug))[1]?.label).toBe('frame_2');
+
+    // The view is remembered, so the time fields are there again after the reload.
+    await page.getByRole('radio', { name: 'Dynamic wallpaper' }).check();
+    await page.goto('about:blank');
+    await typeAcrossRedraw('Frame 2 time', '930', 2, ':');
+    await expect.poll(async () => (await saved(page, app.origin, slug))[1]?.time).toBe('09:30:00');
+  },
+);
+
+test(
+  'cards added, removed and reordered around a name being typed leave it alone',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await open(page, app.origin, slug);
+    const name = page.locator('.card[data-id="f02"] .card-name');
+    await name.click();
+    await page.keyboard.type('frame');
+
+    /** Changes the tour to these frames, in this order; `f04` is new. */
+    const arrange = async (order: string[]) => {
+      await page.evaluate((order) => {
+        window.wallpaperTour!.review!.session.change((tour) => ({
+          ...tour,
+          frames: order.map(
+            (id) => tour.frames.find((f) => f.id === id) ?? { ...tour.frames[0]!, id },
+          ),
+        }));
+      }, order);
+      expect(await ids(page)).toEqual(order);
+      await expect(name).toBeFocused();
+    };
+    await arrange(['f03', 'f01', 'f02']);
+    await arrange(['f02', 'f01', 'f04', 'f03']);
+    await arrange(['f04', 'f02', 'f03']);
+
+    await page.keyboard.type('_2');
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(async () => (await saved(page, app.origin, slug)).find((f) => f.id === 'f02')?.label)
+      .toBe('frame_2');
   },
 );
 
