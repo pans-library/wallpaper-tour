@@ -74,18 +74,18 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
-| `credits.aiLabel` | credits ⚑ | Draft |  |  |  | b5dcc7c8 |
-| `credits.builtOn.libvips.description` | credits | Draft |  |  |  | aa5140c5 |
-| `credits.builtOn.libvips.name` | credits | Draft |  |  |  | 06423e0a |
-| `credits.builtOn.openseadragon.description` | credits | Draft |  |  |  | 7f346fc3 |
-| `credits.builtOn.openseadragon.name` | credits | Draft |  |  |  | 975b0e40 |
-| `credits.builtOn.roman.description` | credits ⚑ | Draft |  |  |  | 22a08641 |
-| `credits.builtOn.roman.name` | credits | Draft |  |  |  | fdad83f8 |
-| `credits.builtOn.sharp.description` | credits | Draft |  |  |  | 0fe81c91 |
-| `credits.builtOn.sharp.name` | credits | Draft |  |  |  | 632e9302 |
-| `credits.builtOn.title` | credits | Draft |  |  |  | 1f05a310 |
-| `credits.builtOn.wallpapper.description` | credits | Draft |  |  |  | 6d090a0c |
-| `credits.builtOn.wallpapper.name` | credits | Draft |  |  |  | 62fc0c38 |
+| `credits.aiLabel` | credits ⚑ | Awaiting merge | blackpan2 | #170 |  | b5dcc7c8 |
+| `credits.builtOn.libvips.description` | credits | Awaiting merge | blackpan2 | #170 |  | aa5140c5 |
+| `credits.builtOn.libvips.name` | credits | Awaiting merge | blackpan2 | #170 |  | 06423e0a |
+| `credits.builtOn.openseadragon.description` | credits | Awaiting merge | blackpan2 | #170 |  | 7f346fc3 |
+| `credits.builtOn.openseadragon.name` | credits | Awaiting merge | blackpan2 | #170 |  | 975b0e40 |
+| `credits.builtOn.roman.description` | credits ⚑ | Awaiting merge | blackpan2 | #170 |  | 22a08641 |
+| `credits.builtOn.roman.name` | credits | Awaiting merge | blackpan2 | #170 |  | fdad83f8 |
+| `credits.builtOn.sharp.description` | credits | Awaiting merge | blackpan2 | #170 |  | 0fe81c91 |
+| `credits.builtOn.sharp.name` | credits | Awaiting merge | blackpan2 | #170 |  | 632e9302 |
+| `credits.builtOn.title` | credits | Awaiting merge | blackpan2 | #170 |  | 1f05a310 |
+| `credits.builtOn.wallpapper.description` | credits | Awaiting merge | blackpan2 | #170 |  | 6d090a0c |
+| `credits.builtOn.wallpapper.name` | credits | Awaiting merge | blackpan2 | #170 |  | 62fc0c38 |
 | `editor.conflict.body` | editor | Reviewed | blackpan2 | #114 | 105548d | 131dbbbe |
 | `editor.conflict.keepMine` | editor | Reviewed | blackpan2 | #114 | 105548d | 5f3f9390 |
 | `editor.conflict.loadSaved` | editor | Reviewed | blackpan2 | #114 | 105548d | 9ac4fb4a |
