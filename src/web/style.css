@@ -192,6 +192,32 @@ button:disabled,
   flex-direction: column;
   gap: var(--space-6);
 }
+/* The credits at the foot of the page, in columns as wide as the lists above. */
+.library-credits {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-5) var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.library-credits section {
+  padding-top: var(--space-5);
+  border-top: var(--border);
+}
+.library-credits h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+}
+.library-credits .built-on {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+.library-credits .disclosure {
+  margin-bottom: 0;
+  border-top: 0;
+  padding-top: 0;
+}
 .section-head {
   display: flex;
   flex-wrap: wrap;

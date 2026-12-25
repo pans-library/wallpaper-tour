@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
 import { failRequest } from './fixtures/requests.ts';
-import { disconnected, nextCheck, reconnected, setHidden } from './fixtures/page.ts';
+import { disconnected, expectCredits, nextCheck, reconnected, setHidden } from './fixtures/page.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
 
 async function noOverflow(page: Page) {
@@ -413,6 +413,41 @@ test('a check under way when the tab is hidden is the last one', library, async 
   await page.clock.runFor('01:00');
   expect(checks, 'no checks after the one under way').toBe(0);
 });
+
+test(
+  'credits what the app is built on, on a first run, with images, and when loading fails',
+  library,
+  async ({ page, app }) => {
+    await page.clock.install();
+    await page.goto(`${app.origin}/#/`);
+    const credits = page.getByRole('contentinfo').getByRole('region', { name: 'Built on' });
+    await expect(page.getByRole('region', { name: 'Add your first image' })).toBeVisible();
+    await expectCredits(credits);
+
+    // The lists redraw when an image is added; a credit being read keeps its focus.
+    const link = credits.getByRole('link', { name: /^libvips/ });
+    await link.focus();
+    await app.addSource('frame_1', 600, 400);
+    const row = page.getByRole('row', { name: /Frame 1/ });
+    await expect
+      .poll(async () => {
+        await nextCheck(page);
+        return row.count();
+      })
+      .toBe(1);
+    await expect(link).toBeFocused();
+    await link.blur();
+    await credits.scrollIntoViewIfNeeded();
+    await noOverflow(page);
+    await screen(page, 'Library, what the app is built on');
+
+    const failing = await failRequest(page, 'GET', '/api/library', { abort: true });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: "The Library didn't load" })).toBeVisible();
+    await expectCredits(credits);
+    await failing.release();
+  },
+);
 
 test.describe('the server stops while the Library is open', () => {
   test.use({ disconnectTimeoutMs: 1000 });

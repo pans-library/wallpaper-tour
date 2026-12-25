@@ -133,31 +133,7 @@
     "how": {
       "title": "How tiling works",
       "body": "A deep-zoom viewer never loads the whole image. The tiler cuts the source into 512-pixel tiles, then halves the image and tiles it again, level by level, until it fits in a single tile. The editor then fetches only the tiles for the area and zoom you're looking at, so a billion-pixel image pans as smoothly as a photo."
-    },
-    "builtOn": {
-      "title": "Built on",
-      "openseadragon": {
-        "name": "OpenSeadragon",
-        "description": "The deep-zoom viewer that shows these tiles in the editor."
-      },
-      "sharp": {
-        "name": "sharp",
-        "description": "The Node image library that writes the tiles and crops your export frames."
-      },
-      "libvips": {
-        "name": "libvips",
-        "description": "The engine under sharp. It streams huge files in strips."
-      },
-      "wallpapper": {
-        "name": "wallpapper",
-        "description": "Turns your exported frames into a dynamic HEIC on your Mac."
-      },
-      "roman": {
-        "name": "Roman first images",
-        "description": "NASA's source images. Credit: NASA, STScI, Caltech/IPAC."
-      }
-    },
-    "aiLabel": "AI disclosure:"
+    }
   },
   "editor": {
     "image": "Image viewer",
@@ -297,6 +273,30 @@
     "dismiss": "Dismiss"
   },
   "credits": {
+    "builtOn": {
+      "title": "Built on",
+      "openseadragon": {
+        "name": "OpenSeadragon",
+        "description": "The deep-zoom viewer that shows the tiles in the editor."
+      },
+      "sharp": {
+        "name": "sharp",
+        "description": "The Node image library that writes the tiles and crops your export frames."
+      },
+      "libvips": {
+        "name": "libvips",
+        "description": "The engine under sharp. It streams huge files in strips."
+      },
+      "wallpapper": {
+        "name": "wallpapper",
+        "description": "Turns your exported frames into a dynamic HEIC on your Mac."
+      },
+      "roman": {
+        "name": "Roman first images",
+        "description": "NASA's source images. Credit: NASA, STScI, Caltech/IPAC."
+      }
+    },
+    "aiLabel": "AI disclosure:",
     "aiDisclosure": "Designed and built with help from Claude, Anthropic's AI assistant."
   },
   "tour": {

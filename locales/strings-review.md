@@ -74,6 +74,18 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `cli.tile.verify.mismatch` | cli | Reviewed | blackpan2 | #100 | 7e6762b | e182d902 |
 | `cli.tile.verify.noTour` | cli | Reviewed | blackpan2 | #100 | 7e6762b | 7cc3b2d5 |
 | `credits.aiDisclosure` | credits ⚑ | Reviewed | blackpan2 | #79 | 1c6a0ee | 15bb93d6 |
+| `credits.aiLabel` | credits ⚑ | Awaiting merge | blackpan2 | #170 |  | b5dcc7c8 |
+| `credits.builtOn.libvips.description` | credits | Awaiting merge | blackpan2 | #170 |  | aa5140c5 |
+| `credits.builtOn.libvips.name` | credits | Awaiting merge | blackpan2 | #170 |  | 06423e0a |
+| `credits.builtOn.openseadragon.description` | credits | Awaiting merge | blackpan2 | #170 |  | 7f346fc3 |
+| `credits.builtOn.openseadragon.name` | credits | Awaiting merge | blackpan2 | #170 |  | 975b0e40 |
+| `credits.builtOn.roman.description` | credits ⚑ | Awaiting merge | blackpan2 | #170 |  | 22a08641 |
+| `credits.builtOn.roman.name` | credits | Awaiting merge | blackpan2 | #170 |  | fdad83f8 |
+| `credits.builtOn.sharp.description` | credits | Awaiting merge | blackpan2 | #170 |  | 0fe81c91 |
+| `credits.builtOn.sharp.name` | credits | Awaiting merge | blackpan2 | #170 |  | 632e9302 |
+| `credits.builtOn.title` | credits | Awaiting merge | blackpan2 | #170 |  | 1f05a310 |
+| `credits.builtOn.wallpapper.description` | credits | Awaiting merge | blackpan2 | #170 |  | 6d090a0c |
+| `credits.builtOn.wallpapper.name` | credits | Awaiting merge | blackpan2 | #170 |  | 62fc0c38 |
 | `editor.conflict.body` | editor | Reviewed | blackpan2 | #114 | 105548d | 131dbbbe |
 | `editor.conflict.keepMine` | editor | Reviewed | blackpan2 | #114 | 105548d | 5f3f9390 |
 | `editor.conflict.loadSaved` | editor | Reviewed | blackpan2 | #114 | 105548d | 9ac4fb4a |
@@ -269,14 +281,14 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.title` | review | Reviewed | blackpan2 | #149 | 16354b0 | 27201a45 |
 | `server.sweep.removed` | server | Draft |  |  |  | 739ddf91 |
 | `server.sweep.restored` | server | Draft |  |  |  | fb789c4d |
-| `settings.error.disconnectTimeout` | settings | Awaiting merge | blackpan2 | #169 |  | 9467efb6 |
-| `settings.error.notJson` | settings | Awaiting merge | blackpan2 | #169 |  | 3750506c |
-| `settings.error.notObject` | settings | Awaiting merge | blackpan2 | #169 |  | 5061cb97 |
-| `settings.error.port` | settings | Awaiting merge | blackpan2 | #169 |  | 1be5f288 |
-| `settings.error.title` | settings | Awaiting merge | blackpan2 | #169 |  | 12d0e0fa |
-| `settings.error.unknown` | settings | Awaiting merge | blackpan2 | #169 |  | c10f9028 |
-| `settings.error.unreadable` | settings | Awaiting merge | blackpan2 | #169 |  | 4f5985dd |
-| `settings.error.workspace` | settings | Awaiting merge | blackpan2 | #169 |  | e44a8238 |
+| `settings.error.disconnectTimeout` | settings | Reviewed | blackpan2 | #169 | cf64112 | 9467efb6 |
+| `settings.error.notJson` | settings | Reviewed | blackpan2 | #169 | cf64112 | 3750506c |
+| `settings.error.notObject` | settings | Reviewed | blackpan2 | #169 | cf64112 | 5061cb97 |
+| `settings.error.port` | settings | Reviewed | blackpan2 | #169 | cf64112 | 1be5f288 |
+| `settings.error.title` | settings | Reviewed | blackpan2 | #169 | cf64112 | 12d0e0fa |
+| `settings.error.unknown` | settings | Reviewed | blackpan2 | #169 | cf64112 | c10f9028 |
+| `settings.error.unreadable` | settings | Reviewed | blackpan2 | #169 | cf64112 | 4f5985dd |
+| `settings.error.workspace` | settings | Reviewed | blackpan2 | #169 | cf64112 | e44a8238 |
 | `shell.back` | shell | Reviewed | blackpan2 | #110 | 83af318 | 0bd663c0 |
 | `shell.connection.body` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | ecec0685 |
 | `shell.connection.reconnected` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 20a447db |
@@ -284,18 +296,6 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `shell.connection.trying` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 5dca38fb |
 | `shell.connection.tryingNow` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 3ff51b0b |
 | `shell.connection.tryNow` | shell | Reviewed | blackpan2 | #165 | 62dbb62 | 549f5e23 |
-| `tileJob.aiLabel` | tileJob ⚑ | Reviewed | blackpan2 | #112 | b0a73b6 | b5dcc7c8 |
-| `tileJob.builtOn.libvips.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | aa5140c5 |
-| `tileJob.builtOn.libvips.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 06423e0a |
-| `tileJob.builtOn.openseadragon.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | d1f04dfd |
-| `tileJob.builtOn.openseadragon.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 975b0e40 |
-| `tileJob.builtOn.roman.description` | tileJob ⚑ | Reviewed | blackpan2 | #112 | b0a73b6 | 22a08641 |
-| `tileJob.builtOn.roman.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | fdad83f8 |
-| `tileJob.builtOn.sharp.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 0fe81c91 |
-| `tileJob.builtOn.sharp.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 632e9302 |
-| `tileJob.builtOn.title` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 1f05a310 |
-| `tileJob.builtOn.wallpapper.description` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 6d090a0c |
-| `tileJob.builtOn.wallpapper.name` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 62fc0c38 |
 | `tileJob.busy.body` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 2ae9b991 |
 | `tileJob.busy.follow` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | 6b0bd43c |
 | `tileJob.busy.title` | tileJob | Reviewed | blackpan2 | #112 | b0a73b6 | f5f195ba |

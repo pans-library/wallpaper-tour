@@ -10,6 +10,7 @@ import type { JobInfo } from '../../shared/jobs.ts';
 import { sourceRelativePath } from '../../shared/source-name.ts';
 import { api, ApiError, type JobList, type LibrarySource } from '../api.ts';
 import type { I18n, ScreenContext, Screens } from '../app.ts';
+import { credits } from '../components/credits.ts';
 import { topbar } from '../components/topbar.ts';
 import { h, type Child } from '../dom.ts';
 import { followJob } from '../job-stream.ts';
@@ -264,38 +265,11 @@ function backLink(i18n: I18n): HTMLElement {
   );
 }
 
-const BUILT_ON = [
-  ['openseadragon', 'https://github.com/openseadragon/openseadragon'],
-  ['sharp', 'https://github.com/lovell/sharp'],
-  ['libvips', 'https://github.com/libvips/libvips'],
-  ['wallpapper', 'https://github.com/mczachurski/wallpapper'],
-  ['roman', 'https://science.nasa.gov/mission/roman-space-telescope/first-images/'],
-] as const;
-
 function aside(i18n: I18n): HTMLElement {
   return h.aside(
     { class: 'tile-aside', 'aria-labelledby': 'how-title' },
     h.h2({ id: 'how-title' }, i18n.t('tileJob.how.title')),
     h.p({}, i18n.t('tileJob.how.body')),
-    h.h2({}, i18n.t('tileJob.builtOn.title')),
-    h.ul(
-      { class: 'built-on' },
-      ...BUILT_ON.map(([key, href]) =>
-        h.li(
-          {},
-          h.a(
-            { href, target: '_blank', rel: 'noopener noreferrer' },
-            h.span({ class: 'built-on-name' }, i18n.t(`tileJob.builtOn.${key}.name`)),
-            h.span({ class: 'built-on-desc' }, i18n.t(`tileJob.builtOn.${key}.description`)),
-          ),
-        ),
-      ),
-    ),
-    h.p(
-      { class: 'disclosure' },
-      h.strong({}, i18n.t('tileJob.aiLabel')),
-      ' ',
-      i18n.t('credits.aiDisclosure'),
-    ),
+    ...credits(i18n),
   );
 }

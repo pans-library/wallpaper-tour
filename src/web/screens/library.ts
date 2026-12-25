@@ -1,7 +1,7 @@
 /**
  * Screen 2, the Library: the workspace's source images with their tile caches, and its tours.
  * With no sources yet it shows the first-run state (screen 1): where the workspace is, what
- * goes in `sources/`, and how to start the app on another folder.
+ * goes in `sources/`, and how to start the app on another folder. Under either are the credits.
  */
 import { estimateTileCache } from '../../shared/estimates.ts';
 import { formatBytes } from '../../shared/format.ts';
@@ -17,6 +17,7 @@ import {
   type WorkspaceInfo,
 } from '../api.ts';
 import type { I18n, ScreenContext, Screens } from '../app.ts';
+import { credits, CREDITS_TITLE_ID } from '../components/credits.ts';
 import { topbar } from '../components/topbar.ts';
 import { h } from '../dom.ts';
 import { startTour } from '../new-tour.ts';
@@ -51,7 +52,12 @@ export const library: Screens['library'] = async (ctx) => {
   const header = topbar(i18n);
   const details = h.span({ class: 'topbar-details' });
   header.append(details);
-  root.append(header, main);
+  // Outside `main`, so that it stays put, with any focus in it, while the lists are redrawn.
+  const footer = h.footer(
+    { class: 'library-credits' },
+    h.section({ 'aria-labelledby': CREDITS_TITLE_ID }, ...credits(i18n)),
+  );
+  root.append(header, main, footer);
 
   let data: LibraryData;
   try {
