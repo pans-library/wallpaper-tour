@@ -190,9 +190,11 @@ export class JobRunner extends EventEmitter<{ update: [JobInfo] }> {
       }
     } else if (m.type === 'done') {
       this.#finish(info, 'done', m.result, null);
-    } else {
+    } else if (m.type === 'error') {
       this.#finish(info, 'failed', null, m.error);
     }
+    // Anything else is Node's own: a server run by `node --watch` passes the watching on to its
+    // workers, which then also report each module they load.
   }
 
   #finish(info: JobInfo, state: JobInfo['state'], result: unknown, error: JobError | null) {
