@@ -7,7 +7,8 @@
  * The dialog is modal, so review stays behind it and can't be edited while the job reads
  * tour.json. Before anything starts, the page's last changes are saved, and the tour is checked
  * on the server: errors that block export (no frames, no primary frame, a frame off the image,
- * a missing or changed source) are listed instead of the Start button.
+ * a missing or changed source) are listed instead of the Start button. A tour without an image
+ * credit gets a warning and a way to add one, but can still be exported.
  */
 import { smoothEta, type EtaState } from '../../shared/eta.ts';
 import { estimateExport } from '../../shared/estimates.ts';
@@ -20,6 +21,7 @@ import type { I18n } from '../app.ts';
 import { h } from '../dom.ts';
 import type { TourSession } from '../editor/session.ts';
 import { followJob } from '../job-stream.ts';
+import { creditDialog } from './credit.ts';
 import { DYNAMIC, type ReviewMode } from './mode.ts';
 
 /** What the export job returns (src/jobs/export.ts), as far as the dialog reads it. */
@@ -60,6 +62,21 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
   const summary = h.span({ class: 'export-summary' });
   const size = h.dd({});
   const space = h.p({ class: 'export-space', hidden: true });
+  const noCredit = h.div(
+    { class: 'export-no-credit', hidden: true },
+    h.p({}, t('export.dialog.noCredit')),
+    h.button(
+      {
+        class: 'link-button',
+        type: 'button',
+        // Checking again saves the credit first, so the export job reads it from tour.json.
+        on: {
+          click: () => creditDialog({ i18n, session, root, signal, onSaved: () => void check() }),
+        },
+      },
+      t('review.addCredit'),
+    ),
+  );
   const blockers = h.ul({ class: 'export-blockers', hidden: true });
   const fingerprints = h.input({ type: 'checkbox' });
   const bar = h.progress({ class: 'progress', max: 1, value: 0 });
@@ -101,6 +118,7 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
       h.div({}, h.dt({}, t('export.dialog.size')), size),
     ),
     space,
+    noCredit,
     blockers,
     h.label(
       { class: 'export-fingerprints' },
@@ -151,6 +169,7 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
     fingerprints.disabled = next !== READY;
     running.hidden = next !== RUNNING;
     done.hidden = next !== DONE;
+    noCredit.hidden = next !== READY || Boolean(tour.source.credit);
     if (next !== FAILED) error.hidden = true;
     const start = button(t('export.dialog.start'), () => void startExport());
     start.disabled = next !== READY || blocked;

@@ -225,6 +225,17 @@
     "backToEditor": "Back to editor",
     "title": "Review frames · {name}",
     "credit": "Image: {credit}",
+    "addCredit": "Add image credit",
+    "editCredit": "Edit the image credit",
+    "creditDialog": {
+      "title": "Image credit",
+      "credit": "Credit",
+      "creditHint": "As the image's own page gives it, for example: NASA, STScI, Caltech/IPAC",
+      "link": "Link to the image's page",
+      "linkInvalid": "Enter a full web address, starting with https://, or leave it empty.",
+      "cancel": "Cancel",
+      "save": "Save credit"
+    },
     "export": {
       "stills": "Export stills",
       "dynamic": "Export for wallpaper"
@@ -434,6 +445,7 @@
       "size": "Estimated size",
       "sizeOfFree": "{size} of {free} free",
       "noSpace": "There isn't enough free space on the workspace's disk for this export.",
+      "noCredit": "This tour has no image credit, so the exported frames and CREDITS.txt won't say whose image it is.",
       "fingerprints": "Record fingerprints",
       "fingerprintsHint": "· SHA-256 hashes for verification",
       "start": "Start export",
