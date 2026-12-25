@@ -124,6 +124,35 @@ test(
   },
 );
 
+test(
+  'an export without an image credit warns, and a credit added there is in CREDITS.txt',
+  tagged,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await openExport(page, app.origin, slug);
+    const main = page.getByRole('dialog', { name: 'Export stills' });
+    const warning = main.getByText('This tour has no image credit');
+    // A warning only: Start export is still there to press.
+    await expect(warning).toBeVisible();
+    await screen(page, 'Export, a tour with no image credit');
+
+    await main.getByRole('button', { name: 'Add image credit' }).click();
+    const credit = page.getByRole('dialog', { name: 'Image credit' });
+    await credit.getByRole('textbox', { name: 'Credit', exact: true }).fill('frame_1 credit line');
+    await credit
+      .getByRole('textbox', { name: "Link to the image's page" })
+      .fill('https://example.org/frame_1');
+    await credit.getByRole('button', { name: 'Save credit' }).click();
+    await expect(credit).toHaveCount(0);
+    await expect(warning).toBeHidden();
+
+    await start(page).click();
+    await expect(main.getByText('Exported 3 frames')).toBeVisible({ timeout: 30_000 });
+    const text = await readFile(join(app.workspace.exports, slug, 'CREDITS.txt'), 'utf8');
+    expect(text).toContain('Credit: frame_1 credit line\nSource: https://example.org/frame_1');
+  },
+);
+
 test.describe('a job that reports progress, then waits', () => {
   // Two of four frames written, then it waits to be cancelled.
   test.use({
