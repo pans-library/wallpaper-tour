@@ -13,6 +13,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // changeOrigin sends the server's own Host; the server only answers loopback hostnames.
-    proxy: { '/api': { target: `http://127.0.0.1:${port}`, changeOrigin: true } },
+    // The slash at the end matters: '/api' would also match the page's own module, /api.ts.
+    proxy: { '/api/': { target: `http://127.0.0.1:${port}`, changeOrigin: true } },
   },
 });
