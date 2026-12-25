@@ -85,6 +85,21 @@ describe('job runner', () => {
     });
   });
 
+  it("isn't put off by the messages Node adds under `node --watch`", async () => {
+    const watched = await mkdtemp(join(tmpdir(), 'wt-watched-'));
+    const workspace = workspaceAt(watched);
+    await ensureWorkspace(workspace);
+    await makeSourceImage(workspace.sources, 600, 400, 'tif');
+    // What `npm run dev` leaves in the server's environment, and so in the worker's: the real
+    // worker then also reports each module it loads.
+    const runner = new JobRunner({ workspace, workerEnv: { WATCH_REPORT_DEPENDENCIES: '1' } });
+    const { id } = runner.start('tile', { source: 'sources/source.tif' });
+    const info = await until(runner, id, 'finished');
+    await runner.close();
+    await rm(watched, { recursive: true, force: true });
+    expect(info).toMatchObject({ state: 'done', error: null });
+  });
+
   it('reports a worker that dies without a result', async () => {
     const runner = new JobRunner({ workspace: ws, workerPath: fixture('crash.ts') });
     const job = runner.start('tile', { source: 'sources/source.tif' });
