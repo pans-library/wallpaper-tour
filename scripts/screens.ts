@@ -187,7 +187,7 @@ export function changedKeys(before: string | null, after: string | null): string
 
 /**
  * Whether the web app's source names a key: as a string literal, or as a template literal that
- * starts with the key's first segments (`` `tileJob.builtOn.${key}.name` ``). A key built wholly
+ * starts with the key's first segments (`` `credits.builtOn.${key}.name` ``). A key built wholly
  * from a variable isn't seen; the screenshots that record it still are.
  */
 export function webKeyMatcher(sources: string[]): (key: string) => boolean {

@@ -379,7 +379,9 @@ The tool's code is MIT-licensed and the repo is public. The NASA images are sepa
 
 ### AI usage disclosure
 
-The project says plainly that it was designed and built with help from Claude, Anthropic's AI assistant, and that the linked projects, not its own explanations, are the authority. The disclosure appears in two places: the README's References section, and the tile job screen's side panel, under the "How tiling works" explainer and the "Built on" links.
+The project says plainly that it was designed and built with help from Claude, Anthropic's AI assistant, and that the linked projects, not its own explanations, are the authority. The disclosure appears in three places: the README's References section, the tile job screen's side panel, under the "How tiling works" explainer and the "Built on" links, and the foot of the Library.
+
+The Library repeats the side panel's "Built on" links, NASA image credit and disclosure, because a small image tiles before anyone can read them there. It is a section of the page rather than a window behind a link, so it is found without looking for it (decided 2026-12-25). Both screens draw it from `src/web/components/credits.ts`.
 
 ### Third-party libraries
 

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/app.ts';
 import { failRequest } from './fixtures/requests.ts';
-import { disconnected, nextCheck } from './fixtures/page.ts';
+import { disconnected, expectCredits, nextCheck } from './fixtures/page.ts';
 import { screen, screenFlow } from './fixtures/screen.ts';
 import { CRASH_WORKER, standIn, STUBBORN_WORKER } from './fixtures/workers.ts';
 
@@ -374,14 +374,7 @@ test(
     await app.tile(source);
     await page.goto(`${app.origin}/#/tile/${encodeURIComponent(source)}`);
     const panel = page.getByRole('complementary', { name: 'How tiling works' });
-    for (const name of ['OpenSeadragon', 'sharp', 'libvips', 'wallpapper', 'Roman first images']) {
-      await expect(panel.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute(
-        'target',
-        '_blank',
-      );
-    }
-    await expect(panel).toContainText('AI disclosure:');
-    await expect(panel).toContainText('Claude');
+    await expectCredits(panel);
   },
 );
 

@@ -267,12 +267,12 @@ describe('changed strings', () => {
     const named = webKeyMatcher([
       "h.p(i18n.t('library.title'));",
       'i18n.t("tileJob.ready.title")',
-      'i18n.t(`tileJob.builtOn.${key}.name`)',
+      'i18n.t(`credits.builtOn.${key}.name`)',
       'const label = `${count} items`;',
     ]);
     expect(named('library.title')).toBe(true);
     expect(named('tileJob.ready.title')).toBe(true);
-    expect(named('tileJob.builtOn.sharp.name')).toBe(true);
+    expect(named('credits.builtOn.sharp.name')).toBe(true);
     expect(named('tileJob.ready.body')).toBe(false);
     expect(named('cli.doctor.title')).toBe(false);
   });

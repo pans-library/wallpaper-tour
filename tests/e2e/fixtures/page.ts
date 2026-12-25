@@ -4,7 +4,7 @@
  * Time is the page's clock only (`page.clock`, installed before `page.goto`); the server keeps
  * real time, so a job's `startedAt` and time left are still the server's.
  */
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { REFRESH_IDLE_MS } from '../../../src/web/screens/library.ts';
 
 /**
@@ -25,6 +25,23 @@ export async function setHidden(page: Page, hidden: boolean): Promise<void> {
     });
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
+}
+
+/** Checks `region` credits everything the app is built on, each link opening a new tab. */
+export async function expectCredits(region: Locator): Promise<void> {
+  for (const [name, host] of [
+    ['OpenSeadragon', 'github.com'],
+    ['sharp', 'github.com'],
+    ['libvips', 'github.com'],
+    ['wallpapper', 'github.com'],
+    ['Roman first images', 'science.nasa.gov'],
+  ]) {
+    const link = region.getByRole('link', { name: new RegExp(`^${name}`) });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('href', new RegExp(`^https://${host}/`));
+  }
+  await expect(region).toContainText('Credit: NASA, STScI, Caltech/IPAC');
+  await expect(region).toContainText('AI disclosure: Designed and built with help from Claude');
 }
 
 /** The notice every screen shows when the server can't be reached. */
