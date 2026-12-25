@@ -72,6 +72,9 @@ test(
       'f02.png',
       'f03.png',
     ]);
+    // Stills aren't for a HEIC, so there is no command to build one.
+    await expect(dialog(page).getByText(/run this in Terminal/)).toBeHidden();
+    await expect(dialog(page).getByRole('button', { name: 'Copy command' })).toBeHidden();
     await screen(page, 'Export, three stills exported');
 
     await dialog(page).getByRole('button', { name: 'Show export folder' }).click();
@@ -80,6 +83,44 @@ test(
     await dialog(page).getByRole('button', { name: 'Done' }).click();
     await expect(dialog(page)).toHaveCount(0);
     await expect(page).toHaveURL(new RegExp(`#/tours/${slug}/review$`));
+  },
+);
+
+test(
+  'a dynamic wallpaper export gives the command that builds the HEIC, to copy',
+  tagged,
+  async ({ page, app }) => {
+    // Every engine writes to a clipboard of its own in tests, so read back what the page wrote.
+    await page.addInitScript(() => {
+      const copied: string[] = [];
+      Object.assign(window, { copied });
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => void copied.push(text) },
+      });
+    });
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await page.goto(`${app.origin}/#/tours/${slug}/review`);
+    await page.getByRole('radio', { name: 'Dynamic wallpaper' }).check({ force: true });
+    await page.getByRole('link', { name: 'Export for wallpaper' }).click();
+    await expect(start(page)).toBeEnabled();
+    await expect(dialog(page).getByText(/run this in Terminal/)).toBeHidden();
+    await start(page).click();
+    await expect(dialog(page).getByText('Exported 3 frames')).toBeVisible({ timeout: 30_000 });
+
+    const folder = join(app.workspace.exports, slug);
+    const command = `wallpapper -i ${folder}/wallpapper.json -o ${folder}.heic`;
+    await expect(dialog(page).getByText(/run this in Terminal/)).toBeVisible();
+    await expect(dialog(page).getByText(command, { exact: true })).toBeVisible();
+    const box = (await dialog(page).boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    await screen(page, 'Export, a dynamic wallpaper exported, with the HEIC command');
+
+    await dialog(page).getByRole('button', { name: 'Copy command' }).click();
+    await expect(dialog(page).getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([
+      command,
+    ]);
   },
 );
 

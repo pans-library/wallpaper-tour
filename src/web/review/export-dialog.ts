@@ -1,7 +1,8 @@
 /**
  * Screen 6, export as a dialog over review (6B): the frame format, the estimated size against
  * the free space, and "Record fingerprints". "Start export" runs the export job and shows its
- * progress here, then a finished state with "Show export folder".
+ * progress here, then a finished state with "Show export folder". A dynamic wallpaper has one more
+ * step, outside the app: the finished state gives the command that builds the HEIC.
  *
  * The dialog is modal, so review stays behind it and can't be edited while the job reads
  * tour.json. Before anything starts, the page's last changes are saved, and the tour is checked
@@ -11,6 +12,7 @@
 import { smoothEta, type EtaState } from '../../shared/eta.ts';
 import { estimateExport } from '../../shared/estimates.ts';
 import { formatBytes, formatDuration } from '../../shared/format.ts';
+import { heicCommand } from '../../shared/heic-command.ts';
 import type { JobInfo } from '../../shared/jobs.ts';
 import type { Tour, TourIssue } from '../../shared/tour/types.ts';
 import { api, ApiError, type JobList, type LoadedTour, type WorkspaceInfo } from '../api.ts';
@@ -70,7 +72,23 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
   );
   const doneTitle = h.p({ class: 'export-done-title' });
   const doneDetail = h.p({ class: 'export-done-detail' });
-  const done = h.div({ class: 'export-done', hidden: true }, doneTitle, doneDetail);
+  const command = h.code({ class: 'export-command', tabindex: '0' });
+  const copy = h.button(
+    {
+      class: 'button button-quiet',
+      type: 'button',
+      'aria-live': 'polite',
+      on: { click: () => void copyCommand() },
+    },
+    t('export.dialog.copyCommand'),
+  );
+  const next = h.div(
+    { class: 'export-next', hidden: mode !== DYNAMIC },
+    h.p({}, t('export.dialog.buildHeic')),
+    command,
+    copy,
+  );
+  const done = h.div({ class: 'export-done', hidden: true }, doneTitle, doneDetail, next);
   const error = h.p({ class: 'error', role: 'alert', hidden: true });
   const actions = h.div({ class: 'dialog-actions' });
 
@@ -197,6 +215,7 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
       ]);
       loaded = l;
       free = w.freeBytes;
+      command.textContent = heicCommand(w.path, slug);
       // An export of this tour already running (a reload mid-export): follow it.
       const r = jobs.running;
       if (r && r.kind === 'export' && (r.params as { tour?: string }).tour === slug) {
@@ -308,6 +327,7 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
     if (fingerprints.checked && result.tourUpdated === false) {
       doneDetail.append(h.br({}), t('export.dialog.fingerprintsNotSaved'));
     }
+    copy.textContent = t('export.dialog.copyCommand');
     show(DONE);
   }
 
@@ -317,6 +337,16 @@ export function exportDialog(options: ExportDialogOptions): HTMLDialogElement {
       await api(`/api/jobs/${encodeURIComponent(job.id)}`, { method: 'DELETE', signal });
     } catch {
       // Finished or failed in the meantime: the stream says which.
+    }
+  }
+
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(command.textContent ?? '');
+      copy.textContent = t('export.dialog.copied');
+    } catch {
+      // The browser refused: select the command, ready for the user to copy.
+      window.getSelection()?.selectAllChildren(command);
     }
   }
 

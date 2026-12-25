@@ -153,11 +153,14 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.credits.intro` | export | Reviewed | blackpan2 | #106 | d06b07a | 48869641 |
 | `export.credits.noCredit` | export ⚑ | Reviewed | blackpan2 | #106 | d06b07a | 2a1fb4c8 |
 | `export.credits.url` | export | Reviewed | blackpan2 | #106 | d06b07a | 4466ea27 |
+| `export.dialog.buildHeic` | export | Draft |  |  |  | 91c3bdfb |
 | `export.dialog.busy` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 8d19ba08 |
 | `export.dialog.cancel` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 19766ed6 |
 | `export.dialog.cancelExport` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | a3077040 |
 | `export.dialog.checkFailed` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | f2a3abf2 |
 | `export.dialog.close` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 7d9eb7ac |
+| `export.dialog.copied` | export | Draft |  |  |  | 8d525e5f |
+| `export.dialog.copyCommand` | export | Draft |  |  |  | 9a01feec |
 | `export.dialog.done` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 11a6767d |
 | `export.dialog.eta` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | fb8476b3 |
 | `export.dialog.etaUnknown` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | d795ab3a |
