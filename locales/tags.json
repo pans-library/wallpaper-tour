@@ -8,6 +8,8 @@
     "tour.issue.manyFrames",
     "export.credits.credit",
     "export.credits.noCredit",
+    "export.dialog.noCredit",
+    "review.creditDialog.creditHint",
     "credits.builtOn.roman.description",
     "credits.aiLabel"
   ]

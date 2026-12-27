@@ -564,3 +564,47 @@ test.describe('guidance notes', () => {
     },
   );
 });
+
+test(
+  'the image credit and its link are added on review, saved, and can be edited',
+  review,
+  async ({ page, app }) => {
+    const slug = await app.tourOn('frame_1', W, H, { output: OUTPUT, frames: FRAMES });
+    await open(page, app.origin, slug);
+    const source = async () => {
+      const res = await page.request.get(`${app.origin}/api/tours/${slug}`);
+      const { credit, url } = ((await res.json()) as { tour: Tour }).tour.source;
+      return { credit, url };
+    };
+
+    await page.getByRole('button', { name: 'Add image credit' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Image credit' });
+    await dialog
+      .getByRole('textbox', { name: 'Credit', exact: true })
+      .fill(' frame_1 credit line ');
+    const link = dialog.getByRole('textbox', { name: "Link to the image's page" });
+    await link.fill('example.org');
+    await dialog.getByRole('button', { name: 'Save credit' }).click();
+    // Not a full address: the dialog stays, says so, and nothing is saved.
+    await expect(dialog.getByText('Enter a full web address')).toBeVisible();
+    await expect(link).toBeFocused();
+    await screen(page, 'Review, adding an image credit');
+    await link.fill('https://example.org/frame_1');
+    await link.press('Enter');
+    await expect(dialog).toHaveCount(0);
+
+    const shown = page.getByRole('button', { name: 'Image: frame_1 credit line' });
+    await expect(shown).toBeVisible();
+    await expect
+      .poll(source)
+      .toEqual({ credit: 'frame_1 credit line', url: 'https://example.org/frame_1' });
+
+    await shown.click();
+    await expect(link).toHaveValue('https://example.org/frame_1');
+    await dialog.getByRole('textbox', { name: 'Credit', exact: true }).fill('');
+    await link.fill('');
+    await dialog.getByRole('button', { name: 'Save credit' }).click();
+    await expect(page.getByRole('button', { name: 'Add image credit' })).toBeVisible();
+    await expect.poll(source).toEqual({});
+  },
+);

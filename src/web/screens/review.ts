@@ -26,6 +26,7 @@ import { forgetEdits, keepEdits, readRecovery, startingPoint } from '../editor/r
 import { savesSettled, TourSession, type SaveStatus } from '../editor/session.ts';
 import { exportDialog } from '../review/export-dialog.ts';
 import { guidance, guidanceNotes } from '../review/notes.ts';
+import { creditDialog } from '../review/credit.ts';
 import { DYNAMIC, readMode, STILLS, writeMode, type ReviewMode } from '../review/mode.ts';
 import { shortTime, spreadControl } from '../review/spread.ts';
 import { toHash } from '../routes.ts';
@@ -110,7 +111,11 @@ export async function reviewPage(ctx: Ctx): Promise<void> {
   keepEdits(route.slug, session, signal);
 
   const title = h.h1({ class: 'review-title' });
-  const credit = h.span({ class: 'review-credit' });
+  const credit = h.button({
+    class: 'link-button review-credit',
+    type: 'button',
+    on: { click: () => creditDialog({ i18n, session, root: page, signal }) },
+  });
   const status = h.span({ class: 'save-status', role: 'status' });
   const estimate = h.span({ class: 'review-estimate' });
   let mode: ReviewMode = readMode(route.slug);
@@ -183,8 +188,9 @@ export async function reviewPage(ctx: Ctx): Promise<void> {
     title.textContent = i18n.t('review.title', { name: tour.name });
     credit.textContent = tour.source.credit
       ? i18n.t('review.credit', { credit: tour.source.credit })
-      : '';
-    credit.hidden = !tour.source.credit;
+      : i18n.t('review.addCredit');
+    credit.classList.toggle('missing', !tour.source.credit);
+    credit.title = tour.source.credit ? i18n.t('review.editCredit') : '';
     const n = tour.frames.length;
     const frames = formatBytes(estimateExport(tour.output, n), i18n.language);
     estimate.textContent =

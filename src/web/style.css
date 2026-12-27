@@ -940,10 +940,52 @@ a.tour:hover {
   font-size: var(--text-lg);
   overflow-wrap: anywhere;
 }
-.review-credit,
+.review-heading .review-credit,
 .review .save-status {
   color: var(--text-faint);
   font-size: var(--text-xs);
+}
+.review-heading .review-credit.missing {
+  color: var(--accent);
+}
+.review-credit {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.credit-dialog {
+  width: min(32rem, calc(100vw - 2 * var(--space-5)));
+}
+.credit-dialog form,
+.credit-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.credit-dialog label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.credit-dialog input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.credit-dialog input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.credit-dialog form p {
+  margin: 0 0 var(--space-2);
+}
+.credit-dialog .error {
+  color: var(--danger);
+}
+.credit-dialog .error:empty {
+  display: none;
 }
 .review-export {
   flex: none;
@@ -1315,6 +1357,13 @@ a.tour:hover {
   margin: 0;
   color: var(--warn);
   font-size: var(--text-sm);
+}
+.export-no-credit {
+  font-size: var(--text-sm);
+}
+.export-dialog .export-no-credit p {
+  margin: 0;
+  color: var(--warn);
 }
 .export-blockers {
   display: flex;
