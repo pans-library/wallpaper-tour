@@ -37,7 +37,7 @@
     "fastify": "^5.12.10",
     "i18next": "^27.2.14",
     "i18next-icu": "^2.7.1",
-    "intl-messageformat": "^12.2.1",
+    "intl-messageformat": "^13.0.0",
     "openseadragon": "^6.1.1",
     "sharp": "^0.35.6"
   },
