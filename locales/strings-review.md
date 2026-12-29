@@ -178,7 +178,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `export.dialog.jobError.source-hash-mismatch` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 12aa575e |
 | `export.dialog.jobError.source-missing` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 4c870efc |
 | `export.dialog.lost` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 23594e65 |
-| `export.dialog.noCredit` | export ⚑ | Draft |  |  |  | 78823231 |
+| `export.dialog.noCredit` | export ⚑ | Reviewed | blackpan2 | #175 | 9a9a006 | 78823231 |
 | `export.dialog.noSpace` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | d60cdb12 |
 | `export.dialog.png` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | 2c3ad4dd |
 | `export.dialog.revealFailed` | export | Reviewed | blackpan2 | #153 | 9eaf8ad | b61a4a40 |
@@ -244,7 +244,7 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `library.unreadable` | library | Reviewed | blackpan2 | #111 | 38cfb76 | cfef3de9 |
 | `library.usage` | library | Reviewed | blackpan2 | #111 | 38cfb76 | b67302f1 |
 | `library.usageTilesOnly` | library | Reviewed | blackpan2 | #111 | 38cfb76 | 4ee82b96 |
-| `review.addCredit` | review | Draft |  |  |  | caef4cc9 |
+| `review.addCredit` | review | Reviewed | blackpan2 | #175 | 9a9a006 | caef4cc9 |
 | `review.backToEditor` | review | Reviewed | blackpan2 | #149 | 16354b0 | 01e8fc46 |
 | `review.card.enlarged` | review | Reviewed | blackpan2 | #149 | 16354b0 | 155d6317 |
 | `review.card.nameLabel` | review | Reviewed | blackpan2 | #149 | 16354b0 | 159c14c1 |
@@ -262,15 +262,15 @@ Keys marked ⚑ need review before every release. Text hash = first 8 hex of SHA
 | `review.cards` | review | Reviewed | blackpan2 | #149 | 16354b0 | f7dfbeba |
 | `review.count` | review | Reviewed | blackpan2 | #149 | 16354b0 | 374f404d |
 | `review.credit` | review | Reviewed | blackpan2 | #149 | 16354b0 | 5fb789d9 |
-| `review.creditDialog.cancel` | review | Draft |  |  |  | 19766ed6 |
-| `review.creditDialog.credit` | review | Draft |  |  |  | fb1875d0 |
-| `review.creditDialog.creditHint` | review ⚑ | Draft |  |  |  | 242820a7 |
-| `review.creditDialog.link` | review | Draft |  |  |  | 72ba6b17 |
-| `review.creditDialog.linkInvalid` | review | Draft |  |  |  | 8dfa87df |
-| `review.creditDialog.save` | review | Draft |  |  |  | 8ca57d25 |
-| `review.creditDialog.title` | review | Draft |  |  |  | ad663e5c |
+| `review.creditDialog.cancel` | review | Reviewed | blackpan2 | #175 | 9a9a006 | 19766ed6 |
+| `review.creditDialog.credit` | review | Reviewed | blackpan2 | #175 | 9a9a006 | fb1875d0 |
+| `review.creditDialog.creditHint` | review ⚑ | Reviewed | blackpan2 | #175 | 9a9a006 | 242820a7 |
+| `review.creditDialog.link` | review | Reviewed | blackpan2 | #175 | 9a9a006 | 72ba6b17 |
+| `review.creditDialog.linkInvalid` | review | Reviewed | blackpan2 | #175 | 9a9a006 | 8dfa87df |
+| `review.creditDialog.save` | review | Reviewed | blackpan2 | #175 | 9a9a006 | 8ca57d25 |
+| `review.creditDialog.title` | review | Reviewed | blackpan2 | #175 | 9a9a006 | ad663e5c |
 | `review.dismiss` | review | Reviewed | blackpan2 | #152 | 78e34b9 | 48845bff |
-| `review.editCredit` | review | Draft |  |  |  | 8f5e23b5 |
+| `review.editCredit` | review | Reviewed | blackpan2 | #175 | 9a9a006 | 8f5e23b5 |
 | `review.empty` | review | Reviewed | blackpan2 | #149 | 16354b0 | 79781dba |
 | `review.estimate.dynamic` | review | Reviewed | blackpan2 | #150 | ee24f43 | dae016cc |
 | `review.estimate.stills` | review | Reviewed | blackpan2 | #149 | 16354b0 | 244602f7 |
